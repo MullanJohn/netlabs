@@ -4,6 +4,7 @@ import AppShell from "../../layouts/AppShell.astro";
 import HtmlShell from "../../layouts/HtmlShell.astro";
 import TopNav from "../../components/nav/TopNav.astro";
 import StatusBar from "../../components/shell/StatusBar.astro";
+import SectionLandingContent from "../../components/drills/SectionLandingContent.astro";
 import { examLabel, LAB_VENDORS, type LabVendor } from "../../labs/taxonomy";
 
 const labs = await getCollection("labs");
@@ -13,16 +14,22 @@ const descriptions: Record<LabVendor, string> = {
     arista: "cEOS-based labs from EOS fundamentals through MLAG, L3LS and EVPN-VXLAN overlays.",
 };
 
-const vendors = (Object.keys(LAB_VENDORS) as LabVendor[]).map((vendor) => {
+const groups = (Object.keys(LAB_VENDORS) as LabVendor[]).map((vendor) => {
     const vendorLabs = labs.filter((lab) => lab.data.vendor === vendor);
     const exams = [
         ...new Set(vendorLabs.flatMap((lab) => lab.data.exams)),
     ].map((exam) => examLabel(exam));
     return {
-        ...LAB_VENDORS[vendor],
-        description: descriptions[vendor],
-        count: vendorLabs.length,
-        exams,
+        label: LAB_VENDORS[vendor].label,
+        rows: [
+            {
+                href: `/labs/${vendor}/`,
+                name: `${LAB_VENDORS[vendor].name} ${LAB_VENDORS[vendor].platform}`,
+                description: descriptions[vendor],
+                count: vendorLabs.length,
+                meta: exams.join(" · "),
+            },
+        ],
     };
 });
 ---
@@ -34,50 +41,14 @@ const vendors = (Object.keys(LAB_VENDORS) as LabVendor[]).map((vendor) => {
     <AppShell>
         <TopNav slot="nav" />
 
-        <div class="top-bar">
-            <div class="breadcrumb">
-                netlabs <span class="chev">/</span>
-                <b>labs</b>
-            </div>
-        </div>
-
-        <div class="editor-body inner-page labs-page page-col">
-            <section class="inner-hero">
-                <div>
-                    <h1>Labs<span>/containerlab</span></h1>
-                    <p>
-                        The lab catalog, split by platform. Labs run
-                        locally with Containerlab.
-                    </p>
-                </div>
-            </section>
-
-            <div class="drills">
-                {
-                    vendors.map((vendor) => (
-                        <a class="drill-row" href={`/labs/${vendor.slug}/`}>
-                            <span class="body">
-                                <span class="name">
-                                    {`${vendor.name} ${vendor.platform}`}
-                                </span>
-                                <span class="desc">
-                                    {vendor.description}
-                                </span>
-                            </span>
-                            <span class="meta">
-                                <span>
-                                    <b>{vendor.count}</b> labs
-                                </span>
-                                <span>{vendor.exams.join(" · ")}</span>
-                            </span>
-                            <span class="cta">
-                                <span class="start">browse →</span>
-                            </span>
-                        </a>
-                    ))
-                }
-            </div>
-        </div>
+        <SectionLandingContent
+            crumb="labs"
+            title="Labs"
+            suffix="/containerlab"
+            intro="The lab catalog, split by platform. Labs run locally with Containerlab."
+            countNoun={{ one: "lab", many: "labs" }}
+            groups={groups}
+        />
 
         <StatusBar slot="status" branch="labs" />
     </AppShell>

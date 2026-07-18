@@ -1,0 +1,83 @@
+---
+interface LandingRow {
+    href: string;
+    name: string;
+    description: string;
+    count: number;
+    meta: string;
+}
+
+interface LandingGroup {
+    label: string;
+    rows: LandingRow[];
+}
+
+interface Props {
+    crumb: string;
+    title: string;
+    suffix: string;
+    intro: string;
+    countNoun: { one: string; many: string };
+    groups: LandingGroup[];
+}
+
+const { crumb, title, suffix, intro, countNoun, groups } = Astro.props;
+---
+
+<div class="top-bar">
+    <div class="breadcrumb">
+        netlabs <span class="chev">/</span>
+        <b>{crumb}</b>
+    </div>
+</div>
+
+<div class="editor-body inner-page page-col">
+    <section class="inner-hero">
+        <div>
+            <h1>{title}<span>{suffix}</span></h1>
+            <p>{intro}</p>
+        </div>
+    </section>
+
+    <div class="landing-groups">
+        {
+            groups.map((group) => (
+                <section class="landing-group">
+                    <div class="drill-toolbar">
+                        <h2>{group.label}</h2>
+                    </div>
+                    <div class="drills">
+                        {group.rows.length === 0 ? (
+                            <span class="drill-state">soon</span>
+                        ) : (
+                            group.rows.map((row) => (
+                                <a class="drill-row" href={row.href}>
+                                    <span class="row-body">
+                                        <span class="name">{row.name}</span>
+                                        <span class="desc">
+                                            {row.description}
+                                        </span>
+                                    </span>
+                                    <span class="meta">
+                                        <span class="stat">
+                                            <b>{row.count}</b>
+                                            <span>
+                                                {row.count === 1
+                                                    ? countNoun.one
+                                                    : countNoun.many}
+                                            </span>
+                                        </span>
+                                        <span>{row.meta}</span>
+                                    </span>
+                                    <span class="cta">
+                                        <span class="start">browse →</span>
+                                    </span>
+                                </a>
+                            ))
+                        )}
+                    </div>
+                </section>
+            ))
+        }
+    </div>
+</div>

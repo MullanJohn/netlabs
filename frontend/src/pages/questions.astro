@@ -1,0 +1,42 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+import HtmlShell from "../layouts/HtmlShell.astro";
+import TopNav from "../components/nav/TopNav.astro";
+import StatusBar from "../components/shell/StatusBar.astro";
+import SectionLandingContent from "../components/drills/SectionLandingContent.astro";
+import { loadTrackCounts } from "../build/db";
+import { tracksByVendor } from "../data/track-selectors";
+
+const counts = await loadTrackCounts();
+
+const groups = tracksByVendor().map(({ vendor, tracks }) => ({
+    label: vendor.label,
+    rows: tracks.map((track) => ({
+        href: `/${track.slug}/bank`,
+        name: track.name,
+        description: track.questionsDescription,
+        count: counts[track.slug].questions,
+        meta: `${track.switchName} ${track.switchMeta}`,
+    })),
+}));
+---
+
+<HtmlShell
+    title="questions"
+    description="Browsable question banks for CCNA and CCNP ENCOR."
+>
+    <AppShell>
+        <TopNav slot="nav" />
+
+        <SectionLandingContent
+            crumb="questions"
+            title="Questions"
+            suffix="/bank"
+            intro="The raw question banks behind the quizzes, browsable per track."
+            countNoun={{ one: "question", many: "questions" }}
+            groups={groups}
+        />
+
+        <StatusBar slot="status" branch="questions" />
+    </AppShell>
+</HtmlShell>

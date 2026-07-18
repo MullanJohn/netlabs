@@ -10,14 +10,14 @@ const tracks = Object.values(trackSelectors);
 const pathname = Astro.url.pathname.replace(/\/+$/, "");
 const [, firstSegment, secondSegment] = pathname.split("/");
 const current = tracks.find((track) => track.slug === firstSegment);
+const landingAreas: Record<string, string> = {
+    labs: "labs",
+    quizzes: "quizzes",
+    questions: "bank",
+};
 const area =
-    firstSegment === "labs"
-        ? "labs"
-        : !current
-          ? null
-          : secondSegment === "bank"
-            ? "bank"
-            : "quizzes";
+    landingAreas[firstSegment] ??
+    (!current ? null : secondSegment === "bank" ? "bank" : "quizzes");
 ---
 
 <div class="nav-row">

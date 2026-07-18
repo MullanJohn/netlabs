@@ -64,6 +64,10 @@ export const trackSelectors = {
         title: "ccna",
         description:
             "Each category slices the same question bank differently.",
+        quizzesDescription:
+            "Drills across all six 200-301 domains, from network fundamentals through automation.",
+        questionsDescription:
+            "Every question in the 200-301 bank in one sortable list.",
         branch: "ccna/select",
         statusLabel: "ccna",
         domains: [
@@ -84,6 +88,10 @@ export const trackSelectors = {
         title: "ccnp",
         description:
             "Each category slices the same question bank differently.",
+        quizzesDescription:
+            "Drills across all six ENCOR domains, from architecture through automation.",
+        questionsDescription:
+            "Every question in the ENCOR 350-401 bank in one sortable list.",
         branch: "ccnp/select",
         statusLabel: "ccnp encor",
         domains: [

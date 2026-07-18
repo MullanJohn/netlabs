@@ -142,3 +142,43 @@ export async function loadCatalogDrills(
         item_count: row.item_count,
     }));
 }
+
+type TrackCounts = { questions: number; quizzes: number };
+
+let trackCounts: Promise<Record<string, TrackCounts>> | undefined;
+
+export function loadTrackCounts(): Promise<Record<string, TrackCounts>> {
+    return (trackCounts ??= queryTrackCounts());
+}
+
+async function queryTrackCounts(): Promise<Record<string, TrackCounts>> {
+    const { rows } = await pool.query(
+        `SELECT track_slug,
+                COALESCE(q.n, 0)::int AS questions,
+                COALESCE(t.n, 0)::int AS quizzes
+        FROM (SELECT track_slug, COUNT(*) AS n
+              FROM questions
+              WHERE track_slug = ANY($1)
+              GROUP BY track_slug) q
+        FULL JOIN (SELECT track_slug, COUNT(*) AS n
+                   FROM quiz_templates
+                   WHERE track_slug = ANY($1)
+                   GROUP BY track_slug) t USING (track_slug)`,
+        [PUBLISHED_TRACKS],
+    );
+    const counts: Record<string, TrackCounts> = {};
+    for (const row of rows) {
+        counts[String(row.track_slug)] = {
+            questions: row.questions,
+            quizzes: row.quizzes,
+        };
+    }
+    for (const track of PUBLISHED_TRACKS) {
+        if (!counts[track]) {
+            throw new Error(
+                `Track ${track} has no questions or quizzes seeded`,
+            );
+        }
+    }
+    return counts;
+}

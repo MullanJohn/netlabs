@@ -1,0 +1,42 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+import HtmlShell from "../layouts/HtmlShell.astro";
+import TopNav from "../components/nav/TopNav.astro";
+import StatusBar from "../components/shell/StatusBar.astro";
+import SectionLandingContent from "../components/drills/SectionLandingContent.astro";
+import { loadTrackCounts } from "../build/db";
+import { tracksByVendor } from "../data/track-selectors";
+
+const counts = await loadTrackCounts();
+
+const groups = tracksByVendor().map(({ vendor, tracks }) => ({
+    label: vendor.label,
+    rows: tracks.map((track) => ({
+        href: `/${track.slug}`,
+        name: track.name,
+        description: track.quizzesDescription,
+        count: counts[track.slug].quizzes,
+        meta: `${track.switchName} ${track.switchMeta}`,
+    })),
+}));
+---
+
+<HtmlShell
+    title="quizzes"
+    description="Exam-style quiz drills for CCNA and CCNP ENCOR."
+>
+    <AppShell>
+        <TopNav slot="nav" />
+
+        <SectionLandingContent
+            crumb="quizzes"
+            title="Quizzes"
+            suffix="/drills"
+            intro="Curated drills per track. Each category slices the same question bank differently."
+            countNoun={{ one: "quiz", many: "quizzes" }}
+            groups={groups}
+        />
+
+        <StatusBar slot="status" branch="quizzes" />
+    </AppShell>
+</HtmlShell>
