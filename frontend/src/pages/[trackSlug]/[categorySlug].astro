@@ -1,8 +1,8 @@
 ---
 import AppShell from "../../layouts/AppShell.astro";
+import HtmlShell from "../../layouts/HtmlShell.astro";
 import TopNav from "../../components/nav/TopNav.astro";
 import StatusBar from "../../components/shell/StatusBar.astro";
-import ThemeInit from "../../components/shell/ThemeInit.astro";
 import CategoryDrillListContent from "../../components/drills/CategoryDrillListContent.astro";
 import CategoryDrillSidebar from "../../components/drills/CategoryDrillSidebar.astro";
 import { selectorCategories, trackSelectors } from "../../data/track-selectors";
@@ -35,33 +35,16 @@ const { track, category } = Astro.props;
 const branch = `${track.slug}/${category.slug}`;
 ---
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content={`${track.name} ${category.name} drill list for netlabs.`} />
-        <meta name="generator" content={Astro.generator} />
-        <ThemeInit />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.ico" />
-        <link
-            rel="preload"
-            href="/fonts/jetbrains-mono-latin-wght-normal.woff2"
-            as="font"
-            type="font/woff2"
-            crossorigin
-        />
-        <title>netlabs · {track.name} · {category.name}</title>
-    </head>
-    <body>
-        <AppShell>
-            <TopNav slot="nav" />
-            <CategoryDrillSidebar slot="sidebar" track={track} category={category} />
+<HtmlShell
+    title={`${track.name} · ${category.name}`}
+    description={`${track.name} ${category.name} drill list for netlabs.`}
+>
+    <AppShell>
+        <TopNav slot="nav" />
+        <CategoryDrillSidebar slot="sidebar" track={track} category={category} />
 
-            <CategoryDrillListContent track={track} category={category} />
+        <CategoryDrillListContent track={track} category={category} />
 
-            <StatusBar slot="status" branch={branch} />
-        </AppShell>
-    </body>
-</html>
+        <StatusBar slot="status" branch={branch} />
+    </AppShell>
+</HtmlShell>
