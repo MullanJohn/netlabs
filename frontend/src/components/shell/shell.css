@@ -62,10 +62,6 @@
     font-weight: 500;
 }
 
-.top-bar .chev {
-    color: var(--fg-5);
-}
-
 .top-bar .breadcrumb {
     flex: 1 1 auto;
     min-width: 0;
@@ -122,12 +118,6 @@
     border-radius: 1px;
 }
 
-.top-bar .right {
-    margin-left: auto;
-    display: flex;
-    gap: 18px;
-}
-
 .kbd {
     display: inline-flex;
     min-width: 17px;
@@ -142,10 +132,6 @@
     font-weight: 500;
     line-height: 1;
     vertical-align: 1px;
-}
-
-.top-bar .right .kbd {
-    margin: 0 2px;
 }
 
 .status {
