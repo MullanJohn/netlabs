@@ -5,6 +5,14 @@ import OptionsList from "./OptionsList.astro";
 import Breadcrumb from "../shell/Breadcrumb.astro";
 import TrackCards from "./TrackCards.astro";
 import SampleQuiz from "../../quiz/sample/SampleQuiz";
+import { loadSampleQuestions } from "../../build/db";
+
+const samplePool = await loadSampleQuestions(12);
+if (samplePool.length < 3) {
+    throw new Error(
+        `Sample pool needs at least 3 questions, got ${samplePool.length}`,
+    );
+}
 ---
 
 <Breadcrumb crumbs={[{ label: "netlabs.man" }]} />
@@ -49,7 +57,10 @@ import SampleQuiz from "../../quiz/sample/SampleQuiz";
                 question API.
             </p>
 
-            <SampleQuiz client:visible={{ rootMargin: "400px" }} />
+            <SampleQuiz
+                client:visible={{ rootMargin: "400px" }}
+                pool={samplePool}
+            />
         </ManSection>
 
         <ManSection title="sections" flush>

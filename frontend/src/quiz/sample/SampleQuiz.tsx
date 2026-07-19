@@ -1,12 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import { fetchQuizSet } from "../../data/quiz-client";
+import { useEffect, useState } from "react";
 import { canCheckAnswer } from "../answer";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { BasicQuestionView, BasicResultView } from "../BasicFormats";
 import type { QuizQuestion } from "../types/quiz-types";
-
-const SAMPLE_TYPES = ["mcq-single", "mcq-multi", "multi-tf", "fill-blank"];
 
 function sampleQuestions(
     pool: readonly QuizQuestion[],
@@ -21,68 +18,42 @@ function sampleQuestions(
 }
 
 type Props = {
-    quizSlug?: string;
+    pool: QuizQuestion[];
     count?: number;
 };
 
-const SampleQuiz = ({
-    quizSlug = "ccna-review-all-domains",
-    count = 3,
-}: Props) => {
-    const [pool, setPool] = useState<QuizQuestion[] | null>(null);
-    const [failed, setFailed] = useState(false);
+const SampleQuiz = ({ pool, count = 3 }: Props) => {
     const [index, setIndex] = useState(0);
-    const [round, setRound] = useState(0);
-    const quiz = useQuizState(quizSlug);
+    const [questions, setQuestions] = useState(() => pool.slice(0, count));
+    const quiz = useQuizState(null);
 
     useEffect(() => {
-        const controller = new AbortController();
-        setPool(null);
-        setFailed(false);
-        setIndex(0);
-
-        fetchQuizSet(quizSlug, controller.signal)
-            .then((set) =>
-                setPool(
-                    set.questions.filter((question) =>
-                        SAMPLE_TYPES.includes(question.question_type),
-                    ),
-                ),
-            )
-            .catch(() => {
-                if (!controller.signal.aborted) setFailed(true);
-            });
-
-        return () => controller.abort();
-    }, [quizSlug]);
-
-    const questions = useMemo(
-        () => (pool === null ? null : sampleQuestions(pool, count)),
-        [pool, count, round],
-    );
+        setQuestions((current) =>
+            current.length === 0
+                ? current
+                : [
+                      current[0],
+                      ...sampleQuestions(
+                          pool.filter((entry) => entry.id !== current[0].id),
+                          count - 1,
+                      ),
+                  ],
+        );
+    }, [pool, count]);
 
     const question =
-        questions && index < questions.length ? questions[index] : undefined;
+        index < questions.length ? questions[index] : undefined;
     const answer = question ? quiz.answers[question.id] : undefined;
     const result = question ? quiz.results[question.id] : undefined;
     const error = question ? quiz.errors[question.id] : undefined;
     const feedback = useCheckFeedback(question?.id, result, error);
 
-    if (failed || questions?.length === 0) {
+    if (questions.length === 0) {
         return (
             <div className="sample-quiz">
                 <p className="sample-status" role="status">
                     The sample is unavailable right now — the question bank
                     lives at <a href="/ccna">/ccna</a>.
-                </p>
-            </div>
-        );
-    }
-    if (!questions) {
-        return (
-            <div className="sample-quiz pending">
-                <p className="sample-status" role="status">
-                    Loading sample questions…
                 </p>
             </div>
         );
@@ -106,7 +77,7 @@ const SampleQuiz = ({
                         onClick={() => {
                             quiz.reset();
                             setIndex(0);
-                            setRound((value) => value + 1);
+                            setQuestions(sampleQuestions(pool, count));
                         }}
                     >
                         Try another {questions.length}

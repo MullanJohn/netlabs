@@ -217,16 +217,6 @@ pre.syn .cmt {
     background: var(--bg-2);
 }
 
-.sample-quiz.pending {
-    display: grid;
-    place-items: center;
-    min-height: 340px;
-}
-
-.sample-quiz.pending .sample-status {
-    margin: 0;
-}
-
 .sample-status {
     margin: 16px 0 0;
     color: var(--fg-4);

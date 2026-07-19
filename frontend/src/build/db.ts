@@ -87,6 +87,24 @@ export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
     return sets;
 }
 
+const SAMPLE_TYPES = ["mcq-single", "mcq-multi", "multi-tf", "fill-blank"];
+
+export async function loadSampleQuestions(n: number): Promise<QuizQuestion[]> {
+    const { rows } = await pool.query(
+        `SELECT ${QUESTION_FIELDS}
+        FROM questions q
+        LEFT JOIN question_options qo ON qo.question_id = q.id
+        WHERE q.track_slug = 'ccna'
+          AND q.id LIKE 'R%'
+          AND q.question_type = ANY($2)
+        ${QUESTION_GROUP_BY}
+        ORDER BY random()
+        LIMIT $1`,
+        [n, SAMPLE_TYPES],
+    );
+    return rows.map(questionFromRow);
+}
+
 export async function loadAllQuestions(): Promise<QuizQuestion[]> {
     const { rows } = await pool.query(
         `SELECT ${QUESTION_FIELDS}
