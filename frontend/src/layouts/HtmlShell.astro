@@ -29,6 +29,7 @@ const { title, description } = Astro.props;
             crossorigin
         />
         <title>{title ? `netlabs · ${title}` : "netlabs"}</title>
+        <slot name="head" />
     </head>
     <body>
         <slot />

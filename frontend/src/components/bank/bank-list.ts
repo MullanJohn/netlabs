@@ -84,13 +84,15 @@ export function computeBankView(
     return { visible, domainCounts, typeCounts };
 }
 
+const idCollator = new Intl.Collator(undefined, { numeric: true });
+
 export function sortQuestions(
     questions: readonly BankQuestion[],
     sort: BankSort,
 ): BankQuestion[] {
     const { key, desc } = sortParts(sort);
     const byId = (a: BankQuestion, b: BankQuestion) =>
-        a.id.localeCompare(b.id, undefined, { numeric: true });
+        idCollator.compare(a.id, b.id);
     const primary =
         key === "type"
             ? (a: BankQuestion, b: BankQuestion) =>

@@ -5,12 +5,18 @@ import type { TrackSelector } from "../../data/track-selectors";
 import type { QuizQuestion } from "../../quiz/types/quiz-types";
 import { questionTypeLabel } from "../../quiz/session/labels";
 import { blueprintTopics } from "../../data/blueprint-topics";
+import { loadBankQuestions } from "../../build/db";
 
 interface Props {
     track: TrackSelector;
 }
 
 const { track } = Astro.props;
+const bank = await loadBankQuestions(track.slug);
+const firstRowsJson = JSON.stringify(bank.questions.slice(0, 40)).replace(
+    /</g,
+    "\\u003c",
+);
 const topics = blueprintTopics[track.slug] ?? [];
 const topicTitlesJson = JSON.stringify(
     Object.fromEntries(topics.map((topic) => [topic.id, topic.title])),
@@ -37,6 +43,11 @@ const questionTypes: QuizQuestion["question_type"][] = [
         type="application/json"
         data-bank-topics
         set:html={topicTitlesJson}
+    />
+    <script
+        type="application/json"
+        data-bank-first
+        set:html={firstRowsJson}
     />
     <section class="inner-hero">
         <div>
@@ -164,7 +175,16 @@ const questionTypes: QuizQuestion["question_type"][] = [
             </span>
         </div>
         <div class="qbody" data-bank-list>
-            <span class="drill-state">loading questions...</span>
+            {
+                Array.from({ length: 10 }).map(() => (
+                    <div class="qrow qskel" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                    </div>
+                ))
+            }
         </div>
         <div class="bank-sentinel" data-bank-sentinel></div>
     </div>
@@ -502,6 +522,9 @@ const questionTypes: QuizQuestion["question_type"][] = [
             list.contains(document.activeElement);
         const previousIndex = rowIndex(selectedRow);
         queryTokens = tokenize(filters.query);
+        if (queryTokens.length > 0 && searchIndex.size === 0) {
+            searchIndex = buildSearchIndex(questions, topicTitles);
+        }
         const view = computeBankView(sorted, filters, searchIndex);
         visible = boostIdMatches(view.visible, filters.query);
         rendered = 0;
@@ -768,12 +791,21 @@ const questionTypes: QuizQuestion["question_type"][] = [
         }
     }).observe(sentinel);
 
+    const firstBlob = document.querySelector("[data-bank-first]");
+    if (firstBlob && !window.location.search) {
+        visible = JSON.parse(firstBlob.textContent!);
+        list.replaceChildren(
+            ...visible.map((question) => buildRow(question)),
+        );
+        rendered = visible.length;
+        (list.children[0] as HTMLElement).tabIndex = 0;
+    }
+
     applyUrlState();
 
     fetchBankQuestions(page.dataset.trackSlug!)
         .then((data) => {
             questions = data.questions;
-            searchIndex = buildSearchIndex(questions, topicTitles);
             loaded = true;
             resort();
             refresh();

@@ -26,6 +26,13 @@ const branch = `${track.slug}/bank`;
     title={`${track.name} · question bank`}
     description={`${track.name} question bank browser for netlabs.`}
 >
+    <link
+        slot="head"
+        rel="preload"
+        as="fetch"
+        href={`/api/banks/${track.slug}.json`}
+        crossorigin
+    />
     <AppShell>
         <TopNav slot="nav" />
 
