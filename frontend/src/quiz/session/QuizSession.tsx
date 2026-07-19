@@ -70,6 +70,8 @@ const QuizSession = ({ quizId, set }: Props) => {
             <EditorPane
                 session={session}
                 drillName={set.name}
+                track={set.track}
+                category={set.category}
                 liveMessage={feedback.liveMessage}
                 onNavigate={navigate}
                 onCheck={checkCurrent}

@@ -7,6 +7,7 @@ import CheckButton from "../CheckButton";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
+import { drillLabel } from "../session/labels";
 import { canCheckAnswer } from "../answer";
 import { fetchQuestion } from "../../data/quiz-client";
 import { fetchBankQuestions } from "../../data/bank-client";
@@ -224,17 +225,23 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                     {feedback.liveMessage}
                 </p>
                 <div className="top-bar">
-                    <div className="breadcrumb">
-                        <a href={bankHref(context)}>bank</a>{" "}
-                        <span className="chev" aria-hidden="true">
-                            ›
-                        </span>{" "}
-                        <b>{question.id}</b>{" "}
-                        <span className="chev" aria-hidden="true">
-                            ›
-                        </span>{" "}
-                        {question.sub_topic_id}
-                    </div>
+                    <nav className="breadcrumb" aria-label="Breadcrumb">
+                        <ol>
+                            <li>
+                                <a href={bankHref(context)}>
+                                    {drillLabel(context.track)}
+                                </a>
+                            </li>
+                            <li>
+                                <span className="crumb-trunc">
+                                    {question.sub_topic_id}
+                                </span>
+                            </li>
+                            <li>
+                                <b aria-current="page">{question.id}</b>
+                            </li>
+                        </ol>
+                    </nav>
                     <div className="right">
                         <button
                             className="bank-random"

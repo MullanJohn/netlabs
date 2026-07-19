@@ -3,10 +3,13 @@ import QuestionRenderer from "../QuestionRenderer";
 import AnswerResultRenderer from "../AnswerResultRenderer";
 import CheckButton from "../CheckButton";
 import { canCheckAnswer } from "../answer";
+import { drillLabel } from "./labels";
 
 type Props = {
     session: QuizSessionApi;
     drillName: string;
+    track: string;
+    category: string;
     liveMessage: string;
     onNavigate: (index: number) => void;
     onCheck: () => void;
@@ -15,6 +18,8 @@ type Props = {
 const EditorPane = ({
     session,
     drillName,
+    track,
+    category,
     liveMessage,
     onNavigate,
     onCheck,
@@ -49,17 +54,24 @@ const EditorPane = ({
                 {liveMessage}
             </p>
             <div className="top-bar">
-                <div className="breadcrumb">
-                    drill{" "}
-                    <span className="chev" aria-hidden="true">
-                        ›
-                    </span>{" "}
-                    {drillName}{" "}
-                    <span className="chev" aria-hidden="true">
-                        ›
-                    </span>{" "}
-                    <b>item {currentIndex + 1}</b>
-                </div>
+                <nav className="breadcrumb" aria-label="Breadcrumb">
+                    <ol>
+                        <li>
+                            <a href={`/${track}`}>{drillLabel(track)}</a>
+                        </li>
+                        <li>
+                            <a href={`/${track}/${category}`}>
+                                {drillLabel(category)}
+                            </a>
+                        </li>
+                        <li>
+                            <span className="crumb-trunc">{drillName}</span>
+                        </li>
+                        <li>
+                            <b aria-current="page">item {currentIndex + 1}</b>
+                        </li>
+                    </ol>
+                </nav>
             </div>
 
             <div className="editor-body">
