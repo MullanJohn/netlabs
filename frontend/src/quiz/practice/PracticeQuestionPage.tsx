@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    type MouseEvent,
+} from "react";
 import QuestionRenderer from "../QuestionRenderer";
 import AnswerResultRenderer from "../AnswerResultRenderer";
 import QuizStatus from "../QuizStatus";
@@ -31,21 +39,26 @@ type PracticeContext = {
     sort: BankSort;
 };
 
-const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
+const PracticeQuestionPage = () => {
     const context = useMemo(readContext, []);
+    const questionId = useSyncExternalStore(subscribeToUrl, readQuestionParam);
     const [question, setQuestion] = useState<QuizQuestion | null>(null);
     const [bank, setBank] = useState<BankQuestion[] | null>(null);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const controller = new AbortController();
+    useLayoutEffect(() => {
+        const cached = resolvedQuestions.get(questionId);
         setError(null);
-        setQuestion(null);
+        setQuestion(cached ?? null);
+        if (cached) return;
 
-        fetchQuestion(questionId, controller.signal)
-            .then(setQuestion)
+        let stale = false;
+        loadQuestion(questionId)
+            .then((data) => {
+                if (!stale) setQuestion(data);
+            })
             .catch((err: unknown) => {
-                if (controller.signal.aborted) return; // unmounted
+                if (stale) return;
                 setError(
                     loadErrorMessage(
                         err,
@@ -55,7 +68,9 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                 );
             });
 
-        return () => controller.abort();
+        return () => {
+            stale = true;
+        };
     }, [questionId]);
 
     useEffect(() => {
@@ -79,7 +94,7 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         [context.track],
     );
 
-    const navigation = useMemo(() => {
+    const sequences = useMemo(() => {
         if (!bank) return null;
         const searchIndex = buildSearchIndex(bank, topicTitles);
         const sorted = sortQuestions(bank, context.sort);
@@ -88,11 +103,18 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
             { domain: context.domain, query: context.query },
             searchIndex,
         );
-        const filtered = boostIdMatches(view.visible, context.query);
-        return filtered.some((entry) => entry.id === questionId)
-            ? { sequence: filtered, degraded: false }
-            : { sequence: sorted, degraded: true };
-    }, [bank, context, questionId, topicTitles]);
+        return {
+            filtered: boostIdMatches(view.visible, context.query),
+            sorted,
+        };
+    }, [bank, context, topicTitles]);
+
+    const navigation = useMemo(() => {
+        if (!sequences) return null;
+        return sequences.filtered.some((entry) => entry.id === questionId)
+            ? { sequence: sequences.filtered, degraded: false }
+            : { sequence: sequences.sorted, degraded: true };
+    }, [sequences, questionId]);
     const sequence = navigation?.sequence ?? null;
 
     const index = useMemo(
@@ -138,8 +160,30 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         return contextHref(id);
     }
 
-    function goTo(target: BankQuestion | undefined) {
-        if (target) window.location.href = navHref(target.id);
+    function navigate(target: BankQuestion | undefined) {
+        if (!target) return;
+        if (navigation?.degraded) {
+            window.location.href = navHref(target.id);
+            return;
+        }
+        history.pushState(null, "", contextHref(target.id));
+        window.dispatchEvent(new Event(NAVIGATE_EVENT));
+    }
+
+    function navClick(target: BankQuestion) {
+        return (event: MouseEvent<HTMLAnchorElement>) => {
+            if (
+                navigation?.degraded ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+            event.preventDefault();
+            navigate(target);
+        };
     }
 
     function shuffle() {
@@ -148,12 +192,32 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         do {
             pick = sequence[Math.floor(Math.random() * sequence.length)];
         } while (pick.id === questionId);
-        window.location.href = navHref(pick.id);
+        navigate(pick);
     }
 
+    useEffect(() => {
+        if (previous) loadQuestion(previous.id);
+        if (next) loadQuestion(next.id);
+    }, [previous, next]);
+
+    const lastQuestionId = useRef(questionId);
+    useEffect(() => {
+        if (lastQuestionId.current === questionId) return;
+        lastQuestionId.current = questionId;
+        feedback.armNavigate();
+    }, [questionId]);
+
+    useEffect(() => {
+        document.title = `netlabs · ${questionId}`;
+    }, [questionId]);
+
+    useEffect(() => {
+        history.scrollRestoration = "manual";
+    }, []);
+
     useKeyboardShortcuts({
-        ArrowLeft: () => goTo(previous),
-        ArrowRight: () => goTo(next),
+        ArrowLeft: () => navigate(previous),
+        ArrowRight: () => navigate(next),
         Enter: check,
     });
 
@@ -277,6 +341,7 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                                 href={navHref(previous.id)}
                                 rel="prev"
                                 aria-keyshortcuts="ArrowLeft"
+                                onClick={navClick(previous)}
                             >
                                 ← Prev
                             </a>
@@ -297,6 +362,7 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                                 href={navHref(next.id)}
                                 rel="next"
                                 aria-keyshortcuts="ArrowRight"
+                                onClick={navClick(next)}
                             >
                                 Next →
                             </a>
@@ -329,6 +395,37 @@ const ShuffleIcon = () => (
         <path d="m18 14 4 4-4 4" />
     </svg>
 );
+
+const NAVIGATE_EVENT = "practice:navigate";
+
+function subscribeToUrl(callback: () => void) {
+    window.addEventListener("popstate", callback);
+    window.addEventListener(NAVIGATE_EVENT, callback);
+    return () => {
+        window.removeEventListener("popstate", callback);
+        window.removeEventListener(NAVIGATE_EVENT, callback);
+    };
+}
+
+function readQuestionParam(): string {
+    return new URLSearchParams(window.location.search).get("question") ?? "";
+}
+
+const questionCache = new Map<string, Promise<QuizQuestion>>();
+const resolvedQuestions = new Map<string, QuizQuestion>();
+
+function loadQuestion(id: string): Promise<QuizQuestion> {
+    let pending = questionCache.get(id);
+    if (!pending) {
+        pending = fetchQuestion(id);
+        pending.then(
+            (data) => resolvedQuestions.set(id, data),
+            () => questionCache.delete(id),
+        );
+        questionCache.set(id, pending);
+    }
+    return pending;
+}
 
 function isNarrowed(context: PracticeContext): boolean {
     return context.domain !== "all" || context.query !== "";

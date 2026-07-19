@@ -15,10 +15,9 @@ export function fetchQuizSet(quizSlug: string, signal?: AbortSignal) {
     );
 }
 
-export function fetchQuestion(questionId: string, signal?: AbortSignal) {
+export function fetchQuestion(questionId: string) {
     return staticFetch<QuizQuestion>(
         `/api/questions/${encodeURIComponent(questionId)}.json`,
-        signal,
     );
 }
 

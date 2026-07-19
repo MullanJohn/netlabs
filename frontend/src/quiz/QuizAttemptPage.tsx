@@ -11,7 +11,7 @@ const QuizAttemptPage = () => {
     const questionId = slug ? null : readParam("question");
 
     if (slug) return <QuizLoader slug={slug} />;
-    if (questionId) return <PracticeQuestionPage questionId={questionId} />;
+    if (questionId) return <PracticeQuestionPage />;
     return <QuizStatus message="No quiz specified." />;
 };
 
