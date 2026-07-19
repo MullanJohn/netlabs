@@ -1,4 +1,5 @@
 ---
+import Breadcrumb from "../shell/Breadcrumb.astro";
 import ShortcutHelp from "../shell/ShortcutHelp.astro";
 import type { TrackSelector } from "../../data/track-selectors";
 import type { QuizQuestion } from "../../quiz/types/quiz-types";
@@ -24,16 +25,12 @@ const questionTypes: QuizQuestion["question_type"][] = [
 ];
 ---
 
-<div class="top-bar">
-    <div class="breadcrumb">
-        netlabs <span class="chev">/</span>
-        <b>{track.statusLabel}</b>
-        <span class="chev">/</span>
-        question bank
-        <span class="chev">/</span>
-        <b>browse</b>
-    </div>
-</div>
+<Breadcrumb
+    crumbs={[
+        { href: "/questions", label: "questions" },
+        { label: track.statusLabel },
+    ]}
+/>
 
 <div class="editor-body inner-page bank-page page-col" data-bank-page data-track-slug={track.slug}>
     <script

@@ -2,6 +2,7 @@
 import { selectorCategories } from "../../data/track-selectors";
 import type { TrackSelector } from "../../data/track-selectors";
 import { loadCatalogDrills } from "../../build/db";
+import Breadcrumb from "../shell/Breadcrumb.astro";
 import TrackSelectorCategoryCard from "./TrackSelectorCategoryCard.astro";
 
 interface Props {
@@ -17,12 +18,12 @@ const previews = await Promise.all(
 );
 ---
 
-<div class="top-bar">
-    <div class="breadcrumb">
-        netlabs <span class="chev">/</span> tracks <span class="chev">/</span>
-        <b>{track.statusLabel}</b>
-    </div>
-</div>
+<Breadcrumb
+    crumbs={[
+        { href: "/quizzes", label: "quizzes" },
+        { label: track.statusLabel },
+    ]}
+/>
 
 <div class="editor-body selector-page">
     <section class="selector-hero">

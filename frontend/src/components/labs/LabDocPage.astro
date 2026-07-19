@@ -4,14 +4,10 @@ import type { CollectionEntry } from "astro:content";
 import AppShell from "../../layouts/AppShell.astro";
 import HtmlShell from "../../layouts/HtmlShell.astro";
 import TopNav from "../nav/TopNav.astro";
+import Breadcrumb, { type Crumb } from "../shell/Breadcrumb.astro";
 import StatusBar from "../shell/StatusBar.astro";
 import LabDoc from "./LabDoc.astro";
 import LabToc from "./LabToc.astro";
-
-interface Crumb {
-    href?: string;
-    label: string;
-}
 
 interface Props {
     entry:
@@ -33,23 +29,7 @@ const { Content, headings } = await render(entry);
     <AppShell>
         <TopNav slot="nav" />
 
-        <div class="top-bar">
-            <div class="breadcrumb">
-                netlabs
-                {
-                    crumbs.map((crumb) => (
-                        <>
-                            <span class="chev">/</span>
-                            {crumb.href ? (
-                                <a href={crumb.href}>{crumb.label}</a>
-                            ) : (
-                                <b>{crumb.label}</b>
-                            )}
-                        </>
-                    ))
-                }
-            </div>
-        </div>
+        <Breadcrumb crumbs={crumbs} />
 
         <div class="editor-body inner-page page-col">
             <section class="inner-hero">

@@ -1,4 +1,6 @@
 ---
+import Breadcrumb from "../shell/Breadcrumb.astro";
+
 interface LandingRow {
     href: string;
     name: string;
@@ -24,12 +26,7 @@ interface Props {
 const { crumb, title, suffix, intro, countNoun, groups } = Astro.props;
 ---
 
-<div class="top-bar">
-    <div class="breadcrumb">
-        netlabs <span class="chev">/</span>
-        <b>{crumb}</b>
-    </div>
-</div>
+<Breadcrumb crumbs={[{ label: crumb }]} />
 
 <div class="editor-body inner-page page-col">
     <section class="inner-hero">

@@ -271,17 +271,6 @@
     }
 }
 
-.top-bar .breadcrumb a {
-    color: inherit;
-    text-decoration: none;
-}
-
-@media (hover: hover) {
-    .top-bar .breadcrumb a:hover {
-        color: var(--accent);
-    }
-}
-
 .btn:disabled {
     border-color: var(--line);
     color: var(--fg-4);

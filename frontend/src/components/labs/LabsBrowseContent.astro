@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import Breadcrumb from "../shell/Breadcrumb.astro";
 import ShortcutHelp from "../shell/ShortcutHelp.astro";
 import { examLabel, LAB_EXAMS, type LabVendor } from "../../labs/taxonomy";
 
@@ -33,14 +34,9 @@ function searchText(lab: CollectionEntry<"labs">): string {
 }
 ---
 
-<div class="top-bar">
-    <div class="breadcrumb">
-        netlabs <span class="chev">/</span>
-        <a href="/labs/">labs</a>
-        <span class="chev">/</span>
-        <b>{vendor}</b>
-    </div>
-</div>
+<Breadcrumb
+    crumbs={[{ href: "/labs/", label: "labs" }, { label: vendor }]}
+/>
 
 <div class="editor-body inner-page page-col">
     <section class="inner-hero">

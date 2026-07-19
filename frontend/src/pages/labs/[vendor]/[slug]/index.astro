@@ -4,6 +4,7 @@ import type { CollectionEntry } from "astro:content";
 import AppShell from "../../../../layouts/AppShell.astro";
 import HtmlShell from "../../../../layouts/HtmlShell.astro";
 import TopNav from "../../../../components/nav/TopNav.astro";
+import Breadcrumb from "../../../../components/shell/Breadcrumb.astro";
 import StatusBar from "../../../../components/shell/StatusBar.astro";
 import LabDoc from "../../../../components/labs/LabDoc.astro";
 import LabToc from "../../../../components/labs/LabToc.astro";
@@ -46,16 +47,13 @@ const { Content, headings } = await render(lab);
     <AppShell>
         <TopNav slot="nav" />
 
-        <div class="top-bar">
-            <div class="breadcrumb">
-                netlabs <span class="chev">/</span>
-                <a href="/labs/">labs</a>
-                <span class="chev">/</span>
-                <a href={`/labs/${data.vendor}/`}>{data.vendor}</a>
-                <span class="chev">/</span>
-                <b>{data.slug}</b>
-            </div>
-        </div>
+        <Breadcrumb
+            crumbs={[
+                { href: "/labs/", label: "labs" },
+                { href: `/labs/${data.vendor}/`, label: data.vendor },
+                { label: data.slug, trunc: true },
+            ]}
+        />
 
         <div class="editor-body inner-page page-col">
             <section class="inner-hero">
