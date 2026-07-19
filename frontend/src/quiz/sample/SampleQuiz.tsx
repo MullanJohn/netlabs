@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchQuizQuestions } from "../../data/quiz-client";
+import { fetchQuizSet } from "../../data/quiz-client";
 import { canCheckAnswer } from "../answer";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
@@ -41,10 +41,10 @@ const SampleQuiz = ({
         setFailed(false);
         setIndex(0);
 
-        fetchQuizQuestions(quizSlug, controller.signal)
-            .then((questions) =>
+        fetchQuizSet(quizSlug, controller.signal)
+            .then((set) =>
                 setPool(
-                    questions.filter((question) =>
+                    set.questions.filter((question) =>
                         SAMPLE_TYPES.includes(question.question_type),
                     ),
                 ),

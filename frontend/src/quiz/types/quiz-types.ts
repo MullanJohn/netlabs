@@ -6,6 +6,13 @@ export type QuizQuestion =
     | MultiTfQuestion
     | FillBlankQuestion;
 
+export type QuizSet = {
+    name: string;
+    track: string;
+    category: string;
+    questions: QuizQuestion[];
+};
+
 export type BaseQuestion = {
     id: string;
 

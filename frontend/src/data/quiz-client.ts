@@ -4,11 +4,12 @@ import type {
     AnswerRequest,
     QuizAnswer,
     QuizQuestion,
+    QuizSet,
     SubmissionResult,
 } from "../quiz/types/quiz-types";
 
-export function fetchQuizQuestions(quizSlug: string, signal?: AbortSignal) {
-    return staticFetch<QuizQuestion[]>(
+export function fetchQuizSet(quizSlug: string, signal?: AbortSignal) {
+    return staticFetch<QuizSet>(
         `/api/quizzes/${encodeURIComponent(quizSlug)}/questions.json`,
         signal,
     );

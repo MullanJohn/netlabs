@@ -2,19 +2,17 @@ import { useQuizSession } from "./useQuizSession";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
 import SessionSidebar from "./SessionSidebar";
 import EditorPane from "./EditorPane";
-import { drillLabel } from "./labels";
 import { canCheckAnswer } from "../answer";
 import { useCheckFeedback } from "../useCheckFeedback";
-import type { QuizQuestion } from "../types/quiz-types";
+import type { QuizSet } from "../types/quiz-types";
 
 type Props = {
     quizId: string;
-    questions: QuizQuestion[];
+    set: QuizSet;
 };
 
-const QuizSession = ({ quizId, questions }: Props) => {
-    const session = useQuizSession(quizId, questions);
-    const drillName = drillLabel(quizId);
+const QuizSession = ({ quizId, set }: Props) => {
+    const session = useQuizSession(quizId, set.questions);
     const { currentIndex, currentQuestion, total, goTo, checkAnswer } = session;
     const currentResult = currentQuestion
         ? session.results[currentQuestion.id]
@@ -57,7 +55,7 @@ const QuizSession = ({ quizId, questions }: Props) => {
     return (
         <div className="main">
             <SessionSidebar
-                drillName={drillName}
+                drillName={set.name}
                 questions={session.questions}
                 total={total}
                 currentIndex={currentIndex}
@@ -71,7 +69,7 @@ const QuizSession = ({ quizId, questions }: Props) => {
             />
             <EditorPane
                 session={session}
-                drillName={drillName}
+                drillName={set.name}
                 liveMessage={feedback.liveMessage}
                 onNavigate={navigate}
                 onCheck={checkCurrent}

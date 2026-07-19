@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import QuizSession from "./session/QuizSession";
 import QuizStatus from "./QuizStatus";
 import PracticeQuestionPage from "./practice/PracticeQuestionPage";
-import { fetchQuizQuestions } from "../data/quiz-client";
+import { fetchQuizSet } from "../data/quiz-client";
 import { loadErrorMessage } from "../data/api-client";
-import type { QuizQuestion } from "./types/quiz-types";
+import type { QuizSet } from "./types/quiz-types";
 
 const QuizAttemptPage = () => {
     const slug = readParam("quiz");
@@ -16,16 +16,16 @@ const QuizAttemptPage = () => {
 };
 
 const QuizLoader = ({ slug }: { slug: string }) => {
-    const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
+    const [set, setSet] = useState<QuizSet | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
         setError(null);
-        setQuestions(null);
+        setSet(null);
 
-        fetchQuizQuestions(slug, controller.signal)
-            .then(setQuestions)
+        fetchQuizSet(slug, controller.signal)
+            .then(setSet)
             .catch((err: unknown) => {
                 if (controller.signal.aborted) return; // unmounted / slug changed
                 setError(
@@ -41,10 +41,11 @@ const QuizLoader = ({ slug }: { slug: string }) => {
     }, [slug]);
 
     if (error) return <QuizStatus message={error} />;
-    if (!questions) return <QuizStatus message="Loading quiz…" />;
-    if (questions.length === 0) return <QuizStatus message="Quiz not found." />;
+    if (!set) return <QuizStatus message="Loading quiz…" />;
+    if (set.questions.length === 0)
+        return <QuizStatus message="Quiz not found." />;
 
-    return <QuizSession quizId={slug} questions={questions} />;
+    return <QuizSession quizId={slug} set={set} />;
 };
 
 function readParam(name: string): string | null {

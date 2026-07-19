@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
 import type { CatalogDrill } from "../data/catalog-types";
 import { trackSelectors } from "../data/track-selectors";
-import type { QuizQuestion } from "../quiz/types/quiz-types";
+import type { QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
 
 const PUBLISHED_TRACKS = Object.keys(trackSelectors);
 
@@ -55,11 +55,9 @@ function questionFromRow(row: Record<string, unknown>): QuizQuestion {
     return question as QuizQuestion;
 }
 
-export async function loadQuizQuestionSets(): Promise<
-    Map<string, QuizQuestion[]>
-> {
+export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
     const { rows } = await pool.query(
-        `SELECT qti.template_slug, ${QUESTION_FIELDS}
+        `SELECT qti.template_slug, qt.name, qt.track_slug, qt.kind, ${QUESTION_FIELDS}
         FROM questions q
         LEFT JOIN question_options qo ON qo.question_id = q.id
         JOIN quiz_template_items qti ON qti.question_id = q.id
@@ -67,16 +65,24 @@ export async function loadQuizQuestionSets(): Promise<
         WHERE qt.track_slug = ANY($1)
         ${QUESTION_GROUP_BY},
             qti.template_slug,
+            qt.name,
+            qt.track_slug,
+            qt.kind,
             qti.position
         ORDER BY qti.template_slug, qti.position`,
         [PUBLISHED_TRACKS],
     );
-    const sets = new Map<string, QuizQuestion[]>();
-    for (const { template_slug, ...row } of rows) {
+    const sets = new Map<string, QuizSet>();
+    for (const { template_slug, name, track_slug, kind, ...row } of rows) {
         const slug = String(template_slug);
-        const questions = sets.get(slug) ?? [];
-        questions.push(questionFromRow(row));
-        sets.set(slug, questions);
+        const set = sets.get(slug) ?? {
+            name: String(name),
+            track: String(track_slug),
+            category: String(kind),
+            questions: [],
+        };
+        set.questions.push(questionFromRow(row));
+        sets.set(slug, set);
     }
     return sets;
 }
