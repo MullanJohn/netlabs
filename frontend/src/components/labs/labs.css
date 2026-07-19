@@ -145,6 +145,38 @@
     background: color-mix(in srgb, var(--fg) 7%, transparent);
 }
 
+.selecta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-4);
+    font-size: 11px;
+}
+
+.selecta select {
+    appearance: none;
+    -webkit-appearance: none;
+    max-width: 220px;
+    padding: 4px 22px 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-2);
+    background-image: var(--select-chevron);
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 10px 6px;
+    color: var(--fg-2);
+    font-family: var(--font-code);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.selecta select:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
 .labs-guides {
     display: flex;
     gap: 14px;

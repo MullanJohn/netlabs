@@ -24,19 +24,9 @@ import {
 import type { BankQuestion } from "../../data/bank-types";
 import type { QuizQuestion } from "../types/quiz-types";
 
-const VALID_TYPES = new Set([
-    "mcq-single",
-    "mcq-multi",
-    "multi-tf",
-    "matching",
-    "drag-order",
-    "fill-blank",
-]);
-
 type PracticeContext = {
     track: string;
     domain: string;
-    type: string;
     query: string;
     sort: BankSort;
 };
@@ -95,11 +85,7 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         const sorted = sortQuestions(bank, context.sort);
         const view = computeBankView(
             sorted,
-            {
-                domain: context.domain,
-                type: context.type,
-                query: context.query,
-            },
+            { domain: context.domain, query: context.query },
             searchIndex,
         );
         const filtered = boostIdMatches(view.visible, context.query);
@@ -345,11 +331,7 @@ const ShuffleIcon = () => (
 );
 
 function isNarrowed(context: PracticeContext): boolean {
-    return (
-        context.domain !== "all" ||
-        context.type !== "all" ||
-        context.query !== ""
-    );
+    return context.domain !== "all" || context.query !== "";
 }
 
 function readContext(): PracticeContext {
@@ -359,12 +341,10 @@ function readContext(): PracticeContext {
         (blueprintTopics[track] ?? []).map((topic) => topic.domain),
     );
     const domain = params.get("domain") || "all";
-    const type = params.get("type") || "all";
     const sort = params.get("sort") ?? "id";
     return {
         track,
         domain: domains.has(domain) ? domain : "all",
-        type: VALID_TYPES.has(type) ? type : "all",
         query: params.get("q") || "",
         sort: (BANK_SORTS.has(sort) ? sort : "id") as BankSort,
     };

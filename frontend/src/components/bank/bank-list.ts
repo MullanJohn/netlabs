@@ -2,7 +2,6 @@ import type { BankQuestion } from "../../data/bank-types";
 
 export type BankFilters = {
     domain: string;
-    type: string;
     query: string;
 };
 
@@ -45,7 +44,6 @@ export function tokenize(query: string): string[] {
 type BankView = {
     visible: BankQuestion[];
     domainCounts: Map<string, number>;
-    typeCounts: Map<string, number>;
 };
 
 export function computeBankView(
@@ -56,32 +54,20 @@ export function computeBankView(
     const tokens = tokenize(filters.query);
     const visible: BankQuestion[] = [];
     const domainCounts = new Map<string, number>();
-    const typeCounts = new Map<string, number>();
     for (const question of questions) {
         if (tokens.length > 0) {
             const haystack = searchIndex.get(question.id) ?? "";
             if (!tokens.every((token) => haystack.includes(token))) continue;
         }
-        const inDomain =
-            filters.domain === "all" || question.topic_id === filters.domain;
-        const inType =
-            filters.type === "all" ||
-            question.question_type === filters.type;
-        if (inType) {
-            domainCounts.set(
-                question.topic_id,
-                (domainCounts.get(question.topic_id) ?? 0) + 1,
-            );
+        domainCounts.set(
+            question.topic_id,
+            (domainCounts.get(question.topic_id) ?? 0) + 1,
+        );
+        if (filters.domain === "all" || question.topic_id === filters.domain) {
+            visible.push(question);
         }
-        if (inDomain) {
-            typeCounts.set(
-                question.question_type,
-                (typeCounts.get(question.question_type) ?? 0) + 1,
-            );
-        }
-        if (inDomain && inType) visible.push(question);
     }
-    return { visible, domainCounts, typeCounts };
+    return { visible, domainCounts };
 }
 
 const idCollator = new Intl.Collator(undefined, { numeric: true });
