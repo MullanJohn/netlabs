@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import ThemeInit from "../components/shell/ThemeInit.astro";
+import monoFont from "../assets/fonts/jetbrains-mono-latin-wght-normal.woff2?url";
 
 interface Props {
     title?: string;
@@ -22,7 +23,7 @@ const { title, description } = Astro.props;
         <link rel="icon" href="/favicon.ico" />
         <link
             rel="preload"
-            href="/fonts/jetbrains-mono-latin-wght-normal.woff2"
+            href={monoFont}
             as="font"
             type="font/woff2"
             crossorigin
