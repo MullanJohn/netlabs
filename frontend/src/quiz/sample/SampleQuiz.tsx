@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { canCheckAnswer } from "../answer";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
+import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
 import { BasicQuestionView, BasicResultView } from "../BasicFormats";
+import CheckButton from "../CheckButton";
 import type { QuizQuestion } from "../types/quiz-types";
 
 function sampleQuestions(
@@ -47,6 +49,18 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
     const result = question ? quiz.results[question.id] : undefined;
     const error = question ? quiz.errors[question.id] : undefined;
     const feedback = useCheckFeedback(question?.id, result, error);
+    const checking = question !== undefined && quiz.checkingId === question.id;
+    const canCheck =
+        question !== undefined &&
+        canCheckAnswer(question, answer, result, quiz.checkingId !== null);
+
+    function check() {
+        if (!question || !canCheck) return;
+        feedback.armCheck(question.id);
+        quiz.checkAnswer(question);
+    }
+
+    useKeyboardShortcuts({ Enter: check });
 
     if (questions.length === 0) {
         return (
@@ -90,20 +104,7 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
         );
     }
 
-    const checking = quiz.checkingId === question.id;
-    const canCheck = canCheckAnswer(
-        question,
-        answer,
-        result,
-        quiz.checkingId !== null,
-    );
     const isLast = index === questions.length - 1;
-
-    function check() {
-        if (!question || !canCheck) return;
-        feedback.armCheck(question.id);
-        quiz.checkAnswer(question);
-    }
 
     return (
         <div className="sample-quiz">
@@ -145,14 +146,12 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
                         {isLast ? "Show score →" : "Next →"}
                     </button>
                 ) : (
-                    <button
-                        className="btn primary"
-                        type="button"
-                        onClick={check}
+                    <CheckButton
+                        hasResult={false}
+                        checking={checking}
                         disabled={!canCheck}
-                    >
-                        {checking ? "Checking…" : "Check answer"}
-                    </button>
+                        onClick={check}
+                    />
                 )}
             </div>
         </div>

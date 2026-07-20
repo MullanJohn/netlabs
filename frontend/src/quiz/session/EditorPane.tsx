@@ -107,7 +107,10 @@ const EditorPane = ({
                         disabled={currentIndex === 0}
                         aria-keyshortcuts="ArrowLeft"
                     >
-                        ← Prev
+                        <span className="kbd" aria-hidden="true">
+                            ←
+                        </span>
+                        Prev
                     </button>
                     <CheckButton
                         hasResult={result !== undefined}
@@ -122,7 +125,10 @@ const EditorPane = ({
                         disabled={currentIndex === total - 1}
                         aria-keyshortcuts="ArrowRight"
                     >
-                        Next →
+                        Next
+                        <span className="kbd" aria-hidden="true">
+                            →
+                        </span>
                     </button>
                 </nav>
             </div>

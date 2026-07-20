@@ -343,11 +343,17 @@ const PracticeQuestionPage = () => {
                                 aria-keyshortcuts="ArrowLeft"
                                 onClick={navClick(previous)}
                             >
-                                ← Prev
+                                <span className="kbd" aria-hidden="true">
+                                    ←
+                                </span>
+                                Prev
                             </a>
                         ) : (
                             <span className="btn" aria-disabled="true">
-                                ← Prev
+                                <span className="kbd" aria-hidden="true">
+                                    ←
+                                </span>
+                                Prev
                             </span>
                         )}
                         <CheckButton
@@ -364,11 +370,17 @@ const PracticeQuestionPage = () => {
                                 aria-keyshortcuts="ArrowRight"
                                 onClick={navClick(next)}
                             >
-                                Next →
+                                Next
+                                <span className="kbd" aria-hidden="true">
+                                    →
+                                </span>
                             </a>
                         ) : (
                             <span className="btn" aria-disabled="true">
-                                Next →
+                                Next
+                                <span className="kbd" aria-hidden="true">
+                                    →
+                                </span>
                             </span>
                         )}
                     </nav>

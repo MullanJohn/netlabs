@@ -14,6 +14,9 @@ const CheckButton = ({ hasResult, checking, disabled, onClick }: Props) => (
         aria-keyshortcuts="Enter"
     >
         {hasResult ? "Checked" : checking ? "Checking…" : "Check answer"}
+        <span className="kbd" aria-hidden="true">
+            ⏎
+        </span>
     </button>
 );
 
