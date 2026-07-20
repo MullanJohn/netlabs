@@ -1,21 +1,21 @@
 import type { Ref } from "react";
-import type { DrillItemStatus, DrillSummary } from "./drill-summary";
+import type { QuizItemStatus, QuizSummary } from "./quiz-summary";
 import { questionTypeLabel } from "./labels";
 
-const STATUS_CLASS: Record<DrillItemStatus, string> = {
+const STATUS_CLASS: Record<QuizItemStatus, string> = {
     correct: "ok",
     incorrect: "err",
     unchecked: "skip",
 };
 
-const STATUS_MARK: Record<DrillItemStatus, string> = {
+const STATUS_MARK: Record<QuizItemStatus, string> = {
     correct: "✓",
     incorrect: "✗",
     unchecked: "–",
 };
 
 type Props = {
-    summary: DrillSummary;
+    summary: QuizSummary;
     titleId: string;
     headingRef: Ref<HTMLHeadingElement>;
     onRestart: () => void;
@@ -31,7 +31,7 @@ const SummaryPhase = ({
 }: Props) => (
     <>
         <div className="modal-head">
-            <div className="label">drill complete</div>
+            <div className="label">quiz complete</div>
             <h2 id={titleId} ref={headingRef} tabIndex={-1}>
                 {summary.correct} / {summary.total} correct
             </h2>
@@ -44,7 +44,7 @@ const SummaryPhase = ({
             className="modal-body"
             tabIndex={0}
             role="group"
-            aria-label="Drill results"
+            aria-label="Quiz results"
         >
             <div className="modal-score">
                 <div className="cell">
@@ -84,7 +84,7 @@ const SummaryPhase = ({
             <span className="hint">esc to dismiss</span>
             <span className="spacer" />
             <button type="button" className="btn" onClick={onRestart}>
-                Restart drill
+                Restart quiz
             </button>
             <button type="button" className="btn primary" onClick={onDismiss}>
                 Review answers

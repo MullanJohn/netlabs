@@ -1,7 +1,7 @@
 ---
 import { selectorCategories } from "../../data/track-selectors";
 import type { TrackSelector } from "../../data/track-selectors";
-import { loadCatalogDrills } from "../../build/db";
+import { loadCatalogQuizzes } from "../../build/db";
 import Breadcrumb from "../shell/Breadcrumb.astro";
 import TrackSelectorCategoryCard from "./TrackSelectorCategoryCard.astro";
 
@@ -13,7 +13,7 @@ const { track } = Astro.props;
 
 const previews = await Promise.all(
     selectorCategories.map((category) =>
-        loadCatalogDrills(track.slug, category.slug, 3),
+        loadCatalogQuizzes(track.slug, category.slug, 3),
     ),
 );
 ---
@@ -33,7 +33,7 @@ const previews = await Promise.all(
         </div>
     </section>
 
-    <h2 class="sec">drills</h2>
+    <h2 class="sec">quizzes</h2>
 
     <div class="selector-grid">
         {

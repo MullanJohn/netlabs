@@ -3,8 +3,8 @@ import AppShell from "../../layouts/AppShell.astro";
 import HtmlShell from "../../layouts/HtmlShell.astro";
 import TopNav from "../../components/nav/TopNav.astro";
 import StatusBar from "../../components/shell/StatusBar.astro";
-import CategoryDrillListContent from "../../components/drills/CategoryDrillListContent.astro";
-import CategoryDrillSidebar from "../../components/drills/CategoryDrillSidebar.astro";
+import CategoryQuizListContent from "../../components/quizzes/CategoryQuizListContent.astro";
+import CategoryQuizSidebar from "../../components/quizzes/CategoryQuizSidebar.astro";
 import { selectorCategories, trackSelectors } from "../../data/track-selectors";
 import type {
     SelectorCategory,
@@ -37,13 +37,13 @@ const branch = `${track.slug}/${category.slug}`;
 
 <HtmlShell
     title={`${track.name} · ${category.name}`}
-    description={`${track.name} ${category.name} drill list for netlabs.`}
+    description={`${track.name} ${category.name} quiz list for netlabs.`}
 >
     <AppShell>
         <TopNav slot="nav" />
-        <CategoryDrillSidebar slot="sidebar" track={track} category={category} />
+        <CategoryQuizSidebar slot="sidebar" track={track} category={category} />
 
-        <CategoryDrillListContent track={track} category={category} />
+        <CategoryQuizListContent track={track} category={category} />
 
         <StatusBar slot="status" branch={branch} />
     </AppShell>

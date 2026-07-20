@@ -55,7 +55,7 @@ const QuizSession = ({ quizId, set }: Props) => {
     return (
         <div className="main">
             <SessionSidebar
-                drillName={set.name}
+                quizName={set.name}
                 questions={session.questions}
                 total={total}
                 currentIndex={currentIndex}
@@ -69,7 +69,7 @@ const QuizSession = ({ quizId, set }: Props) => {
             />
             <EditorPane
                 session={session}
-                drillName={set.name}
+                quizName={set.name}
                 track={set.track}
                 category={set.category}
                 liveMessage={feedback.liveMessage}

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import type { QuizQuestion, SubmissionResult } from "../types/quiz-types";
-import { resultStatus } from "./drill-summary";
+import { resultStatus } from "./quiz-summary";
 import { questionTypeLabel, questionTypeShort } from "./labels";
 
 type NavStatus = "correct" | "incorrect" | "answered" | "unanswered";

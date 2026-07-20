@@ -11,7 +11,7 @@
     font-size: 13px;
 }
 
-.drill-name {
+.quiz-name {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -22,13 +22,13 @@
     letter-spacing: -0.01em;
 }
 
-.drill-meta {
+.quiz-meta {
     color: var(--fg-3);
     font-size: 11.5px;
     line-height: 1.55;
 }
 
-.drill-meta b {
+.quiz-meta b {
     color: var(--fg-2);
     font-weight: 500;
 }

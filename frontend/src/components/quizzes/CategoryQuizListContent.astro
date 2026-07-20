@@ -3,7 +3,7 @@ import type {
     SelectorCategory,
     TrackSelector,
 } from "../../data/track-selectors";
-import { loadCatalogDrills } from "../../build/db";
+import { loadCatalogQuizzes } from "../../build/db";
 import Breadcrumb from "../shell/Breadcrumb.astro";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 
 const { track, category } = Astro.props;
 
-const drills = await loadCatalogDrills(track.slug, category.slug, null);
+const quizzes = await loadCatalogQuizzes(track.slug, category.slug, null);
 ---
 
 <Breadcrumb
@@ -35,30 +35,30 @@ const drills = await loadCatalogDrills(track.slug, category.slug, null);
         </div>
     </section>
 
-    <div class="drill-toolbar">
-        <h2>drills in this category</h2>
-        <span class="count"><b>{drills.length}</b> drills</span>
+    <div class="list-toolbar">
+        <h2>quizzes in this category</h2>
+        <span class="count"><b>{quizzes.length}</b> {quizzes.length === 1 ? "quiz" : "quizzes"}</span>
     </div>
 
-    <div class="drills">
+    <div class="row-list">
         {
-            drills.length === 0 ? (
-                <span class="drill-state">no drills yet</span>
+            quizzes.length === 0 ? (
+                <span class="list-state">no quizzes yet</span>
             ) : (
-                drills.map((drill) => (
-                    <a class="drill-row" href={drill.href}>
+                quizzes.map((quiz) => (
+                    <a class="list-row" href={quiz.href}>
                         <span class="body">
-                            <span class="name">{drill.name}</span>
-                            <span class="desc">{drill.description}</span>
+                            <span class="name">{quiz.name}</span>
+                            <span class="desc">{quiz.description}</span>
                         </span>
                         <span class="meta">
                             <span>
                                 <span class="lab">items</span>
-                                <b>{drill.item_count}</b>
+                                <b>{quiz.item_count}</b>
                             </span>
                         </span>
                         <span class="cta">
-                            <span class="start">start drill →</span>
+                            <span class="start">start quiz →</span>
                         </span>
                     </a>
                 ))

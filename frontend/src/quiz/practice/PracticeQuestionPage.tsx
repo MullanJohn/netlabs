@@ -15,7 +15,7 @@ import CheckButton from "../CheckButton";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
-import { drillLabel } from "../session/labels";
+import { slugLabel } from "../session/labels";
 import { canCheckAnswer } from "../answer";
 import { fetchQuestion } from "../../data/quiz-client";
 import { fetchBankQuestions } from "../../data/bank-client";
@@ -231,8 +231,8 @@ const PracticeQuestionPage = () => {
                     <div className="sb-h">
                         <span>Question</span>
                     </div>
-                    <div className="drill-name">{question.id}</div>
-                    <div className="drill-meta">
+                    <div className="quiz-name">{question.id}</div>
+                    <div className="quiz-meta">
                         {topicTitles.get(question.sub_topic_id) ??
                             question.sub_topic_id}
                     </div>
@@ -245,7 +245,7 @@ const PracticeQuestionPage = () => {
                         </div>
                     )}
                     {isNarrowed(context) && !navigation?.degraded && (
-                        <div className="drill-meta">
+                        <div className="quiz-meta">
                             <a
                                 className="scope-link"
                                 href={fullBankHref(questionId)}
@@ -279,7 +279,7 @@ const PracticeQuestionPage = () => {
                         <ol>
                             <li>
                                 <a href={bankHref(context)}>
-                                    {drillLabel(context.track)}
+                                    {slugLabel(context.track)}
                                 </a>
                             </li>
                             <li>

@@ -3,10 +3,10 @@ import type { QuizQuestion, SubmissionResult } from "../types/quiz-types";
 import { useStopwatch, formatElapsed } from "./useStopwatch";
 import QuestionInfo from "../QuestionInfo";
 import QuestionNavigator from "./QuestionNavigator";
-import FinishDrillDialog from "./FinishDrillDialog";
+import FinishQuizDialog from "./FinishQuizDialog";
 
 type Props = {
-    drillName: string;
+    quizName: string;
     questions: QuizQuestion[];
     total: number;
     currentIndex: number;
@@ -20,7 +20,7 @@ type Props = {
 };
 
 const SessionSidebar = ({
-    drillName,
+    quizName,
     questions,
     total,
     currentIndex,
@@ -38,10 +38,10 @@ const SessionSidebar = ({
         <aside className="pane sidebar">
             <div className="sb-block">
                 <div className="sb-h">
-                    <span>Drill</span>
+                    <span>Quiz</span>
                 </div>
-                <div className="drill-name">{drillName}</div>
-                <div className="drill-meta">
+                <div className="quiz-name">{quizName}</div>
+                <div className="quiz-meta">
                     <b>{total}</b> {total === 1 ? "item" : "items"}
                 </div>
                 <div className="timer-row">
@@ -86,9 +86,9 @@ const SessionSidebar = ({
                     onClick={() => setFinishOpen(true)}
                     disabled={total === 0}
                 >
-                    Finish drill
+                    Finish quiz
                 </button>
-                <FinishDrillDialog
+                <FinishQuizDialog
                     questions={questions}
                     results={results}
                     goTo={goTo}

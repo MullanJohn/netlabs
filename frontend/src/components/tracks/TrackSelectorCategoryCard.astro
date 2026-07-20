@@ -3,12 +3,12 @@ import type {
     SelectorCategory,
     TrackSelector,
 } from "../../data/track-selectors";
-import type { CatalogDrill } from "../../data/catalog-types";
+import type { CatalogQuiz } from "../../data/catalog-types";
 
 interface Props {
     category: SelectorCategory;
     track: TrackSelector;
-    items: CatalogDrill[];
+    items: CatalogQuiz[];
 }
 
 const { category, track, items } = Astro.props;
@@ -16,9 +16,9 @@ const href = `/${track.slug}/${category.slug}`;
 const shortcut = category.label.slice(1);
 
 const moreLabels = {
-    "domain-drills": "view all domains →",
-    "section-drills": "view all sections →",
-    "topic-drills": "view all topics →",
+    "domain-quizzes": "view all domains →",
+    "section-quizzes": "view all sections →",
+    "topic-quizzes": "view all topics →",
     "skill-sets": "view all skill-sets →",
     "mixed-reviews": "view all reviews →",
     exams: "view all exams →",
@@ -50,7 +50,7 @@ const moreLabel = moreLabels[category.slug];
     <div class="selector-preview">
         {
             items.length === 0 ? (
-                <span class="selector-preview-state">no drills yet</span>
+                <span class="selector-preview-state">no quizzes yet</span>
             ) : (
                 items.map((item, index) => (
                     <a class="selector-preview-row" href={item.href}>

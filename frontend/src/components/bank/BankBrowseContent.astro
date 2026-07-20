@@ -350,7 +350,7 @@ const topicTitlesJson = JSON.stringify(
 
     function showState(text: string, isError = false) {
         const span = document.createElement("span");
-        span.className = isError ? "drill-state error" : "drill-state";
+        span.className = isError ? "list-state error" : "list-state";
         span.textContent = text;
         list.replaceChildren(span);
     }
@@ -408,7 +408,7 @@ const topicTitlesJson = JSON.stringify(
         const wrap = document.createElement("div");
         wrap.className = "bank-empty";
         const message = document.createElement("span");
-        message.className = "drill-state";
+        message.className = "list-state";
         const query = filters.query.trim();
         const shortQuery =
             query.length > 40 ? `${query.slice(0, 40)}…` : query;

@@ -1,4 +1,4 @@
-export type CatalogDrill = {
+export type CatalogQuiz = {
     name: string;
     description: string;
     href: string;

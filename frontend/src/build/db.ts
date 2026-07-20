@@ -1,6 +1,6 @@
 import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
-import type { CatalogDrill } from "../data/catalog-types";
+import type { CatalogQuiz } from "../data/catalog-types";
 import { trackSelectors } from "../data/track-selectors";
 import type { QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
 
@@ -135,11 +135,11 @@ export async function loadBankQuestions(
     return { total: rows.length, questions: rows };
 }
 
-export async function loadCatalogDrills(
+export async function loadCatalogQuizzes(
     trackSlug: string,
     categorySlug: string,
     limit: number | null,
-): Promise<CatalogDrill[]> {
+): Promise<CatalogQuiz[]> {
     const { rows } = await pool.query(
         `SELECT qt.slug,
                 qt.name,

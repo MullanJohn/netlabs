@@ -405,7 +405,7 @@ function searchText(lab: CollectionEntry<"labs">): string {
         const wrap = document.createElement("div");
         wrap.className = "bank-empty";
         const message = document.createElement("span");
-        message.className = "drill-state";
+        message.className = "list-state";
         const query = filters.query.trim();
         const shortQuery = query.length > 40 ? `${query.slice(0, 40)}…` : query;
         message.textContent = query

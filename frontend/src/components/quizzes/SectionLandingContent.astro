@@ -40,15 +40,15 @@ const { crumb, title, suffix, intro, countNoun, groups } = Astro.props;
         {
             groups.map((group) => (
                 <section class="landing-group">
-                    <div class="drill-toolbar">
+                    <div class="list-toolbar">
                         <h2>{group.label}</h2>
                     </div>
-                    <div class="drills">
+                    <div class="row-list">
                         {group.rows.length === 0 ? (
-                            <span class="drill-state">soon</span>
+                            <span class="list-state">soon</span>
                         ) : (
                             group.rows.map((row) => (
-                                <a class="drill-row" href={row.href}>
+                                <a class="list-row" href={row.href}>
                                     <span class="row-body">
                                         <span class="name">{row.name}</span>
                                         <span class="desc">

@@ -1,24 +1,24 @@
 export const selectorCategories = [
     {
-        slug: "domain-drills",
+        slug: "domain-quizzes",
         label: "01",
-        name: "Domain drills",
+        name: "Domain quizzes",
         path: "/by-domain",
-        description: "One full domain per drill.",
+        description: "One full domain per quiz.",
         meta: "domain view",
     },
     {
-        slug: "section-drills",
+        slug: "section-quizzes",
         label: "02",
-        name: "Section drills",
+        name: "Section quizzes",
         path: "/by-section",
-        description: "One blueprint section per drill.",
+        description: "One blueprint section per quiz.",
         meta: "section view",
     },
     {
-        slug: "topic-drills",
+        slug: "topic-quizzes",
         label: "03",
-        name: "Topic drills",
+        name: "Topic quizzes",
         path: "/by-topic",
         description: "Focused topics that cut across sections.",
         meta: "topic view",
@@ -65,7 +65,7 @@ export const trackSelectors = {
         description:
             "Each category slices the same question bank differently.",
         quizzesDescription:
-            "Drills across all six 200-301 domains, from network fundamentals through automation.",
+            "Quizzes across all six 200-301 domains, from network fundamentals through automation.",
         questionsDescription:
             "Every question in the 200-301 bank in one sortable list.",
         branch: "ccna/select",
@@ -89,7 +89,7 @@ export const trackSelectors = {
         description:
             "Each category slices the same question bank differently.",
         quizzesDescription:
-            "Drills across all six ENCOR domains, from architecture through automation.",
+            "Quizzes across all six ENCOR domains, from architecture through automation.",
         questionsDescription:
             "Every question in the ENCOR 350-401 bank in one sortable list.",
         branch: "ccnp/select",
