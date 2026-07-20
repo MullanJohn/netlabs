@@ -633,14 +633,6 @@ function searchText(lab: CollectionEntry<"labs">): string {
             event.preventDefault();
             if (index <= 0) searchInput.focus();
             else select(index - 1);
-        } else if (event.key === "Home") {
-            event.preventDefault();
-            select(0);
-        } else if (event.key === "End") {
-            event.preventDefault();
-            select(visible.length - 1);
-        } else if (event.key.toLowerCase() === "r") {
-            pickRandom();
         }
     });
 
