@@ -46,7 +46,8 @@ const SessionSidebar = ({
                 </div>
                 <div className="timer-row">
                     <span className="pos">
-                        item <b>{currentIndex + 1}</b> / <b>{total}</b>
+                        {currentQuestion?.id} <b>{currentIndex + 1}</b> /{" "}
+                        <b>{total}</b>
                     </span>
                     <ElapsedTimer key={resetKey} />
                 </div>

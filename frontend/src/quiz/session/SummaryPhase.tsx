@@ -63,12 +63,12 @@ const SummaryPhase = ({
                 </div>
             </div>
             <ul className="modal-breakdown" role="list">
-                {summary.items.map(({ question, index, status }) => (
+                {summary.items.map(({ question, status }) => (
                     <li
                         key={question.id}
                         className={`row ${STATUS_CLASS[status]}`}
                     >
-                        <span className="n">item {index + 1}</span>
+                        <span className="n">{question.id}</span>
                         <span>{questionTypeLabel(question.question_type)}</span>
                         <span className="ic">
                             <span aria-hidden="true">

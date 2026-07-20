@@ -68,7 +68,7 @@ const EditorPane = ({
                             <span className="crumb-trunc">{drillName}</span>
                         </li>
                         <li>
-                            <b aria-current="page">item {currentIndex + 1}</b>
+                            <b aria-current="page">{currentQuestion.id}</b>
                         </li>
                     </ol>
                 </nav>

@@ -15,7 +15,6 @@ const QuestionPrompt = ({ question, sub }: Props) => (
     <>
         <div className="q-meta-row">
             <span className="tag">{question.sub_topic_id}</span>
-            <span className="id">{question.id}</span>
         </div>
         <h2 id={stemDomId(question.id)} className="q-prompt" tabIndex={-1}>
             {question.stem}

@@ -39,11 +39,11 @@ const ConfirmPhase = ({
                         <button
                             type="button"
                             onClick={() => onJump(index)}
-                            aria-label={`Go to item ${index + 1}, ${questionTypeLabel(
+                            aria-label={`Go to ${question.id}, ${questionTypeLabel(
                                 question.question_type,
                             )}`}
                         >
-                            <span className="n">item {index + 1}</span>
+                            <span className="n">{question.id}</span>
                             <span className="qt">
                                 {questionTypeLabel(question.question_type)}
                             </span>
