@@ -312,7 +312,10 @@ pre.syn .cmt {
 
 .footer-logo {
     display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 14px;
+    color: var(--fg);
 }
 
 .f-brand p {
