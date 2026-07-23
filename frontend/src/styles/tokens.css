@@ -13,10 +13,10 @@
     --fg-4: #5b5e67;
     --fg-5: #3a3d44;
 
-    --accent: #7c8cff;
-    --accent-2: #5566d6;
-    --accent-bg: rgba(124, 140, 255, 0.1);
-    --accent-ln: rgba(124, 140, 255, 0.3);
+    --accent: #62a8d1;
+    --accent-2: #3084b4;
+    --accent-bg: rgba(98, 168, 209, 0.1);
+    --accent-ln: rgba(98, 168, 209, 0.3);
     --on-accent: #0a0b0e;
 
     --ok: #7fd99a;
@@ -60,10 +60,10 @@
     --fg-4: #989aa3;
     --fg-5: #c0c4cd;
 
-    --accent: #4554c4;
-    --accent-2: #3340a8;
-    --accent-bg: rgba(69, 84, 196, 0.08);
-    --accent-ln: rgba(69, 84, 196, 0.32);
+    --accent: #1d6e9a;
+    --accent-2: #195d81;
+    --accent-bg: rgba(29, 110, 154, 0.08);
+    --accent-ln: rgba(29, 110, 154, 0.32);
     --on-accent: #ffffff;
 
     --ok: #29794a;
@@ -105,7 +105,7 @@ body {
 }
 
 ::selection {
-    background: var(--accent-bg);
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
     color: var(--fg);
 }
 

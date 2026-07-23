@@ -292,8 +292,8 @@
 
 @media (hover: hover) {
     .btn.primary:hover {
-        border-color: color-mix(in srgb, var(--accent) 80%, white);
-        background: color-mix(in srgb, var(--accent) 80%, white);
+        border-color: var(--accent-2);
+        background: var(--accent-2);
         color: var(--on-accent);
     }
 }
