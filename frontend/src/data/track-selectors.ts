@@ -1,39 +1,13 @@
+export const selectorGroups = [
+    { slug: "session", heading: "start a session" },
+    { slug: "target", heading: "target a weak spot" },
+] as const;
+
 export const selectorCategories = [
     {
-        slug: "domain-quizzes",
-        label: "01",
-        name: "Domain quizzes",
-        path: "/by-domain",
-        description: "One full domain per quiz.",
-        meta: "domain view",
-    },
-    {
-        slug: "section-quizzes",
-        label: "02",
-        name: "Section quizzes",
-        path: "/by-section",
-        description: "One blueprint section per quiz.",
-        meta: "section view",
-    },
-    {
-        slug: "topic-quizzes",
-        label: "03",
-        name: "Topic quizzes",
-        path: "/by-topic",
-        description: "Focused topics that cut across sections.",
-        meta: "topic view",
-    },
-    {
-        slug: "skill-sets",
-        label: "04",
-        name: "Skill sets",
-        path: "/skill",
-        description: "Repeatable exam moves, drilled for speed.",
-        meta: "skill view",
-    },
-    {
         slug: "mixed-reviews",
-        label: "05",
+        label: "01",
+        group: "session",
         name: "Mixed reviews",
         path: "/review",
         description: "Blueprint-weighted mixes from all six domains.",
@@ -41,11 +15,48 @@ export const selectorCategories = [
     },
     {
         slug: "exams",
-        label: "06",
+        label: "02",
+        group: "session",
         name: "Practice exams",
         path: "/exam",
-        description: "Timed forms for pacing and readiness.",
+        description: "Timed forms for pacing and readiness. Scored 0-1000.",
         meta: "exam view",
+    },
+    {
+        slug: "skill-sets",
+        label: "03",
+        group: "target",
+        name: "Skill sets",
+        path: "/skill",
+        description: "Repeatable exam moves, drilled for speed.",
+        meta: "skill view",
+    },
+    {
+        slug: "domain-quizzes",
+        label: "04",
+        group: "target",
+        name: "Domain quizzes",
+        path: "/by-domain",
+        description: "One full domain per quiz.",
+        meta: "domain view",
+    },
+    {
+        slug: "section-quizzes",
+        label: "05",
+        group: "target",
+        name: "Section quizzes",
+        path: "/by-section",
+        description: "One blueprint section per quiz.",
+        meta: "section view",
+    },
+    {
+        slug: "topic-quizzes",
+        label: "06",
+        group: "target",
+        name: "Topic quizzes",
+        path: "/by-topic",
+        description: "Focused topics that cut across sections.",
+        meta: "topic view",
     },
 ] as const;
 
@@ -62,14 +73,13 @@ export const trackSelectors = {
         switchName: "CCNA",
         switchMeta: "200-301",
         title: "ccna",
-        description:
-            "Each category slices the same question bank differently.",
         quizzesDescription:
             "Quizzes across all six 200-301 domains, from network fundamentals through automation.",
         questionsDescription:
             "Every question in the 200-301 bank in one sortable list.",
         branch: "ccna/select",
         statusLabel: "ccna",
+        startQuiz: "ccna-review-all-domains",
         domains: [
             { number: "1.0", name: "Network fundamentals", short: "fundamentals", share: "20%", width: 80 },
             { number: "2.0", name: "Network access", short: "access", share: "20%", width: 80 },
@@ -86,8 +96,6 @@ export const trackSelectors = {
         switchName: "CCNP",
         switchMeta: "ENCOR 350-401",
         title: "ccnp",
-        description:
-            "Each category slices the same question bank differently.",
         quizzesDescription:
             "Quizzes across all six ENCOR domains, from architecture through automation.",
         questionsDescription:

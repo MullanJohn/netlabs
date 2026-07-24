@@ -138,32 +138,36 @@ export async function loadBankQuestions(
 export async function loadCatalogQuizzes(
     trackSlug: string,
     categorySlug: string,
-    limit: number | null,
 ): Promise<CatalogQuiz[]> {
     const { rows } = await pool.query(
         `SELECT qt.slug,
                 qt.name,
                 qt.description,
+                qt.time_limit_minutes,
                 COUNT(qti.question_id)::int AS item_count
         FROM quiz_templates qt
         LEFT JOIN quiz_template_items qti ON qti.template_slug = qt.slug
         WHERE qt.track_slug = $1
           AND qt.kind = $2
-        GROUP BY qt.slug, qt.name, qt.description
+        GROUP BY qt.slug, qt.name, qt.description, qt.time_limit_minutes
         ORDER BY qt.slug`,
         [trackSlug, categorySlug],
     );
+    if (rows.length === 0) {
+        throw new Error(`No quizzes seeded for ${trackSlug}/${categorySlug}`);
+    }
     rows.sort((a, b) =>
         String(a.slug).localeCompare(String(b.slug), undefined, {
             numeric: true,
         }),
     );
-    const limited = limit === null ? rows : rows.slice(0, limit);
-    return limited.map((row) => ({
+    return rows.map((row) => ({
+        slug: String(row.slug),
         name: row.name,
         description: row.description,
         href: `/quiz?quiz=${encodeURIComponent(String(row.slug))}`,
         item_count: row.item_count,
+        time_limit_minutes: row.time_limit_minutes,
     }));
 }
 

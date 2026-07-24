@@ -13,7 +13,7 @@ interface Props {
 
 const { track, category } = Astro.props;
 
-const quizzes = await loadCatalogQuizzes(track.slug, category.slug, null);
+const quizzes = await loadCatalogQuizzes(track.slug, category.slug);
 ---
 
 <Breadcrumb
@@ -24,7 +24,7 @@ const quizzes = await loadCatalogQuizzes(track.slug, category.slug, null);
     ]}
 />
 
-<div class="editor-body inner-page">
+<div class="editor-body inner-page page-col">
     <section class="inner-hero">
         <div>
             <h1>
