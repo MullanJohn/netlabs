@@ -40,6 +40,52 @@
     line-height: 1.6;
 }
 
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px 32px;
+}
+
+.page-head > :first-child {
+    flex: 1 1 340px;
+    min-width: 0;
+}
+
+.page-head h1 {
+    margin-bottom: 12px;
+    text-wrap: balance;
+}
+
+.page-cta {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 6px;
+}
+
+.page-cta-links {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+}
+
+.page-cta-links a {
+    padding-bottom: 1px;
+    border-bottom: 1px dashed var(--accent-ln);
+    color: var(--accent);
+}
+
+@media (hover: hover) {
+    .page-cta-links a:hover {
+        border-bottom-color: var(--fg);
+        color: var(--fg);
+    }
+}
+
 .list-toolbar {
     display: flex;
     align-items: center;

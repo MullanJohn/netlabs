@@ -245,52 +245,6 @@
     }
 }
 
-.lab-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px 32px;
-}
-
-.lab-head > :first-child {
-    flex: 1 1 340px;
-    min-width: 0;
-}
-
-.lab-head h1 {
-    margin-bottom: 12px;
-    text-wrap: balance;
-}
-
-.lab-cta {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding-top: 6px;
-}
-
-.lab-cta-links {
-    display: flex;
-    gap: 14px;
-    font-size: 12px;
-}
-
-.lab-cta-links a {
-    padding-bottom: 1px;
-    border-bottom: 1px dashed var(--accent-ln);
-    color: var(--accent);
-}
-
-@media (hover: hover) {
-    .lab-cta-links a:hover {
-        border-bottom-color: var(--fg);
-        color: var(--fg);
-    }
-}
-
 .lab-toc {
     padding: 12px 16px 13px;
     border: 1px solid var(--line);

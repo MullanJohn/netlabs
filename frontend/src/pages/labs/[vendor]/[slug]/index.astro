@@ -57,7 +57,7 @@ const { Content, headings } = await render(lab);
 
         <div class="editor-body inner-page page-col">
             <section class="inner-hero">
-                <div class="lab-head">
+                <div class="page-head">
                     <div>
                         <h1>{data.title}</h1>
                         <div class="lab-facts">
@@ -68,11 +68,11 @@ const { Content, headings } = await render(lab);
                             <span>{data.deviceCount} devices</span>
                         </div>
                     </div>
-                    <div class="lab-cta">
+                    <div class="page-cta">
                         <a class="btn primary" href={data.zipUrl} download>
                             download lab bundle
                         </a>
-                        <div class="lab-cta-links">
+                        <div class="page-cta-links">
                             <a href={`/labs/${data.vendor}/setup/`}>
                                 setup guide
                             </a>
