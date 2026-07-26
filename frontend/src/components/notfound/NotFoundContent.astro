@@ -1,0 +1,33 @@
+---
+import { finalRows } from "./grid";
+
+const rows = finalRows();
+---
+
+<div class="editor-body nf-body">
+    <div class="nf">
+        <pre
+            class="nf-art"
+            role="img"
+            aria-label="404, drawn as a grid of characters">{rows.map((row) => <span class="r" set:html={row} />)}</pre>
+
+        <h1 class="nf-eyebrow"><span class="err">e404</span> · route not found</h1>
+
+        <p class="nf-msg">
+            This page isn't in the topology. It may have been moved or renamed.
+        </p>
+
+        <a class="btn primary nf-home" href="/">
+            cd ~<span class="visually-hidden">, back to home</span>
+        </a>
+
+        <p class="nf-fault">
+            If a link brought you here, that's our fault:
+            <a href="https://github.com/MullanJohn/netlabs/issues">tell us</a>.
+        </p>
+    </div>
+</div>
+
+<script>
+    import "./notfound";
+</script>

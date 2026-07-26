@@ -1,13 +1,17 @@
 ---
 interface Props {
     branch?: string;
+    error?: string;
 }
 
-const { branch = "main" } = Astro.props;
+const { branch = "main", error } = Astro.props;
 ---
 
 <span class="seg branch">{branch}</span>
-<span class="seg"><span class="led"></span><b>online</b></span>
+<span class="seg">
+    <span class:list={["led", { err: Boolean(error) }]}></span>
+    <b>{error ? "no route" : "online"}</b>
+</span>
 <span class="spacer"></span>
-<span class="seg ok">ready</span>
+{error ? <span class="seg err">{error}</span> : <span class="seg ok">ready</span>}
 <span class="seg accent">netlabs 0.4</span>

@@ -183,6 +183,10 @@
     background: var(--ok);
 }
 
+.led.err {
+    background: var(--err);
+}
+
 @media (max-width: 980px) {
     .win {
         min-height: 100vh;
