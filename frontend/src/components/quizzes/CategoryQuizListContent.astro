@@ -42,27 +42,23 @@ const quizzes = await loadCatalogQuizzes(track.slug, category.slug);
 
     <div class="row-list">
         {
-            quizzes.length === 0 ? (
-                <span class="list-state">no quizzes yet</span>
-            ) : (
-                quizzes.map((quiz) => (
-                    <a class="list-row" href={quiz.href}>
-                        <span class="body">
-                            <span class="name">{quiz.name}</span>
-                            <span class="desc">{quiz.description}</span>
+            quizzes.map((quiz) => (
+                <a class="list-row" href={quiz.href}>
+                    <span class="row-body">
+                        <span class="name">{quiz.name}</span>
+                        <span class="desc">{quiz.description}</span>
+                    </span>
+                    <span class="meta">
+                        <span class="stat">
+                            <b>{quiz.item_count}</b>
+                            <span>items</span>
                         </span>
-                        <span class="meta">
-                            <span>
-                                <span class="lab">items</span>
-                                <b>{quiz.item_count}</b>
-                            </span>
-                        </span>
-                        <span class="cta">
-                            <span class="start">start quiz →</span>
-                        </span>
-                    </a>
-                ))
-            )
+                    </span>
+                    <span class="cta">
+                        <span class="start">start quiz →</span>
+                    </span>
+                </a>
+            ))
         }
     </div>
 </div>
