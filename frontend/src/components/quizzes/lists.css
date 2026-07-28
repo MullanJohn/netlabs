@@ -5,7 +5,10 @@
 }
 
 .editor-body.page-col {
-    padding-inline: max(var(--page-pad), calc((100% - 900px) / 2));
+    padding-inline: max(
+        var(--page-pad),
+        calc((100% - var(--page-col, 900px)) / 2)
+    );
 }
 
 .inner-hero {

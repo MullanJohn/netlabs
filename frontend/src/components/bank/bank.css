@@ -1,3 +1,7 @@
+.bank-page {
+    --page-col: 1100px;
+}
+
 .bank-controls {
     display: flex;
     flex-direction: column;
