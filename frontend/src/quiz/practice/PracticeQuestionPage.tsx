@@ -19,7 +19,7 @@ import { slugLabel } from "../session/labels";
 import { canCheckAnswer } from "../answer";
 import { fetchQuestion } from "../../data/quiz-client";
 import { fetchBankQuestions } from "../../data/bank-client";
-import { loadErrorMessage } from "../../data/api-client";
+import { loadError, type LoadError } from "../../data/api-client";
 import { blueprintTopics } from "../../data/blueprint-topics";
 import {
     BANK_SORTS,
@@ -44,7 +44,8 @@ const PracticeQuestionPage = () => {
     const questionId = useSyncExternalStore(subscribeToUrl, readQuestionParam);
     const [question, setQuestion] = useState<QuizQuestion | null>(null);
     const [bank, setBank] = useState<BankQuestion[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<LoadError | null>(null);
+    const [attempt, setAttempt] = useState(0);
 
     useLayoutEffect(() => {
         const cached = resolvedQuestions.get(questionId);
@@ -60,7 +61,7 @@ const PracticeQuestionPage = () => {
             .catch((err: unknown) => {
                 if (stale) return;
                 setError(
-                    loadErrorMessage(
+                    loadError(
                         err,
                         "Question not found.",
                         "Something went wrong loading this question.",
@@ -71,7 +72,7 @@ const PracticeQuestionPage = () => {
         return () => {
             stale = true;
         };
-    }, [questionId]);
+    }, [questionId, attempt]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -196,8 +197,8 @@ const PracticeQuestionPage = () => {
     }
 
     useEffect(() => {
-        if (previous) loadQuestion(previous.id);
-        if (next) loadQuestion(next.id);
+        if (previous) loadQuestion(previous.id).catch(() => {});
+        if (next) loadQuestion(next.id).catch(() => {});
     }, [previous, next]);
 
     const lastQuestionId = useRef(questionId);
@@ -221,7 +222,13 @@ const PracticeQuestionPage = () => {
         Enter: check,
     });
 
-    if (error) return <QuizStatus message={error} />;
+    if (error)
+        return (
+            <QuizStatus
+                error={error}
+                onRetry={() => setAttempt((count) => count + 1)}
+            />
+        );
     if (!question) return <QuizStatus message="Loading question…" />;
 
     return (

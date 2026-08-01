@@ -3,7 +3,7 @@ import QuizSession from "./session/QuizSession";
 import QuizStatus from "./QuizStatus";
 import PracticeQuestionPage from "./practice/PracticeQuestionPage";
 import { fetchQuizSet } from "../data/quiz-client";
-import { loadErrorMessage } from "../data/api-client";
+import { loadError, type LoadError } from "../data/api-client";
 import type { QuizSet } from "./types/quiz-types";
 
 const QuizAttemptPage = () => {
@@ -17,7 +17,8 @@ const QuizAttemptPage = () => {
 
 const QuizLoader = ({ slug }: { slug: string }) => {
     const [set, setSet] = useState<QuizSet | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<LoadError | null>(null);
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -29,7 +30,7 @@ const QuizLoader = ({ slug }: { slug: string }) => {
             .catch((err: unknown) => {
                 if (controller.signal.aborted) return; // unmounted / slug changed
                 setError(
-                    loadErrorMessage(
+                    loadError(
                         err,
                         "Quiz not found.",
                         "Something went wrong loading this quiz.",
@@ -38,9 +39,15 @@ const QuizLoader = ({ slug }: { slug: string }) => {
             });
 
         return () => controller.abort();
-    }, [slug]);
+    }, [slug, attempt]);
 
-    if (error) return <QuizStatus message={error} />;
+    if (error)
+        return (
+            <QuizStatus
+                error={error}
+                onRetry={() => setAttempt((count) => count + 1)}
+            />
+        );
     if (!set) return <QuizStatus message="Loading quiz…" />;
     if (set.questions.length === 0)
         return <QuizStatus message="Quiz not found." />;

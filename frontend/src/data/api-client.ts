@@ -16,15 +16,20 @@ export class ApiError extends Error {
     }
 }
 
-export function loadErrorMessage(
+export type LoadError = { message: string; retryable: boolean };
+
+export function loadError(
     error: unknown,
     notFound: string,
     fallback: string,
-): string {
+): LoadError {
     if (error instanceof ApiError && error.kind === "notFound") {
-        return notFound;
+        return { message: notFound, retryable: false };
     }
-    return transportErrorMessage(error) ?? fallback;
+    return {
+        message: transportErrorMessage(error) ?? fallback,
+        retryable: true,
+    };
 }
 
 export function transportErrorMessage(error: unknown): string | null {
@@ -45,50 +50,100 @@ type RequestOptions = {
     signal?: AbortSignal;
 };
 
+type RetryPolicy = {
+    attemptTimeoutsMs: readonly number[];
+    backoffCapMs: number;
+};
+
+const GRADING_RETRY: RetryPolicy = {
+    attemptTimeoutsMs: [10_000, 20_000],
+    backoffCapMs: 600,
+};
+const STATIC_RETRY: RetryPolicy = {
+    attemptTimeoutsMs: [10_000, 20_000, 30_000],
+    backoffCapMs: 2_000,
+};
+
+const BACKOFF_BASE_MS = 300;
+
 export function apiFetch<T>(
     path: string,
     options: RequestOptions = {},
 ): Promise<T> {
-    return requestJson<T>(`${API_BASE_URL}${path}`, options);
+    return requestJson<T>(`${API_BASE_URL}${path}`, options, GRADING_RETRY);
 }
 
 export function staticFetch<T>(
     path: string,
     signal?: AbortSignal,
 ): Promise<T> {
-    return requestJson<T>(path, { signal });
+    return requestJson<T>(path, { signal }, STATIC_RETRY);
 }
 
 async function requestJson<T>(
     url: string,
     options: RequestOptions,
+    retry: RetryPolicy,
 ): Promise<T> {
     const { method = "GET", body, signal } = options;
+    const init: RequestInit = {
+        method,
+        headers:
+            body === undefined
+                ? undefined
+                : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    };
 
-    let response: Response;
-    try {
-        response = await fetch(url, {
-            method,
-            signal,
-            headers:
-                body === undefined
-                    ? undefined
-                    : { "Content-Type": "application/json" },
-            body: body === undefined ? undefined : JSON.stringify(body),
-        });
-    } catch (error) {
-        if (signal?.aborted) throw error; // caller cancelled (e.g. unmount)
-        throw new ApiError("network");
+    const attempts = retry.attemptTimeoutsMs.length;
+    for (let attempt = 0; ; attempt++) {
+        const controller = new AbortController();
+        const abort = () => controller.abort();
+        const timer = setTimeout(abort, retry.attemptTimeoutsMs[attempt]);
+        signal?.addEventListener("abort", abort);
+        let response: Response;
+        let text: string;
+        try {
+            response = await fetch(url, { ...init, signal: controller.signal });
+            text = await response.text();
+        } catch (error) {
+            if (signal?.aborted) throw error;
+            if (attempt === attempts - 1) throw new ApiError("network");
+            await sleep(
+                Math.random() *
+                    Math.min(
+                        retry.backoffCapMs,
+                        BACKOFF_BASE_MS * 2 ** attempt,
+                    ),
+                signal,
+            );
+            continue;
+        } finally {
+            clearTimeout(timer);
+            signal?.removeEventListener("abort", abort);
+        }
+        if (response.status === 404) throw new ApiError("notFound", 404);
+        if (!response.ok) {
+            throw new ApiError(
+                response.status >= 500 ? "server" : "client",
+                response.status,
+            );
+        }
+        return JSON.parse(text) as T;
     }
+}
 
-    if (response.ok) {
-        return (await response.json()) as T;
-    }
-    if (response.status === 404) {
-        throw new ApiError("notFound", 404);
-    }
-    throw new ApiError(
-        response.status >= 500 ? "server" : "client",
-        response.status,
-    );
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const finish = () => {
+            signal?.removeEventListener("abort", onAbort);
+            resolve();
+        };
+        const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal?.reason);
+        };
+        const timer = setTimeout(finish, ms);
+        signal?.addEventListener("abort", onAbort, { once: true });
+    });
 }

@@ -6,9 +6,18 @@
     grid-column: 1 / -1;
     align-self: center;
     justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     padding: 40px;
     color: var(--fg-3);
     font-size: 13px;
+    text-align: center;
+}
+
+.quiz-status p {
+    margin: 0;
 }
 
 .quiz-name {
@@ -273,13 +282,27 @@
     .btn.primary .kbd {
         display: none;
     }
+
+    .btn.primary:has(.check-busy) {
+        position: relative;
+    }
+
+    .btn.primary:has(.check-busy) .check-btn-label {
+        opacity: 0;
+    }
+
+    .btn.primary .check-busy {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+    }
 }
 
 .qfoot .nav-btns a.btn {
     color: inherit;
 }
 
-.qfoot .btn[aria-disabled="true"] {
+.qfoot span.btn[aria-disabled="true"] {
     border-color: var(--line);
     color: var(--fg-4);
     pointer-events: none;
@@ -313,6 +336,68 @@
     color: var(--fg-3);
 }
 
+.btn.primary.is-checking {
+    cursor: wait;
+}
+
+.check-btn-label {
+    display: inline-block;
+    min-width: 12ch;
+    text-align: left;
+}
+
+.check-busy {
+    display: grid;
+    grid-template-columns: repeat(3, 3px);
+    grid-auto-rows: 3px;
+    gap: 2px;
+    place-content: center;
+    width: 22px;
+    height: 17px;
+    flex: 0 0 auto;
+}
+
+.check-busy-cell {
+    --cb-lo: 0.3;
+    --cb-hi: 1;
+    background-color: currentColor;
+    opacity: var(--cb-lo);
+    animation: check-busy-pulse 1.2s ease-in-out infinite both;
+}
+
+.check-busy-cell:nth-child(2),
+.check-busy-cell:nth-child(4),
+.check-busy-cell:nth-child(6),
+.check-busy-cell:nth-child(8) {
+    animation-delay: 150ms;
+}
+
+.check-busy-cell:nth-child(1),
+.check-busy-cell:nth-child(3),
+.check-busy-cell:nth-child(7),
+.check-busy-cell:nth-child(9) {
+    animation-delay: 300ms;
+}
+
+@keyframes check-busy-pulse {
+    0%,
+    100% {
+        opacity: var(--cb-lo);
+    }
+    50% {
+        opacity: var(--cb-hi);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .check-busy .check-busy-cell {
+        --cb-lo: 0.35;
+        --cb-hi: 0.75;
+        animation-duration: 1800ms;
+        animation-delay: 0ms;
+    }
+}
+
 .sb-h .more b {
     color: var(--fg);
     font-weight: 600;
@@ -339,12 +424,21 @@
 
     .qfoot .nav-btns {
         flex: 1;
+        flex-wrap: wrap;
     }
 
     .qfoot .nav-btns .btn {
         flex: 1;
         min-width: 0;
-        white-space: normal;
+    }
+
+    .qfoot .nav-btns .btn.primary {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .qfoot .check-btn-label {
+        text-align: center;
     }
 }
 
