@@ -37,8 +37,8 @@ function scanLabSources(): LabSource[] {
     return sources.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function rewriteLabLinks(body: string, labId: string): string {
-    const labVendor = labId.split("/")[0];
+function rewriteLabLinks(body: string, source: LabSource): string {
+    const labId = source.id;
     return body
         .replace(/\((?:\.\/)?EXTRA\.md\)/g, `(/labs/${labId}/extra/)`)
         .replace(/\((?:\.\/)?ANSWER\.md\)/g, `(/labs/${labId}/solutions/)`)
@@ -47,7 +47,25 @@ function rewriteLabLinks(body: string, labId: string): string {
             (_match, vendor) => `[the ${vendor} labs setup guide](/labs/${vendor}/setup/)`,
         )
         .replace(/\(\/data\/labs\/(cisco|arista)\/README\.md\)/g, "(/labs/$1/setup/)")
-        .replace(/\(\.\.\/README\.md\)/g, `(/labs/${labVendor}/setup/)`);
+        .replace(
+            /\[[^\]]*\]\(\.\.\/\.\.\/README\.md\)/g,
+            "[the host image bundle](/labs/host-images.zip)",
+        )
+        .replace(
+            /\]\((?!https?:|\/|#|mailto:)([^)]+)\)/g,
+            (match: string, target: string) => {
+                const file = target.replace(/^\.\//, "");
+                if (file.startsWith("../")) {
+                    throw new Error(
+                        `labs: ${labId} links outside the lab directory: ${match}`,
+                    );
+                }
+                const zip = file.startsWith("configs-answer/")
+                    ? `${source.slug}-solutions.zip`
+                    : `${source.slug}.zip`;
+                return `](/labs/${labId}/${zip})`;
+            },
+        );
 }
 
 function transformLabBody(
@@ -90,7 +108,7 @@ function transformLabBody(
             return `${heading}<div class="lab-check">\n${trimmed}\n</div>\n${hadRule ? "\n---\n" : ""}`;
         },
     );
-    return rewriteLabLinks(output, source.id);
+    return rewriteLabLinks(output, source);
 }
 
 function foldSolutionSections(body: string): string {
@@ -213,7 +231,7 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                 if (!existsSync(docPath)) continue;
                 const raw = readFileSync(docPath, "utf8");
                 const { title, body: rawBody } = stripTitle(raw);
-                const rewritten = rewriteLabLinks(rawBody, source.id);
+                const rewritten = rewriteLabLinks(rawBody, source);
                 const body =
                     filename === "ANSWER.md"
                         ? foldSolutionSections(rewritten)
@@ -253,15 +271,10 @@ export function labGuidesLoader(): Loader {
                 if (!existsSync(guidePath)) continue;
                 const raw = readFileSync(guidePath, "utf8");
                 const { title, body } = stripTitle(raw);
-                const transformed = body
-                    .replace(
-                        /\((?:\.\.\/)?(cisco|arista)\/README\.md\)/g,
-                        "(/labs/$1/setup/)",
-                    )
-                    .replace(
-                        /\(\/data\/labs\/(cisco|arista)\/README\.md\)/g,
-                        "(/labs/$1/setup/)",
-                    );
+                const transformed = body.replace(
+                    /\((?:\.\.\/)?(cisco|arista)\/README\.md\)/g,
+                    "(/labs/$1/setup/)",
+                );
 
                 const data = await parseData({
                     id: vendor,
