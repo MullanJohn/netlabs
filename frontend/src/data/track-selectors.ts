@@ -89,38 +89,29 @@ export const trackSelectors = {
             { number: "6.0", name: "Automation and programmability", short: "automation", share: "10%", width: 40 },
         ],
     },
-    "ccnp-encor": {
-        slug: "ccnp-encor",
-        vendor: "cisco",
-        name: "CCNP ENCOR",
-        switchName: "CCNP",
-        switchMeta: "ENCOR 350-401",
-        title: "ccnp",
-        quizzesDescription:
-            "Quizzes across all six ENCOR domains, from architecture through automation.",
-        questionsDescription:
-            "Every question in the ENCOR 350-401 bank in one sortable list.",
-        branch: "ccnp/select",
-        statusLabel: "ccnp encor",
-        domains: [
-            { number: "1.0", name: "Architecture", short: "architecture", share: "15%", width: 50 },
-            { number: "2.0", name: "Virtualization", short: "virtualization", share: "10%", width: 33 },
-            { number: "3.0", name: "Infrastructure", short: "infrastructure", share: "30%", width: 100 },
-            { number: "4.0", name: "Network assurance", short: "assurance", share: "10%", width: 33 },
-            { number: "5.0", name: "Security", short: "security", share: "20%", width: 67 },
-            { number: "6.0", name: "Automation", short: "automation", share: "15%", width: 50 },
-        ],
-    },
 } as const;
 
+const upcomingTracks = [
+    { vendor: "cisco", name: "CCNP ENCOR", switchName: "CCNP" },
+    { vendor: "arista", name: "ACE", switchName: "ACE" },
+] as const;
+
 export type TrackSelector = (typeof trackSelectors)[keyof typeof trackSelectors];
+type UpcomingTrack = (typeof upcomingTracks)[number];
 export type SelectorCategory = (typeof selectorCategories)[number];
 export type Vendor = (typeof vendors)[keyof typeof vendors];
 
-export function tracksByVendor(): { vendor: Vendor; tracks: TrackSelector[] }[] {
+export function tracksByVendor(): {
+    vendor: Vendor;
+    tracks: TrackSelector[];
+    upcoming: UpcomingTrack[];
+}[] {
     const tracks = Object.values(trackSelectors);
     return Object.values(vendors).map((vendor) => ({
         vendor,
         tracks: tracks.filter((track) => track.vendor === vendor.slug),
+        upcoming: upcomingTracks.filter(
+            (track) => track.vendor === vendor.slug,
+        ),
     }));
 }

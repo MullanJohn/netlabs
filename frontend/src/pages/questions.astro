@@ -9,7 +9,7 @@ import { tracksByVendor } from "../data/track-selectors";
 
 const counts = await loadTrackCounts();
 
-const groups = tracksByVendor().map(({ vendor, tracks }) => ({
+const groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
     label: vendor.label,
     rows: tracks.map((track) => ({
         href: `/${track.slug}/bank`,
@@ -18,12 +18,13 @@ const groups = tracksByVendor().map(({ vendor, tracks }) => ({
         count: counts[track.slug].questions,
         meta: `${track.switchName} ${track.switchMeta}`,
     })),
+    upcoming: upcoming.map((track) => track.name),
 }));
 ---
 
 <HtmlShell
     title="questions"
-    description="Browsable question banks for CCNA and CCNP ENCOR."
+    description="Browsable question bank for CCNA 200-301."
 >
     <AppShell>
         <TopNav slot="nav" />

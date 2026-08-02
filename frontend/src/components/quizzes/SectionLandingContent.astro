@@ -12,6 +12,7 @@ interface LandingRow {
 interface LandingGroup {
     label: string;
     rows: LandingRow[];
+    upcoming: string[];
 }
 
 interface Props {
@@ -44,34 +45,31 @@ const { crumb, title, suffix, intro, countNoun, groups } = Astro.props;
                         <h2>{group.label}</h2>
                     </div>
                     <div class="row-list">
-                        {group.rows.length === 0 ? (
-                            <span class="list-state">soon</span>
-                        ) : (
-                            group.rows.map((row) => (
-                                <a class="list-row" href={row.href}>
-                                    <span class="row-body">
-                                        <span class="name">{row.name}</span>
-                                        <span class="desc">
-                                            {row.description}
+                        {group.rows.map((row) => (
+                            <a class="list-row" href={row.href}>
+                                <span class="row-body">
+                                    <span class="name">{row.name}</span>
+                                    <span class="desc">{row.description}</span>
+                                </span>
+                                <span class="meta">
+                                    <span class="stat">
+                                        <b>{row.count}</b>
+                                        <span>
+                                            {row.count === 1
+                                                ? countNoun.one
+                                                : countNoun.many}
                                         </span>
                                     </span>
-                                    <span class="meta">
-                                        <span class="stat">
-                                            <b>{row.count}</b>
-                                            <span>
-                                                {row.count === 1
-                                                    ? countNoun.one
-                                                    : countNoun.many}
-                                            </span>
-                                        </span>
-                                        <span>{row.meta}</span>
-                                    </span>
-                                    <span class="cta">
-                                        <span class="start">browse →</span>
-                                    </span>
-                                </a>
-                            ))
-                        )}
+                                    <span>{row.meta}</span>
+                                </span>
+                                <span class="cta">
+                                    <span class="start">browse →</span>
+                                </span>
+                            </a>
+                        ))}
+                        {group.upcoming.map((name) => (
+                            <span class="list-state">{name} · soon</span>
+                        ))}
                     </div>
                 </section>
             ))

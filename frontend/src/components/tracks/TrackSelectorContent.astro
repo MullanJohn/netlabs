@@ -31,23 +31,20 @@ const groups = selectorGroups.map((group) => ({
     entries: catalogs.filter(({ category }) => category.group === group.slug),
 }));
 
-const starterSlug = "startQuiz" in track ? track.startQuiz : undefined;
-const starter = starterSlug
-    ? catalogs
-          .flatMap(({ quizzes }) => quizzes)
-          .find((quiz) => quiz.slug === starterSlug)
-    : undefined;
-if (starterSlug && !starter) {
-    throw new Error(`Start quiz ${starterSlug} is not seeded for ${track.slug}`);
+const starter = catalogs
+    .flatMap(({ quizzes }) => quizzes)
+    .find((quiz) => quiz.slug === track.startQuiz);
+if (!starter) {
+    throw new Error(
+        `Start quiz ${track.startQuiz} is not seeded for ${track.slug}`,
+    );
 }
-const starterNote = starter
-    ? [
-          `${starter.item_count} items`,
-          starter.time_limit_minutes === null
-              ? "untimed"
-              : `${starter.time_limit_minutes} min`,
-      ].join(" · ")
-    : undefined;
+const starterNote = [
+    `${starter.item_count} items`,
+    starter.time_limit_minutes === null
+        ? "untimed"
+        : `${starter.time_limit_minutes} min`,
+].join(" · ");
 
 function rangeLabel(values: number[]): string {
     const min = Math.min(...values);
@@ -74,16 +71,12 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
                 <h1>{track.title}<span>{track.switchMeta}</span></h1>
                 <p>{quizCount} {quizCount === 1 ? "quiz" : "quizzes"}</p>
             </div>
-            {
-                starter && (
-                    <div class="page-cta">
-                        <a class="btn primary" href={starter.href}>
-                            start {starter.name.toLowerCase()} →
-                        </a>
-                        <span class="note">{starterNote}</span>
-                    </div>
-                )
-            }
+            <div class="page-cta">
+                <a class="btn primary" href={starter.href}>
+                    start {starter.name.toLowerCase()} →
+                </a>
+                <span class="note">{starterNote}</span>
+            </div>
         </div>
     </section>
 

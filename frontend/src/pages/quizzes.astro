@@ -9,7 +9,7 @@ import { tracksByVendor } from "../data/track-selectors";
 
 const counts = await loadTrackCounts();
 
-const groups = tracksByVendor().map(({ vendor, tracks }) => ({
+const groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
     label: vendor.label,
     rows: tracks.map((track) => ({
         href: `/${track.slug}`,
@@ -18,12 +18,13 @@ const groups = tracksByVendor().map(({ vendor, tracks }) => ({
         count: counts[track.slug].quizzes,
         meta: `${track.switchName} ${track.switchMeta}`,
     })),
+    upcoming: upcoming.map((track) => track.name),
 }));
 ---
 
 <HtmlShell
     title="quizzes"
-    description="Exam-style quizzes for CCNA and CCNP ENCOR."
+    description="Exam-style quizzes for CCNA 200-301."
 >
     <AppShell>
         <TopNav slot="nav" />
