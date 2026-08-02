@@ -1170,3 +1170,94 @@
         font-size: 16px;
     }
 }
+
+.boot-fabric {
+    flex: 1;
+    display: grid;
+    place-items: center;
+}
+
+.boot-links line {
+    stroke: var(--line-2);
+}
+
+.boot-spines rect,
+.boot-leaves rect {
+    fill: var(--bg);
+    stroke: var(--fg-4);
+}
+
+.boot-spines,
+.boot-links,
+.boot-leaves {
+    animation: boot-in 200ms backwards;
+}
+
+.boot-links {
+    animation-delay: 300ms;
+}
+
+.boot-leaves {
+    animation-delay: 600ms;
+}
+
+.boot-walker {
+    fill: var(--accent);
+    transform: translate(82px, 21px);
+    animation:
+        boot-in 200ms 900ms backwards,
+        boot-walk 2.84s linear 900ms infinite;
+}
+
+@keyframes boot-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes boot-walk {
+    0%,
+    3.52% {
+        transform: translate(82px, 21px);
+    }
+    11.44%,
+    17.08% {
+        transform: translate(22px, 93px);
+    }
+    25%,
+    28.52% {
+        transform: translate(142px, 21px);
+    }
+    36.44%,
+    42.08% {
+        transform: translate(82px, 93px);
+    }
+    50%,
+    53.52% {
+        transform: translate(82px, 21px);
+    }
+    61.44%,
+    67.08% {
+        transform: translate(142px, 93px);
+    }
+    75%,
+    78.52% {
+        transform: translate(142px, 21px);
+    }
+    86.44%,
+    92.08% {
+        transform: translate(202px, 93px);
+    }
+    100% {
+        transform: translate(82px, 21px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .boot-spines,
+    .boot-links,
+    .boot-leaves,
+    .boot-walker {
+        animation: none;
+    }
+}
