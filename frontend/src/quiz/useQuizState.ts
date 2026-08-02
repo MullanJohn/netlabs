@@ -1,4 +1,4 @@
-import { useCallback, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import {
     type QuizAnswer,
     type QuizAnswers,
@@ -14,6 +14,7 @@ type QuizState = {
     results: Record<string, SubmissionResult>;
     checkingId: string | null;
     errors: Record<string, string | undefined>;
+    currentIndex: number;
 };
 
 type QuizAction =
@@ -21,6 +22,7 @@ type QuizAction =
     | { kind: "check-start"; questionId: string }
     | { kind: "check-success"; questionId: string; result: SubmissionResult }
     | { kind: "check-error"; questionId: string; message: string }
+    | { kind: "go-to"; index: number }
     | { kind: "reset" };
 
 const initialState: QuizState = {
@@ -28,6 +30,7 @@ const initialState: QuizState = {
     results: {},
     checkingId: null,
     errors: {},
+    currentIndex: 0,
 };
 
 function reducer(state: QuizState, action: QuizAction): QuizState {
@@ -43,6 +46,8 @@ function reducer(state: QuizState, action: QuizAction): QuizState {
                 },
             };
         }
+        case "go-to":
+            return { ...state, currentIndex: action.index };
         case "reset":
             return initialState;
         case "check-start":
@@ -93,14 +98,42 @@ function without(state: QuizState, questionId: string): QuizState {
     return { ...state, answers, results, errors };
 }
 
+function storageKey(quizSlug: string): string {
+    return `netlabs:quiz:${quizSlug}`;
+}
+
+function restoreState(quizSlug: string | null): QuizState {
+    if (quizSlug === null) return initialState;
+    try {
+        const raw = sessionStorage.getItem(storageKey(quizSlug));
+        if (raw) return { ...initialState, ...JSON.parse(raw) };
+    } catch {}
+    return initialState;
+}
+
 export function useQuizState(quizSlug: string | null) {
-    const [state, dispatch] = useReducer(reducer, initialState);
+    const [state, dispatch] = useReducer(reducer, quizSlug, restoreState);
     const answersRef = useRef(state.answers);
     answersRef.current = state.answers;
     // Synchronous in-flight gate: a ref is always current (unlike a closure read
     // of state), so it reliably blocks a duplicate POST from a same-batch double
     // click before the reducer's check-start no-op can commit.
     const submittingRef = useRef(false);
+    const abortRef = useRef<AbortController | null>(null);
+
+    useEffect(() => {
+        if (quizSlug === null) return;
+        try {
+            sessionStorage.setItem(
+                storageKey(quizSlug),
+                JSON.stringify({
+                    answers: state.answers,
+                    results: state.results,
+                    currentIndex: state.currentIndex,
+                }),
+            );
+        } catch {}
+    }, [quizSlug, state.answers, state.results, state.currentIndex]);
 
     const setAnswer = useCallback(
         (questionId: string, answer: QuizAnswer) =>
@@ -108,7 +141,15 @@ export function useQuizState(quizSlug: string | null) {
         [],
     );
 
-    const reset = useCallback(() => dispatch({ kind: "reset" }), []);
+    const goTo = useCallback(
+        (index: number) => dispatch({ kind: "go-to", index }),
+        [],
+    );
+
+    const reset = useCallback(() => {
+        abortRef.current?.abort();
+        dispatch({ kind: "reset" });
+    }, []);
 
     const checkAnswer = useCallback(
         (question: QuizQuestion) => {
@@ -120,9 +161,11 @@ export function useQuizState(quizSlug: string | null) {
             const request = toAnswerRequest(answer);
             if (!request) return;
 
+            const controller = new AbortController();
+            abortRef.current = controller;
             submittingRef.current = true;
             dispatch({ kind: "check-start", questionId });
-            submitAnswer(quizSlug, questionId, request)
+            submitAnswer(quizSlug, questionId, request, controller.signal)
                 .then((result) =>
                     dispatch({ kind: "check-success", questionId, result }),
                 )
@@ -147,7 +190,9 @@ export function useQuizState(quizSlug: string | null) {
         results: state.results,
         checkingId: state.checkingId,
         errors: state.errors,
+        currentIndex: state.currentIndex,
         setAnswer,
+        goTo,
         reset,
         checkAnswer,
     };

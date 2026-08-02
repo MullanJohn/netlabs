@@ -30,9 +30,17 @@ export function useQuizSession(
     quizId: string,
     questions: QuizQuestion[],
 ): QuizSessionApi {
-    const { answers, results, checkingId, errors, setAnswer, checkAnswer, reset } =
-        useQuizState(quizId);
-    const [currentIndex, setCurrentIndex] = useState(0);
+    const {
+        answers,
+        results,
+        checkingId,
+        errors,
+        currentIndex,
+        setAnswer,
+        goTo: setCurrentIndex,
+        checkAnswer,
+        reset,
+    } = useQuizState(quizId);
     const [resetKey, setResetKey] = useState(0);
 
     const total = questions.length;
@@ -58,7 +66,6 @@ export function useQuizSession(
 
     const resetQuiz = useCallback(() => {
         reset();
-        setCurrentIndex(0);
         setResetKey((key) => key + 1);
     }, [reset]);
 

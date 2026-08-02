@@ -36,8 +36,8 @@ const SummaryPhase = ({
                 {summary.correct} / {summary.total} correct
             </h2>
             <p>
-                Heads up: progress isn&#39;t saved. Screenshot this if you want
-                to keep it.
+                Heads up: progress clears when this tab closes. Screenshot this
+                if you want to keep it.
             </p>
         </div>
         <div
