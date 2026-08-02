@@ -71,10 +71,12 @@
     font: inherit;
 }
 
-.nav-collapsed .fade-mid,
-.nav-collapsed .fade-end {
-    max-width: 0;
-    opacity: 0;
+@media (min-width: 981px) {
+    .nav-collapsed .fade-mid,
+    .nav-collapsed .fade-end {
+        max-width: 0;
+        opacity: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -408,7 +410,7 @@
     }
 
     .logo {
-        gap: 0;
+        gap: 6px;
     }
 
     .track-btn {
