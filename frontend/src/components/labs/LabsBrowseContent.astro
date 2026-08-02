@@ -198,7 +198,7 @@ function searchText(lab: CollectionEntry<"labs">): string {
                             <i
                                 class={`lab-badge ${lab.data.difficulty.toLowerCase()}`}
                             >
-                                {lab.data.difficulty.toLowerCase()}
+                                <span>{lab.data.difficulty.toLowerCase()}</span>
                             </i>
                         </span>
                         <span class="ltime">{shortTime(lab.data.estTime)}</span>

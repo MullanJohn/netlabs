@@ -62,7 +62,7 @@ const { Content, headings } = await render(lab);
                         <h1>{data.title}</h1>
                         <div class="lab-facts">
                             <i class={`lab-badge ${data.difficulty.toLowerCase()}`}>
-                                {data.difficulty.toLowerCase()}
+                                <span>{data.difficulty.toLowerCase()}</span>
                             </i>
                             {data.estTime && <span>{data.estTime}</span>}
                             <span>{data.deviceCount} devices</span>

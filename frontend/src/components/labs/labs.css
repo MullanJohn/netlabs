@@ -93,6 +93,11 @@
     letter-spacing: 0.02em;
 }
 
+.lab-badge span {
+    min-width: 10ch;
+    text-align: center;
+}
+
 .lab-badge::before {
     content: "";
     flex: none;
