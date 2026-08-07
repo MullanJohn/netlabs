@@ -61,6 +61,14 @@ const FinishQuizDialog = ({
         ref.current?.close();
     }
 
+    function review() {
+        const incorrect = summary.items.find(
+            (item) => item.status === "incorrect",
+        );
+        if (incorrect) jumpTo(incorrect.index);
+        else dismiss();
+    }
+
     function restart() {
         resetQuiz();
         ref.current?.close();
@@ -76,14 +84,14 @@ const FinishQuizDialog = ({
                 if (event.target === ref.current) dismiss();
             }}
         >
-            <div className={showSummary ? "modal complete" : "modal"}>
+            <div className="modal">
                 {showSummary ? (
                     <SummaryPhase
                         summary={summary}
                         titleId={titleId}
                         headingRef={headingRef}
                         onRestart={restart}
-                        onDismiss={dismiss}
+                        onReview={review}
                     />
                 ) : (
                     <ConfirmPhase
