@@ -25,8 +25,8 @@
     --err-bg: rgba(213, 94, 0, 0.1);
     --warn: #e69f00;
 
-    --diff-1: #82d896;
-    --diff-2: #66b3e3;
+    --diff-1: var(--fg-3);
+    --diff-2: var(--fg-2);
 
     --font-ui:
         "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
@@ -71,9 +71,6 @@
     --err: #a34700;
     --err-bg: rgba(163, 71, 0, 0.08);
     --warn: #8a5c00;
-
-    --diff-1: #2e7d4f;
-    --diff-2: #2e6e9e;
 
     color-scheme: light;
 }
