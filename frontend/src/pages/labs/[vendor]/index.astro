@@ -10,6 +10,7 @@ import { LAB_VENDORS, type LabVendor } from "../../../labs/taxonomy";
 
 export async function getStaticPaths() {
     const labs = await getCollection("labs");
+    const guides = await getCollection("labGuides");
     return (Object.keys(LAB_VENDORS) as LabVendor[]).map((vendor) => ({
         params: { vendor },
         props: {
@@ -17,6 +18,7 @@ export async function getStaticPaths() {
             labs: labs
                 .filter((lab) => lab.data.vendor === vendor)
                 .sort((a, b) => a.data.number - b.data.number),
+            hasGuide: guides.some((guide) => guide.id === vendor),
         },
     }));
 }
@@ -24,9 +26,10 @@ export async function getStaticPaths() {
 interface Props {
     vendor: LabVendor;
     labs: CollectionEntry<"labs">[];
+    hasGuide: boolean;
 }
 
-const { vendor, labs } = Astro.props;
+const { vendor, labs, hasGuide } = Astro.props;
 const vendorInfo = LAB_VENDORS[vendor];
 ---
 
@@ -37,7 +40,7 @@ const vendorInfo = LAB_VENDORS[vendor];
     <AppShell>
         <TopNav slot="nav" />
 
-        <LabsBrowseContent vendor={vendor} labs={labs} />
+        <LabsBrowseContent vendor={vendor} labs={labs} hasGuide={hasGuide} />
 
         <StatusBar slot="status" branch={`labs/${vendor}`} />
     </AppShell>

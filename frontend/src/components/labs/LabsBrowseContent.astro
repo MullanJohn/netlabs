@@ -7,9 +7,10 @@ import { examLabel, LAB_EXAMS, type LabVendor } from "../../labs/taxonomy";
 interface Props {
     vendor: LabVendor;
     labs: CollectionEntry<"labs">[];
+    hasGuide: boolean;
 }
 
-const { vendor, labs } = Astro.props;
+const { vendor, labs, hasGuide } = Astro.props;
 
 const difficulties = ["Foundation", "Advanced", "Expert"];
 const examIds = LAB_EXAMS.filter((exam) =>
@@ -42,10 +43,16 @@ function searchText(lab: CollectionEntry<"labs">): string {
     <section class="inner-hero">
         <div>
             <h1>Labs<span>/{vendor}</span></h1>
-            <div class="labs-guides">
-                before you start:
-                <a href={`/labs/${vendor}/setup/`}>{vendor} setup guide</a>
-            </div>
+            {
+                hasGuide && (
+                    <div class="labs-guides">
+                        before you start:
+                        <a href={`/labs/${vendor}/setup/`}>
+                            {vendor} setup guide
+                        </a>
+                    </div>
+                )
+            }
         </div>
     </section>
 
