@@ -754,10 +754,11 @@
 
 .q-corrections {
     margin-top: 16px;
-    max-width: 820px;
+    max-width: 720px;
 }
 
-.q-corrections h4 {
+.q-corrections h4,
+.q-order-key h4 {
     margin: 0 0 8px;
     font-size: 12px;
     font-weight: 600;
@@ -767,27 +768,108 @@
 }
 
 .q-corrections ul {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .q-corrections li {
-    color: var(--fg-2);
+    display: grid;
+    grid-template-columns: minmax(0, 38%) 2.2em 1.1em 2.2em minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+    padding: 7px 0;
+    border-top: 1px dashed var(--line-2);
     font-size: 12px;
     line-height: 1.5;
 }
 
-.q-corrections .you {
-    color: var(--fg-3);
+.q-corrections li:first-child {
+    border-top: 0;
 }
 
-.q-corrections .ok {
+.q-corrections .prem {
+    color: var(--fg-2);
+}
+
+.q-corrections .was {
+    color: var(--err);
+    font-weight: 600;
+    text-align: center;
+}
+
+.q-corrections .arrow {
+    color: var(--fg-4);
+    text-align: center;
+}
+
+.q-corrections .now {
     color: var(--ok);
+    font-weight: 700;
+    text-align: center;
+}
+
+.q-corrections .txt {
+    color: var(--fg);
+}
+
+@media (max-width: 640px) {
+    .q-corrections li {
+        grid-template-columns: minmax(0, 1fr) 2.2em 1.1em 2.2em;
+    }
+
+    .q-corrections .txt {
+        grid-column: 1 / -1;
+        padding-top: 2px;
+    }
+}
+
+.q-order-key {
+    margin-top: 16px;
+    max-width: 560px;
+}
+
+.q-order-key ol {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.q-order-key li {
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-2);
+    font-size: 12.5px;
+}
+
+.q-order-key li.is-missed {
+    border-color: var(--err);
+    background: var(--err-bg);
+}
+
+.q-order-key .pos {
+    color: var(--fg-4);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.q-order-key .txt {
+    color: var(--fg);
     font-weight: 500;
+}
+
+.q-order-key .dev {
+    grid-column: 2;
+    color: var(--err);
+    font-size: 11px;
 }
 
 .check-error {

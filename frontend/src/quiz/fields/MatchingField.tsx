@@ -4,7 +4,6 @@ import QuestionPrompt, {
     stemDomId,
     subDomId,
 } from "../questions/QuestionPrompt";
-import Corrections from "../results/Corrections";
 import Verdict from "../results/Verdict";
 
 export const MATCH_HINT = "Choose the best match for each item.";
@@ -21,10 +20,12 @@ const MatchingField = (props: Props) => {
     const { question, pairs } = props;
     const result = props.mode === "graded" ? props.result : null;
 
-    const labelFor = (id: string | undefined) => {
+    const optionRef = (id: string) => {
         const index = question.options.findIndex((option) => option.id === id);
-        if (index === -1) return "—";
-        return `${optionLetter(index)}. ${question.options[index].text}`;
+        return {
+            letter: optionLetter(index),
+            text: question.options[index].text,
+        };
     };
 
     const corrections =
@@ -40,12 +41,17 @@ const MatchingField = (props: Props) => {
                       ({ picked, correct }) =>
                           correct !== undefined && picked !== correct,
                   )
-                  .map(({ premise, picked, correct }) => ({
-                      id: premise.id,
-                      label: premise.text,
-                      picked: labelFor(picked),
-                      correct: labelFor(correct),
-                  }));
+                  .map(({ premise, picked, correct }) => {
+                      const target = optionRef(correct);
+
+                      return {
+                          id: premise.id,
+                          premise: premise.text,
+                          picked: optionRef(picked!).letter,
+                          correct: target.letter,
+                          correctText: target.text,
+                      };
+                  });
 
     return (
         <>
@@ -120,7 +126,29 @@ const MatchingField = (props: Props) => {
                     );
                 })}
             </div>
-            <Corrections verb="chose" rows={corrections} />
+            {corrections.length > 0 && (
+                <div className="q-corrections">
+                    <h4>Corrections</h4>
+                    <ul>
+                        {corrections.map((row) => (
+                            <li key={row.id}>
+                                <span className="prem">{row.premise}</span>
+                                <span className="was" aria-hidden="true">
+                                    {row.picked}
+                                </span>
+                                <span className="arrow" aria-hidden="true">
+                                    →
+                                </span>
+                                <span className="visually-hidden">
+                                    you chose {row.picked}, correct answer is
+                                </span>
+                                <span className="now">{row.correct}</span>
+                                <span className="txt">{row.correctText}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
             {result && (
                 <Verdict
                     isCorrect={result.isCorrect}

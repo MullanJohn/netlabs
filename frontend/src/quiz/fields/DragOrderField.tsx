@@ -10,7 +10,6 @@ import type { ReactNode } from "react";
 import type { DragOrderQuestion, SubmissionResult } from "../types/quiz-types";
 import { slotId } from "../answer";
 import QuestionPrompt from "../questions/QuestionPrompt";
-import Corrections from "../results/Corrections";
 import Verdict from "../results/Verdict";
 
 export const DRAG_HINT = "Drag each item into the correct position.";
@@ -82,23 +81,6 @@ const DragOrderField = (props: Props) => {
 
     if (props.mode === "graded") {
         const result = props.result;
-        const corrections = question.options
-            .map((_, index) => ({
-                index,
-                placed: pairs[slotId(index)],
-                correct: result.correctOrder[index],
-            }))
-            .filter(
-                ({ placed, correct }) =>
-                    correct !== undefined && placed !== correct,
-            )
-            .map(({ index, placed, correct }) => ({
-                id: index,
-                label: `Position ${index + 1}`,
-                picked: optionText(placed),
-                correct: optionText(correct),
-            }));
-
         return (
             <>
                 <QuestionPrompt question={question} sub={DRAG_HINT} />
@@ -111,7 +93,42 @@ const DragOrderField = (props: Props) => {
                     </div>
                     <div className="q-dnd-slots">{slots}</div>
                 </div>
-                <Corrections verb="placed" rows={corrections} />
+                {!result.isCorrect && (
+                    <div className="q-order-key">
+                        <h4>Correct order</h4>
+                        <ol role="list">
+                            {result.correctOrder.map((optionId, index) => {
+                                const missed =
+                                    pairs[slotId(index)] !== optionId;
+
+                                return (
+                                    <li
+                                        key={optionId}
+                                        className={
+                                            missed ? "is-missed" : undefined
+                                        }
+                                    >
+                                        <span className="pos">{index + 1}</span>
+                                        <span className="txt">
+                                            {optionText(optionId)}
+                                        </span>
+                                        {missed && (
+                                            <span className="dev">
+                                                <span className="visually-hidden">
+                                                    {", "}
+                                                </span>
+                                                you placed{" "}
+                                                {optionText(
+                                                    pairs[slotId(index)],
+                                                )}
+                                            </span>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
+                )}
                 <Verdict
                     isCorrect={result.isCorrect}
                     explanation={result.explanation}
