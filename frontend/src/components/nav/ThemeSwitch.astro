@@ -78,7 +78,13 @@
         const choice = storedChoice();
         const theme =
             choice === "system" ? (media.matches ? "light" : "dark") : choice;
-        document.documentElement.dataset.theme = theme;
+        const root = document.documentElement;
+        if (root.dataset.theme !== theme) {
+            root.setAttribute("data-theme-snap", "");
+            root.dataset.theme = theme;
+            void root.offsetWidth;
+            root.removeAttribute("data-theme-snap");
+        }
         for (const button of buttons) {
             const active = button.dataset.choice === choice;
             button.classList.toggle("active", active);

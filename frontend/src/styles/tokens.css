@@ -75,6 +75,12 @@
     color-scheme: light;
 }
 
+[data-theme-snap] *,
+[data-theme-snap] *::before,
+[data-theme-snap] *::after {
+    transition: none !important;
+}
+
 *,
 *::before,
 *::after {
