@@ -251,11 +251,6 @@
     white-space: nowrap;
 }
 
-.qfoot .nav-btns a.btn,
-.sb-bottom a.btn {
-    text-decoration: none;
-}
-
 .qfoot .nav-btns .kbd {
     pointer-events: none;
 }
@@ -313,7 +308,6 @@
     border-bottom: 1px dashed var(--accent-ln);
     color: var(--accent);
     font-size: 12px;
-    text-decoration: none;
 }
 
 @media (hover: hover) {
@@ -444,9 +438,6 @@
 }
 
 .q-meta-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
     margin-bottom: 18px;
     color: var(--fg-3);
     font-size: 12px;
