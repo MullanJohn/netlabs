@@ -70,7 +70,7 @@ export function computeBankView(
     return { visible, domainCounts };
 }
 
-const idCollator = new Intl.Collator(undefined, { numeric: true });
+const idCollator = new Intl.Collator("en", { numeric: true });
 
 export function sortQuestions(
     questions: readonly BankQuestion[],

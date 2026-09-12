@@ -4,6 +4,8 @@ import ShortcutHelp from "../shell/ShortcutHelp.astro";
 import type { TrackSelector } from "../../data/track-selectors";
 import { blueprintTopics } from "../../data/blueprint-topics";
 import { loadBankQuestions } from "../../build/db";
+import { questionTypeShort } from "../../quiz/session/labels";
+import { computeBankView, sortQuestions } from "./bank-list";
 
 interface Props {
     track: TrackSelector;
@@ -11,13 +13,18 @@ interface Props {
 
 const { track } = Astro.props;
 const bank = await loadBankQuestions(track.slug);
-const firstRowsJson = JSON.stringify(bank.questions.slice(0, 40)).replace(
-    /</g,
-    "\\u003c",
+const questions = sortQuestions(bank.questions, "id");
+const { domainCounts } = computeBankView(
+    questions,
+    { domain: "all", query: "" },
+    new Map(),
 );
+const firstRows = questions.slice(0, 40);
+const firstRowsJson = JSON.stringify(firstRows).replace(/</g, "\\u003c");
 const topics = blueprintTopics[track.slug] ?? [];
+const topicTitles = new Map(topics.map((topic) => [topic.id, topic.title]));
 const topicTitlesJson = JSON.stringify(
-    Object.fromEntries(topics.map((topic) => [topic.id, topic.title])),
+    Object.fromEntries(topicTitles),
 ).replace(/</g, "\\u003c");
 ---
 
@@ -59,14 +66,17 @@ const topicTitlesJson = JSON.stringify(
                         aria-pressed="false"
                     >
                         {domain.number} {domain.short}
-                        <span class="c" />
+                        <span class="c">
+                            {domainCounts.get(domain.number) ?? 0}
+                        </span>
                     </button>
                 ))
             }
         </div>
         <div class="bank-toolbar">
             <span class="count" aria-hidden="true">
-                showing <b data-bank-shown>0</b> of <b data-bank-count>0</b> items
+                showing <b data-bank-shown>{questions.length}</b> of{" "}
+                <b data-bank-count>{questions.length}</b> items
             </span>
             <span class="visually-hidden" role="status" data-bank-status></span>
             <span class="bank-spacer"></span>
@@ -154,13 +164,24 @@ const topicTitlesJson = JSON.stringify(
         </div>
         <div class="qbody" data-bank-list>
             {
-                Array.from({ length: 10 }).map(() => (
-                    <div class="qrow qskel" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                    </div>
+                firstRows.map((question, index) => (
+                    <a
+                        class="qrow"
+                        href={`/quiz?question=${question.id}&track=${track.slug}`}
+                        tabindex={index === 0 ? 0 : -1}
+                    >
+                        <span class="qnum">{question.id}</span>
+                        <span class="qstem">{question.stem}</span>
+                        <span
+                            class="qtopic"
+                            title={topicTitles.get(question.sub_topic_id) ?? ""}
+                        >
+                            {question.sub_topic_id}
+                        </span>
+                        <span class="qtype">
+                            {questionTypeShort(question.question_type)}
+                        </span>
+                    </a>
                 ))
             }
         </div>
@@ -349,6 +370,10 @@ const topicTitlesJson = JSON.stringify(
     }
 
     function showState(text: string, isError = false) {
+        visible = [];
+        rendered = 0;
+        selectedRow = null;
+        if (list.contains(document.activeElement)) searchInput.focus();
         const span = document.createElement("span");
         span.className = isError ? "list-state error" : "list-state";
         span.textContent = text;
@@ -424,7 +449,13 @@ const topicTitlesJson = JSON.stringify(
     }
 
     function refresh() {
-        if (!loaded) return;
+        if (!loaded) {
+            if (contextParams().toString()) {
+                showState("loading questions...");
+                shownEl.textContent = "…";
+            }
+            return;
+        }
         const hadListFocus =
             document.activeElement !== null &&
             list.contains(document.activeElement);
@@ -590,10 +621,8 @@ const topicTitlesJson = JSON.stringify(
         filters.query = params.get("q") ?? "";
         searchInput.value = filters.query;
         syncClearButton();
-        if (loaded) {
-            resort();
-            refresh();
-        }
+        if (loaded) resort();
+        refresh();
     }
 
     function syncClearButton() {
@@ -680,13 +709,9 @@ const topicTitlesJson = JSON.stringify(
     }).observe(sentinel);
 
     const firstBlob = document.querySelector("[data-bank-first]");
-    if (firstBlob && !window.location.search) {
+    if (firstBlob) {
         visible = JSON.parse(firstBlob.textContent!);
-        list.replaceChildren(
-            ...visible.map((question) => buildRow(question)),
-        );
         rendered = visible.length;
-        (list.children[0] as HTMLElement).tabIndex = 0;
     }
 
     applyUrlState();
@@ -700,6 +725,7 @@ const topicTitlesJson = JSON.stringify(
         })
         .catch(() => {
             showState("questions unavailable", true);
+            shownEl.textContent = "0";
             statusEl.textContent = "questions unavailable";
         });
 </script>

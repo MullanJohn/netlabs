@@ -13,6 +13,11 @@ interface Props {
 const { vendor, labs, hasGuide } = Astro.props;
 
 const difficulties = ["Foundation", "Advanced", "Expert"];
+const difficultyCounts = new Map<string, number>();
+for (const lab of labs) {
+    const key = lab.data.difficulty.toLowerCase();
+    difficultyCounts.set(key, (difficultyCounts.get(key) ?? 0) + 1);
+}
 const examIds = LAB_EXAMS.filter((exam) =>
     labs.some((lab) => lab.data.exams.includes(exam.id)),
 ).map((exam) => exam.id);
@@ -69,14 +74,18 @@ function searchText(lab: CollectionEntry<"labs">): string {
                         aria-pressed="false"
                     >
                         {difficulty.toLowerCase()}
-                        <span class="c" />
+                        <span class="c">
+                            {difficultyCounts.get(difficulty.toLowerCase()) ??
+                                0}
+                        </span>
                     </button>
                 ))
             }
         </div>
         <div class="bank-toolbar">
             <span class="count" aria-hidden="true">
-                showing <b data-labs-shown>0</b> of <b data-labs-count>0</b> labs
+                showing <b data-labs-shown>{labs.length}</b> of{" "}
+                <b data-labs-count>{labs.length}</b> labs
             </span>
             <span class="visually-hidden" role="status" data-labs-status></span>
             <span class="bank-spacer"></span>
