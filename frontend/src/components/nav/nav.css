@@ -327,6 +327,23 @@
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
+    transition: opacity 200ms ease;
+}
+
+.gh-btn .count[hidden] {
+    display: none;
+}
+
+@starting-style {
+    .gh-btn .count {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gh-btn .count {
+        transition: none;
+    }
 }
 
 .theme-switch {
