@@ -26,6 +26,7 @@ const AnswerResultRenderer = ({
 
             return (
                 <DragOrderField
+                    key={question.id}
                     mode="graded"
                     question={question}
                     pairs={submittedAnswer.pairs}
