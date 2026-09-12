@@ -165,7 +165,6 @@ export async function loadCatalogQuizzes(
         slug: String(row.slug),
         name: row.name,
         description: row.description,
-        href: `/quiz?quiz=${encodeURIComponent(String(row.slug))}`,
         item_count: row.item_count,
         time_limit_minutes: row.time_limit_minutes,
     }));

@@ -19,7 +19,7 @@ const tracks = Object.values(trackSelectors);
     <div class="track-switch">
         {
             tracks.map((item) => (
-                <a class={item.slug === track.slug ? "active" : ""} href={`/${item.slug}`}>
+                <a class={item.slug === track.slug ? "active" : ""} href={`/${item.slug}/`}>
                     <span class="ts-name">{item.switchName}</span>
                     <span class="ts-meta">{item.switchMeta}</span>
                 </a>

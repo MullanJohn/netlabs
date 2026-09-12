@@ -18,8 +18,8 @@ const quizzes = await loadCatalogQuizzes(track.slug, category.slug);
 
 <Breadcrumb
     crumbs={[
-        { href: "/quizzes", label: "quizzes" },
-        { href: `/${track.slug}`, label: track.statusLabel },
+        { href: "/quizzes/", label: "quizzes" },
+        { href: `/${track.slug}/`, label: track.statusLabel },
         { label: category.slug },
     ]}
 />
@@ -43,7 +43,10 @@ const quizzes = await loadCatalogQuizzes(track.slug, category.slug);
     <div class="row-list">
         {
             quizzes.map((quiz) => (
-                <a class="list-row" href={quiz.href}>
+                <a
+                    class="list-row"
+                    href={`/quiz/?quiz=${encodeURIComponent(quiz.slug)}`}
+                >
                     <span class="row-body">
                         <span class="name">{quiz.name}</span>
                         <span class="desc">{quiz.description}</span>

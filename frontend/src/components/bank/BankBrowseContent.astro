@@ -30,7 +30,7 @@ const topicTitlesJson = JSON.stringify(
 
 <Breadcrumb
     crumbs={[
-        { href: "/questions", label: "questions" },
+        { href: "/questions/", label: "questions" },
         { label: track.statusLabel },
     ]}
 />
@@ -167,7 +167,7 @@ const topicTitlesJson = JSON.stringify(
                 firstRows.map((question, index) => (
                     <a
                         class="qrow"
-                        href={`/quiz?question=${question.id}&track=${track.slug}`}
+                        href={`/quiz/?question=${question.id}&track=${track.slug}`}
                         tabindex={index === 0 ? 0 : -1}
                     >
                         <span class="qnum">{question.id}</span>
@@ -311,7 +311,7 @@ const topicTitlesJson = JSON.stringify(
         if (visible.length < 2) params.delete("q");
         params.set("question", question.id);
         params.set("track", page.dataset.trackSlug!);
-        return `/quiz?${params.toString()}`;
+        return `/quiz/?${params.toString()}`;
     }
 
     function buildCell(className: string): HTMLSpanElement {

@@ -59,7 +59,7 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
 
 <Breadcrumb
     crumbs={[
-        { href: "/quizzes", label: "quizzes" },
+        { href: "/quizzes/", label: "quizzes" },
         { label: track.statusLabel },
     ]}
 />
@@ -72,7 +72,10 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
                 <p>{quizCount} {quizCount === 1 ? "quiz" : "quizzes"}</p>
             </div>
             <div class="page-cta">
-                <a class="btn primary" href={starter.href}>
+                <a
+                    class="btn primary"
+                    href={`/quiz/?quiz=${encodeURIComponent(starter.slug)}`}
+                >
                     start {starter.name.toLowerCase()} →
                 </a>
                 <span class="note">{starterNote}</span>
@@ -91,7 +94,7 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
                         {group.entries.map(({ category, quizzes }) => (
                             <a
                                 class="list-row"
-                                href={`/${track.slug}/${category.slug}`}
+                                href={`/${track.slug}/${category.slug}/`}
                             >
                                 <span class="row-body">
                                     <span class="name">{category.name}</span>
@@ -126,7 +129,7 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
     <div class="list-toolbar">
         <h2>see also</h2>
         <div class="page-cta-links">
-            <a href={`/${track.slug}/bank`}>
+            <a href={`/${track.slug}/bank/`}>
                 question bank: every question, sortable →
             </a>
         </div>

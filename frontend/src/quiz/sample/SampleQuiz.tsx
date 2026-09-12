@@ -67,7 +67,7 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
             <div className="sample-quiz">
                 <p className="sample-status" role="status">
                     The sample is unavailable right now — the question bank
-                    lives at <a href="/ccna">/ccna</a>.
+                    lives at <a href="/ccna/">/ccna</a>.
                 </p>
             </div>
         );
@@ -96,7 +96,7 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
                     >
                         Try another {questions.length}
                     </button>
-                    <a className="btn primary" href="/ccna">
+                    <a className="btn primary" href="/ccna/">
                         Browse the full bank →
                     </a>
                 </div>

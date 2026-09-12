@@ -46,7 +46,7 @@ const menuId = `${idPrefix}-menu`;
                         {tracks.map((track) => (
                             <li>
                                 <a
-                                    href={`/${track.slug}${section}`}
+                                    href={`/${track.slug}${section}/`}
                                     aria-current={
                                         isActive && track.slug === currentSlug
                                             ? "page"

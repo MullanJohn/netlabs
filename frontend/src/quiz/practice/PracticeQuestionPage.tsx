@@ -153,7 +153,7 @@ const PracticeQuestionPage = () => {
         params.set("question", id);
         params.set("track", context.track);
         if (context.sort !== "id") params.set("sort", context.sort);
-        return `/quiz?${params.toString()}`;
+        return `/quiz/?${params.toString()}`;
     }
 
     function navHref(id: string): string {
@@ -469,7 +469,7 @@ function readContext(): PracticeContext {
 function contextHref(questionId: string): string {
     const params = new URLSearchParams(window.location.search);
     params.set("question", questionId);
-    return `/quiz?${params.toString()}`;
+    return `/quiz/?${params.toString()}`;
 }
 
 function bankHref(context: PracticeContext): string {
@@ -477,7 +477,7 @@ function bankHref(context: PracticeContext): string {
     params.delete("question");
     params.delete("track");
     const encoded = params.toString();
-    return `/${context.track}/bank${encoded ? `?${encoded}` : ""}`;
+    return `/${context.track}/bank/${encoded ? `?${encoded}` : ""}`;
 }
 
 export default PracticeQuestionPage;

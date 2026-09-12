@@ -12,7 +12,7 @@ const counts = await loadTrackCounts();
 const groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
     label: vendor.label,
     rows: tracks.map((track) => ({
-        href: `/${track.slug}`,
+        href: `/${track.slug}/`,
         name: track.name,
         description: track.quizzesDescription,
         count: counts[track.slug].quizzes,

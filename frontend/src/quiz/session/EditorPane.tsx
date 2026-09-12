@@ -57,10 +57,10 @@ const EditorPane = ({
                 <nav className="breadcrumb" aria-label="Breadcrumb">
                     <ol>
                         <li>
-                            <a href={`/${track}`}>{slugLabel(track)}</a>
+                            <a href={`/${track}/`}>{slugLabel(track)}</a>
                         </li>
                         <li>
-                            <a href={`/${track}/${category}`}>
+                            <a href={`/${track}/${category}/`}>
                                 {slugLabel(category)}
                             </a>
                         </li>
