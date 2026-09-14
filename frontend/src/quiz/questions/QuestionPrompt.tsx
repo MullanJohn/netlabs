@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { QuizQuestion } from "../types/quiz-types";
-import ExhibitView from "./ExhibitView";
+import ExhibitView from "../exhibit/ExhibitView";
 
 export const stemDomId = (questionId: string) => `q-stem-${questionId}`;
 export const subDomId = (questionId: string) => `q-sub-${questionId}`;

@@ -400,7 +400,8 @@
 .nav-cell:focus-visible,
 .sb-bottom .btn:focus-visible,
 .qfoot .btn:focus-visible,
-.q-alt-toggle:focus-visible {
+.q-alt-toggle:focus-visible,
+.exhibit:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
@@ -495,62 +496,190 @@
     margin: 0 0 24px;
     max-width: 720px;
     border: 1px solid var(--line);
-    border-radius: 5px;
-    background: var(--bg-2);
-    overflow: hidden;
+    border-radius: 3px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.5;
 }
 
-.exhibit-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 12px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--fg-3);
-    font-size: 11px;
-}
-
-.exhibit-head .lights {
-    display: flex;
-    gap: 5px;
-}
-
-.exhibit-head .lights span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--line-2);
-}
-
-.exhibit-head .title {
+.exhibit pre {
+    margin: 0;
     color: var(--fg-2);
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    font-family: var(--font-code);
 }
 
-.exhibit-head .meta {
-    margin-left: auto;
-    color: var(--fg-4);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+.exhibit.capture pre,
+.exhibit.config pre,
+.exhibit.code pre {
+    min-width: max-content;
+}
+
+.exhibit code,
+.exhibit samp {
+    font: inherit;
+}
+
+.exhibit .ln {
+    display: block;
+    min-height: 1.5em;
+}
+
+.exhibit .p,
+.exhibit .ts,
+.exhibit .c {
+    color: var(--fg-3);
+}
+
+.exhibit .h,
+.exhibit .mn,
+.exhibit .cmd {
+    color: var(--fg);
+    font-weight: 500;
+}
+
+.exhibit .s {
+    color: var(--accent);
+}
+
+.exhibit .st {
+    color: var(--fg);
     font-weight: 600;
 }
 
-.exhibit-body {
-    margin: 0;
-    padding: 14px 18px;
-    color: var(--fg-2);
-    font-family: var(--font-code);
-    font-size: 12.5px;
-    line-height: 1.65;
-    white-space: pre;
-    overflow-x: auto;
+.exhibit.capture {
+    background: var(--bg);
 }
 
-.exhibit-body.wrap {
+.exhibit .blk {
+    display: block;
+    padding: 9px 16px 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.exhibit .blk:last-child {
+    border-bottom: 0;
+}
+
+.exhibit .cmd .p {
+    font-weight: 400;
+}
+
+.exhibit.config {
+    background: var(--surface);
+}
+
+.exhibit.config pre {
+    padding: 10px 16px 12px;
+}
+
+.exhibit .device {
+    display: block;
+}
+
+.exhibit .device + .device {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.exhibit .device-name {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.exhibit .device-name b {
+    color: var(--fg);
+    font-weight: 600;
+}
+
+.exhibit .device-name span {
+    color: var(--fg-3);
+}
+
+.exhibit.table,
+.exhibit.code {
+    background: var(--bg-2);
+}
+
+.exhibit table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.exhibit table + table > caption {
+    border-top: 1px solid var(--line-2);
+}
+
+.exhibit caption {
+    padding: 10px 14px 4px;
+    color: var(--fg-2);
+    font-family: var(--font-prose);
+    font-size: 13.5px;
+    text-align: left;
+    white-space: pre-line;
+}
+
+.exhibit th,
+.exhibit td {
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--fg-2);
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: top;
+}
+
+.exhibit thead th {
+    padding: 8px 14px 7px;
+    border-bottom-color: var(--line-2);
+    color: var(--fg-3);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.exhibit tbody th {
+    color: var(--fg);
+    font-weight: 500;
+}
+
+.exhibit tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.exhibit .right {
+    text-align: right;
+}
+
+.exhibit .note {
+    padding: 8px 14px 10px;
+    border-top: 1px solid var(--line-2);
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.exhibit.code pre {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+}
+
+.exhibit .gutter {
+    padding: 10px 0 12px;
+    border-right: 1px solid var(--line);
+    color: var(--fg-3);
+    text-align: right;
+    user-select: none;
+}
+
+.exhibit .gutter span {
+    display: block;
+    padding: 0 10px 0 14px;
+}
+
+.exhibit.code code {
+    padding: 10px 16px 12px;
 }
 
 .q-dnd {
