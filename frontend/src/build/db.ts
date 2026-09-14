@@ -2,7 +2,8 @@ import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
 import type { CatalogQuiz } from "../data/catalog-types";
 import { trackSelectors } from "../data/track-selectors";
-import type { QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
+import { parseExhibit } from "../quiz/exhibit/parse";
+import type { Exhibit, QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
 
 const PUBLISHED_TRACKS = Object.keys(trackSelectors);
 
@@ -52,6 +53,7 @@ function questionFromRow(row: Record<string, unknown>): QuizQuestion {
     if (question.select_count === null) delete question.select_count;
     if (question.premises === null) delete question.premises;
     if (question.exhibit === null) delete question.exhibit;
+    else parseExhibit(question.exhibit as Exhibit);
     return question as QuizQuestion;
 }
 
