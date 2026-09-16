@@ -394,7 +394,7 @@ const topicTitlesJson = JSON.stringify(
 
     function setDomain(domain: string) {
         filters.domain = domain;
-        for (const chip of chipRow.querySelectorAll(".chip-f")) {
+        for (const chip of chipRow.querySelectorAll<HTMLElement>(".chip-f")) {
             const active = chip.dataset.domain === domain;
             chip.classList.toggle("on", active);
             chip.setAttribute("aria-pressed", String(active));

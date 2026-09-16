@@ -29,7 +29,7 @@ const options = [
             <>
                 <dt>
                     {option.key}
-                    {option.flag ? <span>{option.flag}</span> : null}
+                    {"flag" in option ? <span>{option.flag}</span> : null}
                 </dt>
                 <dd>
                     {option.description}
