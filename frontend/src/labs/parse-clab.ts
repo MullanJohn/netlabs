@@ -8,13 +8,9 @@ const DEVICE_KINDS = new Set([
 ]);
 
 export function parseClab(text: string): { deviceCount: number } {
-    const doc = parse(text) as Record<string, any> | null;
-    const topology = doc?.topology ?? {};
-    const defaultKind: string = topology.defaults?.kind ?? "";
-    const rawNodes: Record<string, any> = topology.nodes ?? {};
-
-    const deviceCount = Object.values(rawNodes).filter((node) =>
-        DEVICE_KINDS.has(node?.kind ?? defaultKind),
+    const nodes: Record<string, { kind: string }> = parse(text).topology.nodes;
+    const deviceCount = Object.values(nodes).filter((node) =>
+        DEVICE_KINDS.has(node.kind),
     ).length;
 
     return { deviceCount };

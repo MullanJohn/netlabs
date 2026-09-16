@@ -23,7 +23,7 @@ const examIds = LAB_EXAMS.filter((exam) =>
 ).map((exam) => exam.id);
 
 function shortTime(estTime: string): string {
-    return estTime ? estTime.replace(/\s*minutes?\b/i, "m") : "—";
+    return estTime.replace(/\s*minutes?\b/i, "m");
 }
 
 function searchText(lab: CollectionEntry<"labs">): string {

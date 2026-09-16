@@ -122,25 +122,20 @@ function foldSolutionSections(body: string): string {
     );
 }
 
-function stripTitle(markdown: string): { title: string; body: string } {
+function stripTitle(
+    markdown: string,
+    path: string,
+): { title: string; body: string } {
     const lines = markdown.split("\n");
-    let index = 0;
-    let title = "";
-    for (; index < lines.length; index += 1) {
-        const heading = lines[index].match(/^#\s+(.+?)\s*$/);
-        if (heading) {
-            title = heading[1];
-            index += 1;
-            break;
-        }
-        if (lines[index].trim() !== "") break;
-    }
+    const heading = lines[0].match(/^#\s+(.+?)\s*$/);
+    if (!heading) throw new Error(`labs: ${path} has no title heading`);
+    let index = 1;
     while (index < lines.length && lines[index].trim() === "") index += 1;
     if (index < lines.length && lines[index].trim() === "---") {
         index += 1;
         while (index < lines.length && lines[index].trim() === "") index += 1;
     }
-    return { title, body: lines.slice(index).join("\n") };
+    return { title: heading[1], body: lines.slice(index).join("\n") };
 }
 
 function evictUnseen(store: LoaderContext["store"], seen: Set<string>): void {
@@ -156,18 +151,28 @@ export function labsLoader(): Loader {
             const seen = new Set<string>();
             for (const source of scanLabSources()) {
                 const readmePath = join(source.dir, "README.md");
-                if (!existsSync(readmePath)) continue;
+                if (!existsSync(readmePath)) {
+                    throw new Error(`labs: ${source.id} has no README.md`);
+                }
                 const raw = readFileSync(readmePath, "utf8");
-                const { meta, body } = parseReadme(raw, source.slug);
+                const { meta, body } = parseReadme(raw, source.id);
 
                 const clabFilename = readdirSync(source.dir).find((name) =>
                     name.endsWith(".clab.yml"),
                 );
-                const clab = clabFilename
-                    ? parseClab(readFileSync(join(source.dir, clabFilename), "utf8"))
-                    : { deviceCount: 0 };
+                if (!clabFilename) {
+                    throw new Error(`labs: ${source.id} has no .clab.yml`);
+                }
+                const clab = parseClab(
+                    readFileSync(join(source.dir, clabFilename), "utf8"),
+                );
 
                 const hasDiagram = existsSync(join(source.dir, "topology.png"));
+                if (hasDiagram && !body.includes("```mermaid")) {
+                    throw new Error(
+                        `labs: ${source.id} has topology.png but no mermaid topology`,
+                    );
+                }
                 const diagramUrl = hasDiagram
                     ? `/labs/${source.id}/topology.png`
                     : null;
@@ -230,7 +235,7 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                 const docPath = join(source.dir, filename);
                 if (!existsSync(docPath)) continue;
                 const raw = readFileSync(docPath, "utf8");
-                const { title, body: rawBody } = stripTitle(raw);
+                const { title, body: rawBody } = stripTitle(raw, docPath);
                 const rewritten = rewriteLabLinks(rawBody, source);
                 const body =
                     filename === "ANSWER.md"
@@ -242,7 +247,7 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                     data: {
                         vendor: source.vendor,
                         slug: source.slug,
-                        title: title || source.slug,
+                        title,
                     },
                 });
                 const digest = generateDigest({ data, body });
@@ -267,10 +272,11 @@ export function labGuidesLoader(): Loader {
         load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
             const seen = new Set<string>();
             for (const vendor of Object.keys(LAB_VENDORS) as LabVendor[]) {
-                const guidePath = join(CONTENT_ROOT, vendor, "README.md");
-                if (!existsSync(guidePath)) continue;
+                const vendorDir = join(CONTENT_ROOT, vendor);
+                if (!existsSync(vendorDir)) continue;
+                const guidePath = join(vendorDir, "README.md");
                 const raw = readFileSync(guidePath, "utf8");
-                const { title, body } = stripTitle(raw);
+                const { title, body } = stripTitle(raw, guidePath);
                 const transformed = body.replace(
                     /\((?:\.\.\/)?(cisco|arista)\/README\.md\)/g,
                     "(/labs/$1/setup/)",
@@ -278,7 +284,7 @@ export function labGuidesLoader(): Loader {
 
                 const data = await parseData({
                     id: vendor,
-                    data: { title: title || vendor },
+                    data: { title },
                 });
                 const digest = generateDigest({ data, body: transformed });
                 seen.add(vendor);
