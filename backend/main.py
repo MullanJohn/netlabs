@@ -2,12 +2,15 @@ from contextlib import asynccontextmanager
 import json
 import logging
 import os
+import re
 import sys
 from typing import Any, assert_never
 
 import asyncpg
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from models import (
@@ -39,6 +42,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is required")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -67,18 +72,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.exception_handler(RequestValidationError)
+async def invalid_payload(request: Request, exc: RequestValidationError):
+    return JSONResponse(
+        status_code=400,
+        content={"detail": "Invalid answer payload"},
+    )
+
 async def get_conn(request: Request):
     async with request.app.state.pool.acquire() as conn:
         yield conn
-
-def decode_json(value: Any) -> Any:
-    if isinstance(value, str):
-        try:
-            return json.loads(value)
-        except json.JSONDecodeError:
-            logger.warning("Failed to decode JSON value")
-            return value
-    return value
 
 def grade_submission(
     submission: AnswerRequest,
@@ -157,7 +160,7 @@ def grade_answer_row(
     try:
         return grade_submission(
             submission,
-            decode_json(row["answer"]),
+            json.loads(row["answer"]),
             row["rationale"],
         )
     except ValidationError as e:
@@ -170,8 +173,12 @@ def grade_answer_row(
 def string_map(mapping: dict[Any, Any]) -> dict[str, str]:
     return {str(key): str(value) for key, value in mapping.items()}
 
+WHITESPACE = re.compile(
+    "[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+"
+)
+
 def normalize_text_answer(value: str) -> str:
-    return " ".join(value.split()).lower()
+    return " ".join(part for part in WHITESPACE.split(value) if part).lower()
 
 @app.post("/questions/{question_id}/answer", response_model=SubmissionResult)
 async def submit_standalone_answer(
