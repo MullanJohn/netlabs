@@ -28,13 +28,13 @@
                 await navigator.clipboard.writeText(pre.textContent ?? "");
                 button.textContent = "copied";
                 button.classList.add("done");
-                window.setTimeout(() => {
-                    button.textContent = "copy";
-                    button.classList.remove("done");
-                }, 1600);
             } catch {
                 button.textContent = "failed";
             }
+            window.setTimeout(() => {
+                button.textContent = "copy";
+                button.classList.remove("done");
+            }, 1600);
         });
         wrap.append(button);
     }

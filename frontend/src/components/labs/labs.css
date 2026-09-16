@@ -595,6 +595,12 @@
     opacity: 1;
 }
 
+@media (hover: none) {
+    .lab-copy {
+        opacity: 1;
+    }
+}
+
 .lab-copy.done {
     border-color: var(--ok);
     color: var(--ok);
