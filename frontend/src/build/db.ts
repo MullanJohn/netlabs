@@ -1,11 +1,12 @@
 import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
 import type { CatalogQuiz } from "../data/catalog-types";
-import { trackSelectors } from "../data/track-selectors";
+import { selectorCategories, trackSelectors } from "../data/track-selectors";
 import { parseExhibit } from "../quiz/exhibit/parse";
 import type { Exhibit, QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
 
 const PUBLISHED_TRACKS = Object.keys(trackSelectors);
+const ROUTED_CATEGORIES = selectorCategories.map((category) => category.slug);
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -65,6 +66,7 @@ export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
         JOIN quiz_template_items qti ON qti.question_id = q.id
         JOIN quiz_templates qt ON qt.slug = qti.template_slug
         WHERE qt.track_slug = ANY($1)
+          AND qt.kind = ANY($2)
         ${QUESTION_GROUP_BY},
             qti.template_slug,
             qt.name,
@@ -72,7 +74,7 @@ export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
             qt.kind,
             qti.position
         ORDER BY qti.template_slug, qti.position`,
-        [PUBLISHED_TRACKS],
+        [PUBLISHED_TRACKS, ROUTED_CATEGORIES],
     );
     const sets = new Map<string, QuizSet>();
     for (const { template_slug, name, track_slug, kind, ...row } of rows) {
@@ -192,8 +194,9 @@ async function queryTrackCounts(): Promise<Record<string, TrackCounts>> {
         FULL JOIN (SELECT track_slug, COUNT(*) AS n
                    FROM quiz_templates
                    WHERE track_slug = ANY($1)
+                     AND kind = ANY($2)
                    GROUP BY track_slug) t USING (track_slug)`,
-        [PUBLISHED_TRACKS],
+        [PUBLISHED_TRACKS, ROUTED_CATEGORIES],
     );
     const counts: Record<string, TrackCounts> = {};
     for (const row of rows) {
