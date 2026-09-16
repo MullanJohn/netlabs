@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-export type ShortcutMap = Record<string, (event: KeyboardEvent) => void>;
+type ShortcutMap = Record<string, (event: KeyboardEvent) => void>;
 
 const TEXT_ENTRY =
     'textarea, select, input:not([type="radio"]):not([type="checkbox"]), [contenteditable]:not([contenteditable="false"])';

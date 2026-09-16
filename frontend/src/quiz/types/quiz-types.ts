@@ -66,12 +66,12 @@ export type FillBlankQuestion = BaseQuestion & {
     question_type: "fill-blank";
 };
 
-export type QuestionOption = {
+type QuestionOption = {
     id: string;
     text: string;
 };
 
-export type Premise = {
+type Premise = {
     id: string;
     text: string;
 };
@@ -125,17 +125,17 @@ export type MultiTfResult = SubmissionResultBase & {
     correctOptionIds: string[];
 };
 
-export type DragOrderResult = SubmissionResultBase & {
+type DragOrderResult = SubmissionResultBase & {
     type: "drag-order";
     correctOrder: string[];
 };
 
-export type MatchingResult = SubmissionResultBase & {
+type MatchingResult = SubmissionResultBase & {
     type: "matching";
     correctPairs: Record<string, string>;
 };
 
-export type FillBlankResult = SubmissionResultBase & {
+type FillBlankResult = SubmissionResultBase & {
     type: "fill-blank";
     acceptedAnswers: string[];
 };

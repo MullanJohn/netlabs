@@ -1,4 +1,4 @@
-export type BlueprintTopic = {
+type BlueprintTopic = {
     id: string;
     domain: string;
     title: string;

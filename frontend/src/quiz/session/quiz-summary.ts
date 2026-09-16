@@ -2,7 +2,7 @@ import type { QuizQuestion, SubmissionResult } from "../types/quiz-types";
 
 export type QuizItemStatus = "correct" | "incorrect" | "unchecked";
 
-export type QuizItem = {
+type QuizItem = {
     question: QuizQuestion;
     index: number;
     status: QuizItemStatus;

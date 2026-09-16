@@ -4,9 +4,9 @@
 const API_BASE_URL =
     import.meta.env.PUBLIC_API_BASE_URL ?? "http://localhost:8080";
 
-export type ApiErrorKind = "notFound" | "client" | "server" | "network";
+type ApiErrorKind = "notFound" | "client" | "server" | "network";
 
-export class ApiError extends Error {
+class ApiError extends Error {
     constructor(
         readonly kind: ApiErrorKind,
         readonly status?: number,

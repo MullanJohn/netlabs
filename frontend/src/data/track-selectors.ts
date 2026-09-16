@@ -60,7 +60,7 @@ export const selectorCategories = [
     },
 ] as const;
 
-export const vendors = {
+const vendors = {
     cisco: { slug: "cisco", label: "cisco" },
     arista: { slug: "arista", label: "arista" },
 } as const;
@@ -99,7 +99,7 @@ const upcomingTracks = [
 export type TrackSelector = (typeof trackSelectors)[keyof typeof trackSelectors];
 type UpcomingTrack = (typeof upcomingTracks)[number];
 export type SelectorCategory = (typeof selectorCategories)[number];
-export type Vendor = (typeof vendors)[keyof typeof vendors];
+type Vendor = (typeof vendors)[keyof typeof vendors];
 
 export function tracksByVendor(): {
     vendor: Vendor;

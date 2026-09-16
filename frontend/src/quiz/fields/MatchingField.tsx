@@ -6,7 +6,7 @@ import QuestionPrompt, {
 } from "../questions/QuestionPrompt";
 import Verdict from "../results/Verdict";
 
-export const MATCH_HINT = "Choose the best match for each item.";
+const MATCH_HINT = "Choose the best match for each item.";
 
 type Pairs = Partial<Record<string, string>>;
 type GradedResult = Extract<SubmissionResult, { type: "matching" }>;
