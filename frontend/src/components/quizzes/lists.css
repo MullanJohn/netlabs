@@ -148,6 +148,10 @@
     font-size: 12px;
 }
 
+.list-state.error {
+    color: var(--err);
+}
+
 .list-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 160px 120px;
