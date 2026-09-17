@@ -78,12 +78,10 @@ function transformLabBody(
         /\n## Deploy and Cleanup\r?\n[\s\S]*?(?=\n## |$)/,
         "\n",
     );
-    if (diagramUrl) {
-        output = output.replace(
-            /```mermaid\r?\n[\s\S]*?```/,
-            `![Topology diagram for ${title}](${diagramUrl})`,
-        );
-    }
+    output = output.replace(
+        /```mermaid\r?\n[\s\S]*?```/g,
+        diagramUrl ? `![Topology diagram for ${title}](${diagramUrl})` : "",
+    );
     output = output.replace(
         /(^|\n)\*\*Hint:\*\*\s*([\s\S]*?)(?=\n\s*\n|$)/g,
         (_match, lead, hint) =>
