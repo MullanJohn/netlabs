@@ -7,11 +7,5 @@
 /favicon.ico
   Cache-Control: public, max-age=604800
 
-/labs/*.zip
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-
-/labs/*.png
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-
 /api/*
   Cache-Control: no-cache
