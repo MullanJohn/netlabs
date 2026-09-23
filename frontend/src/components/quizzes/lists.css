@@ -148,7 +148,7 @@
     font-size: 12px;
 }
 
-.list-state.error {
+.list-state.err {
     color: var(--err);
 }
 

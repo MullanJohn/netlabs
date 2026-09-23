@@ -1,7 +1,9 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import Breadcrumb from "../shell/Breadcrumb.astro";
-import ShortcutHelp from "../shell/ShortcutHelp.astro";
+import BrowseChips from "../browse/BrowseChips.astro";
+import BrowseToolbar from "../browse/BrowseToolbar.astro";
+import SortButton from "../browse/SortButton.astro";
 import { examLabel, LAB_DIFFICULTIES, LAB_EXAMS, type LabVendor } from "../../labs/taxonomy";
 
 interface Props {
@@ -43,7 +45,7 @@ function searchText(lab: CollectionEntry<"labs">): string {
     crumbs={[{ href: "/labs/", label: "labs" }, { label: vendor }]}
 />
 
-<div class="editor-body inner-page page-col">
+<div class="editor-body inner-page labs-page page-col">
     <section class="inner-hero">
         <h1>Labs<span>/{vendor}</span></h1>
         {
@@ -59,36 +61,26 @@ function searchText(lab: CollectionEntry<"labs">): string {
     </section>
 
     <div class="bank-controls">
-        <div class="chip-row" data-labs-difficulties>
-            <button class="chip-f on" data-difficulty="all" aria-pressed="true">
-                all difficulties
-            </button>
-            {
-                LAB_DIFFICULTIES.map((difficulty) => (
-                    <button
-                        class="chip-f"
-                        data-difficulty={difficulty.toLowerCase()}
-                        aria-pressed="false"
-                    >
-                        {difficulty.toLowerCase()}
-                        <span class="c">
-                            {difficultyCounts.get(difficulty.toLowerCase()) ??
-                                0}
-                        </span>
-                    </button>
-                ))
-            }
-        </div>
-        <div class="bank-toolbar">
-            <span class="count" aria-hidden="true">
-                showing <b data-labs-shown>{labs.length}</b> of{" "}
-                <b data-labs-count>{labs.length}</b> labs
-            </span>
-            <span class="visually-hidden" role="status" data-labs-status></span>
-            <span class="bank-spacer"></span>
+        <BrowseChips
+            facet="difficulty"
+            allLabel="all difficulties"
+            chips={LAB_DIFFICULTIES.map((difficulty) => {
+                const value = difficulty.toLowerCase();
+                return {
+                    value,
+                    label: value,
+                    count: difficultyCounts.get(value) ?? 0,
+                };
+            })}
+        />
+        <BrowseToolbar
+            total={labs.length}
+            noun="labs"
+            placeholder="search titles, topics, ids..."
+        >
             <label class="selecta">
                 exam
-                <select data-labs-filter="exam">
+                <select data-browse-select="exam">
                     <option value="all">all</option>
                     {
                         examIds.map((exam) => (
@@ -97,113 +89,40 @@ function searchText(lab: CollectionEntry<"labs">): string {
                     }
                 </select>
             </label>
-            <span class="bank-search">
-                <input
-                    type="search"
-                    data-labs-search
-                    placeholder="search titles, topics, ids..."
-                    aria-label="Search labs"
-                    autocomplete="off"
-                    spellcheck="false"
-                />
-                <span class="kbd" data-labs-slash>/</span>
-                <button
-                    class="bank-clear"
-                    type="button"
-                    aria-label="Clear search"
-                    data-labs-clear
-                    hidden
-                >
-                    <span aria-hidden="true">✕</span>
-                </button>
-            </span>
-            <button
-                class="bank-random"
-                type="button"
-                aria-label="Pick one"
-                data-labs-random
-            >
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22" />
-                    <path d="m18 2 4 4-4 4" />
-                    <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
-                    <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
-                    <path d="m18 14 4 4-4 4" />
-                </svg>
-            </button>
-            <button
-                class="bank-help"
-                type="button"
-                aria-label="Keyboard shortcuts"
-                data-kbd-open>?</button
-            >
-        </div>
+        </BrowseToolbar>
     </div>
 
     <div class="qtable">
-        <div class="lhead">
-            <span class="lnum">
-                <button type="button" class="qsort" data-labs-sort="id" data-dir="asc">
-                    <span class="visually-hidden">sort by catalog </span>#<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-labs-arrow>▲</span
-                    ><span class="visually-hidden" data-labs-note>, sorted ascending</span>
-                </button>
+        <div class="qhead">
+            <span class="qnum">
+                <SortButton sort="id" label="#" prefix="sort by catalog " active />
             </span>
-            <span class="lname">
-                <button type="button" class="qsort" data-labs-sort="title">
-                    <span class="visually-hidden">sort by </span>lab<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-labs-arrow>↕</span
-                    ><span class="visually-hidden" data-labs-note></span>
-                </button>
+            <span class="qstem">
+                <SortButton sort="title" label="lab" />
             </span>
             <span>
-                <button type="button" class="qsort" data-labs-sort="difficulty">
-                    <span class="visually-hidden">sort by </span>difficulty<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-labs-arrow>↕</span
-                    ><span class="visually-hidden" data-labs-note></span>
-                </button>
+                <SortButton sort="difficulty" label="difficulty" />
             </span>
-            <span class="ltime">
-                <button type="button" class="qsort" data-labs-sort="time">
-                    <span class="visually-hidden">sort by </span>time<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-labs-arrow>↕</span
-                    ><span class="visually-hidden" data-labs-note></span>
-                </button>
+            <span class="qtopic">
+                <SortButton sort="time" label="time" />
             </span>
         </div>
-        <div class="qbody" data-labs-list>
+        <div class="qbody" data-browse-list>
             {
                 labs.map((lab) => (
                     <a
-                        class="lrow"
+                        class="qrow"
                         href={`/labs/${lab.id}/`}
                         data-number={lab.data.number}
                         data-difficulty={lab.data.difficulty.toLowerCase()}
                         data-exams={lab.data.exams.join(" ")}
                         data-minutes={lab.data.estMinutes}
-                        data-title={lab.data.title.toLowerCase()}
                         data-search={searchText(lab)}
                     >
-                        <span class="lnum">
+                        <span class="qnum">
                             {String(lab.data.number).padStart(3, "0")}
                         </span>
-                        <span class="lname">
+                        <span class="qstem">
                             <span class="t">{lab.data.title}</span>
                             <small>{lab.data.labCode}</small>
                         </span>
@@ -214,15 +133,13 @@ function searchText(lab: CollectionEntry<"labs">): string {
                                 <span>{lab.data.difficulty.toLowerCase()}</span>
                             </i>
                         </span>
-                        <span class="ltime">{shortTime(lab.data.estTime)}</span>
+                        <span class="qtopic">{shortTime(lab.data.estTime)}</span>
                     </a>
                 ))
             }
         </div>
     </div>
 </div>
-
-<ShortcutHelp />
 
 <script>
     import "./labs-browse";

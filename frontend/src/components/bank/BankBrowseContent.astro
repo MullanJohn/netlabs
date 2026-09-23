@@ -1,6 +1,8 @@
 ---
 import Breadcrumb from "../shell/Breadcrumb.astro";
-import ShortcutHelp from "../shell/ShortcutHelp.astro";
+import BrowseChips from "../browse/BrowseChips.astro";
+import BrowseToolbar from "../browse/BrowseToolbar.astro";
+import SortButton from "../browse/SortButton.astro";
 import type { TrackSelector } from "../../data/track-selectors";
 import { blueprintTopics } from "../../data/blueprint-topics";
 import { loadBankQuestions } from "../../build/db";
@@ -20,7 +22,6 @@ const { domainCounts } = computeBankView(
     new Map(),
 );
 const firstRows = questions.slice(0, 40);
-const firstRowsJson = JSON.stringify(firstRows).replace(/</g, "\\u003c");
 const topics = blueprintTopics[track.slug] ?? [];
 const topicTitles = new Map(topics.map((topic) => [topic.id, topic.title]));
 const topicTitlesJson = JSON.stringify(
@@ -41,126 +42,42 @@ const topicTitlesJson = JSON.stringify(
         data-bank-topics
         set:html={topicTitlesJson}
     />
-    <script
-        type="application/json"
-        data-bank-first
-        set:html={firstRowsJson}
-    />
     <section class="inner-hero">
         <h1>Question bank<span>/all</span></h1>
     </section>
 
     <div class="bank-controls">
-        <div class="chip-row" data-bank-domains>
-            <button class="chip-f on" data-domain="all" aria-pressed="true">
-                all domains
-            </button>
-            {
-                track.domains.map((domain) => (
-                    <button
-                        class="chip-f"
-                        data-domain={domain.number}
-                        title={domain.name}
-                        aria-pressed="false"
-                    >
-                        {domain.number} {domain.short}
-                        <span class="c">
-                            {domainCounts.get(domain.number) ?? 0}
-                        </span>
-                    </button>
-                ))
-            }
-        </div>
-        <div class="bank-toolbar">
-            <span class="count" aria-hidden="true">
-                showing <b data-bank-shown>{questions.length}</b> of{" "}
-                <b data-bank-count>{questions.length}</b> items
-            </span>
-            <span class="visually-hidden" role="status" data-bank-status></span>
-            <span class="bank-spacer"></span>
-            <span class="bank-search">
-                <input
-                    type="search"
-                    data-bank-search
-                    placeholder="search stems, topics, ids..."
-                    aria-label="Search questions"
-                    autocomplete="off"
-                    spellcheck="false"
-                />
-                <span class="kbd" data-bank-slash>/</span>
-                <button
-                    class="bank-clear"
-                    type="button"
-                    aria-label="Clear search"
-                    data-bank-clear
-                    hidden
-                >
-                    <span aria-hidden="true">✕</span>
-                </button>
-            </span>
-            <button
-                class="bank-random"
-                type="button"
-                aria-label="Pick one"
-                data-bank-random
-            >
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22" />
-                    <path d="m18 2 4 4-4 4" />
-                    <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
-                    <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
-                    <path d="m18 14 4 4-4 4" />
-                </svg>
-            </button>
-            <button
-                class="bank-help"
-                type="button"
-                aria-label="Keyboard shortcuts"
-                data-kbd-open>?</button
-            >
-        </div>
+        <BrowseChips
+            facet="domain"
+            allLabel="all domains"
+            chips={track.domains.map((domain) => ({
+                value: domain.number,
+                label: `${domain.number} ${domain.short}`,
+                count: domainCounts.get(domain.number) ?? 0,
+                title: domain.name,
+            }))}
+        />
+        <BrowseToolbar
+            total={questions.length}
+            noun="questions"
+            placeholder="search stems, topics, ids..."
+        />
     </div>
 
     <div class="qtable">
         <div class="qhead">
             <span class="qnum">
-                <button type="button" class="qsort" data-bank-sort="id" data-dir="asc">
-                    <span class="visually-hidden">sort by catalog </span>#<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-bank-arrow>▲</span
-                    ><span class="visually-hidden" data-bank-note>, sorted ascending</span>
-                </button>
+                <SortButton sort="id" label="#" prefix="sort by catalog " active />
             </span>
             <span class="qstem">
-                <button type="button" class="qsort" data-bank-sort="stem">
-                    <span class="visually-hidden">sort by </span>question<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-bank-arrow>↕</span
-                    ><span class="visually-hidden" data-bank-note></span>
-                </button>
+                <SortButton sort="stem" label="question" />
             </span>
             <span class="qtopic">topic</span>
             <span class="qtype">
-                <button type="button" class="qsort" data-bank-sort="type">
-                    <span class="visually-hidden">sort by </span>type<span
-                        class="qsort-arrow"
-                        aria-hidden="true"
-                        data-bank-arrow>↕</span
-                    ><span class="visually-hidden" data-bank-note></span>
-                </button>
+                <SortButton sort="type" label="type" />
             </span>
         </div>
-        <div class="qbody" data-bank-list>
+        <div class="qbody" data-browse-list>
             {
                 firstRows.map((question, index) => (
                     <a
@@ -186,8 +103,6 @@ const topicTitlesJson = JSON.stringify(
         <div class="bank-sentinel" data-bank-sentinel></div>
     </div>
 </div>
-
-<ShortcutHelp />
 
 <script>
     import "./bank-browse";

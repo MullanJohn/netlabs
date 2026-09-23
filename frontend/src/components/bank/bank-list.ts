@@ -1,26 +1,14 @@
+import { sortParts, tokenize } from "../browse/browse-list";
 import type { BankQuestion } from "../../data/bank-types";
 
-export type BankFilters = {
+type BankFilters = {
     domain: string;
     query: string;
 };
 
-export type BankSortKey = "id" | "type" | "stem";
+export const BANK_SORT_KEYS = ["id", "type", "stem"] as const;
+export type BankSortKey = (typeof BANK_SORT_KEYS)[number];
 export type BankSort = BankSortKey | `${BankSortKey}-desc`;
-
-export const BANK_SORTS: ReadonlySet<string> = new Set([
-    "id",
-    "id-desc",
-    "type",
-    "type-desc",
-    "stem",
-    "stem-desc",
-]);
-
-export function sortParts(sort: BankSort): { key: BankSortKey; desc: boolean } {
-    const desc = sort.endsWith("-desc");
-    return { key: (desc ? sort.slice(0, -5) : sort) as BankSortKey, desc };
-}
 
 export function buildSearchIndex(
     questions: readonly BankQuestion[],
@@ -35,10 +23,6 @@ export function buildSearchIndex(
         );
     }
     return index;
-}
-
-export function tokenize(query: string): string[] {
-    return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 }
 
 type BankView = {
@@ -114,47 +98,4 @@ export function boostIdMatches(
         }
     }
     return hits.length > 0 ? [...hits, ...rest] : rest;
-}
-
-type MatchRange = { start: number; end: number };
-
-export function matchRanges(
-    text: string,
-    tokens: readonly string[],
-): MatchRange[] {
-    const lower = text.toLowerCase();
-    if (lower.length !== text.length) return [];
-    const found: MatchRange[] = [];
-    for (const token of tokens) {
-        let from = 0;
-        while (true) {
-            const at = lower.indexOf(token, from);
-            if (at === -1) break;
-            found.push({ start: at, end: at + token.length });
-            from = at + 1;
-        }
-    }
-    found.sort((a, b) => a.start - b.start || a.end - b.end);
-    const merged: MatchRange[] = [];
-    for (const range of found) {
-        const last = merged[merged.length - 1];
-        if (last && range.start <= last.end) {
-            last.end = Math.max(last.end, range.end);
-        } else {
-            merged.push({ ...range });
-        }
-    }
-    return merged;
-}
-
-const SNIPPET_LEAD = 24;
-const SNIPPET_THRESHOLD = 40;
-
-export function snippetStart(text: string, firstMatch: number): number {
-    if (firstMatch <= SNIPPET_THRESHOLD) return 0;
-    let start = firstMatch - SNIPPET_LEAD;
-    while (start < firstMatch && !/\s/.test(text[start - 1] ?? " ")) {
-        start++;
-    }
-    return start;
 }

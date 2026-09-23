@@ -22,13 +22,14 @@ import { fetchBankQuestions } from "../../data/bank-client";
 import { loadError, type LoadError } from "../../data/api-client";
 import { blueprintTopics } from "../../data/blueprint-topics";
 import {
-    BANK_SORTS,
+    BANK_SORT_KEYS,
     boostIdMatches,
     buildSearchIndex,
     computeBankView,
     sortQuestions,
     type BankSort,
 } from "../../components/bank/bank-list";
+import { sortValues } from "../../components/browse/browse-list";
 import type { BankQuestion } from "../../data/bank-types";
 import type { QuizQuestion } from "../types/quiz-types";
 
@@ -460,7 +461,7 @@ function readContext(): PracticeContext {
         track,
         domain: domains.has(domain) ? domain : "all",
         query: params.get("q") || "",
-        sort: (BANK_SORTS.has(sort) ? sort : "id") as BankSort,
+        sort: (sortValues(BANK_SORT_KEYS).has(sort) ? sort : "id") as BankSort,
     };
 }
 
