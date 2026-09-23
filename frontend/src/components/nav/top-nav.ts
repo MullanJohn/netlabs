@@ -1,14 +1,12 @@
 const nav = document.querySelector("nav.top")!;
 const pane = document.querySelector(".editor-body");
 
-const update = () => {
-    const y = Math.max(window.scrollY, pane ? pane.scrollTop : 0);
-    nav.classList.toggle("nav-collapsed", y > 24);
-};
-
-window.addEventListener("scroll", update, { passive: true });
-pane?.addEventListener("scroll", update, { passive: true });
-update();
+if (pane) {
+    const update = () =>
+        nav.classList.toggle("nav-collapsed", pane.scrollTop > 24);
+    pane.addEventListener("scroll", update, { passive: true });
+    update();
+}
 
 const dropdowns = Array.from(
     document.querySelectorAll<HTMLElement>("[data-track-nav]"),

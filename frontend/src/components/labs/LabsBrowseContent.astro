@@ -2,7 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import Breadcrumb from "../shell/Breadcrumb.astro";
 import ShortcutHelp from "../shell/ShortcutHelp.astro";
-import { examLabel, LAB_EXAMS, type LabVendor } from "../../labs/taxonomy";
+import { examLabel, LAB_DIFFICULTIES, LAB_EXAMS, type LabVendor } from "../../labs/taxonomy";
 
 interface Props {
     vendor: LabVendor;
@@ -12,7 +12,6 @@ interface Props {
 
 const { vendor, labs, hasGuide } = Astro.props;
 
-const difficulties = ["Foundation", "Advanced", "Expert"];
 const difficultyCounts = new Map<string, number>();
 for (const lab of labs) {
     const key = lab.data.difficulty.toLowerCase();
@@ -46,19 +45,17 @@ function searchText(lab: CollectionEntry<"labs">): string {
 
 <div class="editor-body inner-page page-col">
     <section class="inner-hero">
-        <div>
-            <h1>Labs<span>/{vendor}</span></h1>
-            {
-                hasGuide && (
-                    <div class="labs-guides">
-                        before you start:
-                        <a href={`/labs/${vendor}/setup/`}>
-                            {vendor} setup guide
-                        </a>
-                    </div>
-                )
-            }
-        </div>
+        <h1>Labs<span>/{vendor}</span></h1>
+        {
+            hasGuide && (
+                <div class="labs-guides">
+                    before you start:
+                    <a href={`/labs/${vendor}/setup/`}>
+                        {vendor} setup guide
+                    </a>
+                </div>
+            )
+        }
     </section>
 
     <div class="bank-controls">
@@ -67,7 +64,7 @@ function searchText(lab: CollectionEntry<"labs">): string {
                 all difficulties
             </button>
             {
-                difficulties.map((difficulty) => (
+                LAB_DIFFICULTIES.map((difficulty) => (
                     <button
                         class="chip-f"
                         data-difficulty={difficulty.toLowerCase()}
@@ -171,7 +168,7 @@ function searchText(lab: CollectionEntry<"labs">): string {
                     ><span class="visually-hidden" data-labs-note></span>
                 </button>
             </span>
-            <span class="ldiff">
+            <span>
                 <button type="button" class="qsort" data-labs-sort="difficulty">
                     <span class="visually-hidden">sort by </span>difficulty<span
                         class="qsort-arrow"
@@ -210,7 +207,7 @@ function searchText(lab: CollectionEntry<"labs">): string {
                             <span class="t">{lab.data.title}</span>
                             <small>{lab.data.labCode}</small>
                         </span>
-                        <span class="ldiff">
+                        <span>
                             <i
                                 class={`lab-badge ${lab.data.difficulty.toLowerCase()}`}
                             >

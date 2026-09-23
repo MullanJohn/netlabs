@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import ThemeInit from "../components/shell/ThemeInit.astro";
 import monoFont from "../assets/fonts/jetbrains-mono-latin-wght-normal.woff2?url";
 
 interface Props {
@@ -18,7 +17,20 @@ const { title, description } = Astro.props;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
         <meta name="generator" content={Astro.generator} />
-        <ThemeInit />
+        <script is:inline>
+            (() => {
+                let theme = null;
+                try {
+                    theme = localStorage.getItem("theme");
+                } catch {}
+                if (theme !== "light" && theme !== "dark") {
+                    theme = matchMedia("(prefers-color-scheme: light)").matches
+                        ? "light"
+                        : "dark";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

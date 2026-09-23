@@ -157,11 +157,9 @@ function renderMore() {
 }
 
 function fillViewport() {
-    const viewportBottom =
-        window.innerHeight || document.documentElement.clientHeight;
     while (
         rendered < visible.length &&
-        sentinel.getBoundingClientRect().top <= viewportBottom
+        sentinel.getBoundingClientRect().top <= window.innerHeight
     ) {
         renderMore();
     }

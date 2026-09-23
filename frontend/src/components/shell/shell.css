@@ -163,13 +163,8 @@
     font-weight: 500;
 }
 
-.status .branch,
-.status .accent {
+.status .branch {
     color: var(--accent);
-}
-
-.status .ok {
-    color: var(--ok);
 }
 
 .status .spacer {

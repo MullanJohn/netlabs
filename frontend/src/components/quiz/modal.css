@@ -87,19 +87,10 @@ dialog.finish-dialog[open]::backdrop {
 
 .finish-dialog .modal-head .label {
     margin-bottom: 10px;
-    color: var(--warn);
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-}
-
-.finish-dialog .modal-head .label.ok {
-    color: var(--ok);
-}
-
-.finish-dialog .modal-head .label.err {
-    color: var(--err);
 }
 
 .finish-dialog .modal-head h2 {
@@ -274,20 +265,11 @@ dialog.finish-dialog[open]::backdrop {
 }
 
 .finish-dialog .modal-score .cell .val {
-    color: var(--fg);
     font-size: 24px;
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-}
-
-.finish-dialog .modal-score .cell .val.ok {
-    color: var(--ok);
-}
-
-.finish-dialog .modal-score .cell .val.err {
-    color: var(--err);
 }
 
 .finish-dialog .modal-breakdown {

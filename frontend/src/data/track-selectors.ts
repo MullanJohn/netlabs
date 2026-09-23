@@ -11,7 +11,7 @@ export const selectorCategories = [
         name: "Mixed reviews",
         path: "/review",
         description: "Blueprint-weighted mixes from all six domains.",
-        meta: "review view",
+        meta: "review",
     },
     {
         slug: "exams",
@@ -20,7 +20,7 @@ export const selectorCategories = [
         name: "Practice exams",
         path: "/exam",
         description: "Timed forms for pacing and readiness. Scored 0-1000.",
-        meta: "exam view",
+        meta: "exam",
     },
     {
         slug: "skill-sets",
@@ -29,7 +29,7 @@ export const selectorCategories = [
         name: "Skill sets",
         path: "/skill",
         description: "Repeatable exam moves, drilled for speed.",
-        meta: "skill view",
+        meta: "skill",
     },
     {
         slug: "domain-quizzes",
@@ -38,7 +38,7 @@ export const selectorCategories = [
         name: "Domain quizzes",
         path: "/by-domain",
         description: "One full domain per quiz.",
-        meta: "domain view",
+        meta: "domain",
     },
     {
         slug: "section-quizzes",
@@ -47,7 +47,7 @@ export const selectorCategories = [
         name: "Section quizzes",
         path: "/by-section",
         description: "One blueprint section per quiz.",
-        meta: "section view",
+        meta: "section",
     },
     {
         slug: "topic-quizzes",
@@ -56,7 +56,7 @@ export const selectorCategories = [
         name: "Topic quizzes",
         path: "/by-topic",
         description: "Focused topics that cut across sections.",
-        meta: "topic view",
+        meta: "topic",
     },
 ] as const;
 

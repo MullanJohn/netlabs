@@ -299,19 +299,17 @@ const PracticeQuestionPage = () => {
                             </li>
                         </ol>
                     </nav>
-                    <div className="right">
-                        <button
-                            className="bank-random"
-                            type="button"
-                            aria-label="Pick one"
-                            onClick={shuffle}
-                            disabled={
-                                !sequence || sequence.length < 2 || index === -1
-                            }
-                        >
-                            <ShuffleIcon />
-                        </button>
-                    </div>
+                    <button
+                        className="bank-random"
+                        type="button"
+                        aria-label="Pick one"
+                        onClick={shuffle}
+                        disabled={
+                            !sequence || sequence.length < 2 || index === -1
+                        }
+                    >
+                        <ShuffleIcon />
+                    </button>
                 </div>
 
                 <div className="editor-body">

@@ -126,7 +126,6 @@ export function matchRanges(
     if (lower.length !== text.length) return [];
     const found: MatchRange[] = [];
     for (const token of tokens) {
-        if (!token) continue;
         let from = 0;
         while (true) {
             const at = lower.indexOf(token, from);
@@ -148,14 +147,12 @@ export function matchRanges(
     return merged;
 }
 
-export function snippetStart(
-    text: string,
-    firstMatch: number,
-    lead = 24,
-    threshold = 40,
-): number {
-    if (firstMatch <= threshold) return 0;
-    let start = firstMatch - lead;
+const SNIPPET_LEAD = 24;
+const SNIPPET_THRESHOLD = 40;
+
+export function snippetStart(text: string, firstMatch: number): number {
+    if (firstMatch <= SNIPPET_THRESHOLD) return 0;
+    let start = firstMatch - SNIPPET_LEAD;
     while (start < firstMatch && !/\s/.test(text[start - 1] ?? " ")) {
         start++;
     }

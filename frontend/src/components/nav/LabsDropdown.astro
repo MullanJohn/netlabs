@@ -3,10 +3,10 @@ import { LAB_VENDORS } from "../../labs/taxonomy";
 
 interface Props {
     currentVendor?: string;
-    isActive?: boolean;
+    isActive: boolean;
 }
 
-const { currentVendor, isActive = false } = Astro.props;
+const { currentVendor, isActive } = Astro.props;
 
 const vendors = Object.values(LAB_VENDORS);
 ---

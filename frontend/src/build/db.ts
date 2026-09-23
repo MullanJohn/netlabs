@@ -1,6 +1,5 @@
 import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
-import type { CatalogQuiz } from "../data/catalog-types";
 import { selectorCategories, trackSelectors } from "../data/track-selectors";
 import { parseExhibit } from "../quiz/exhibit/parse";
 import type { Exhibit, QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
@@ -139,6 +138,14 @@ export async function loadBankQuestions(
     return { total: rows.length, questions: rows };
 }
 
+type CatalogQuiz = {
+    slug: string;
+    name: string;
+    description: string;
+    item_count: number;
+    time_limit_minutes: number | null;
+};
+
 export async function loadCatalogQuizzes(
     trackSlug: string,
     categorySlug: string,
@@ -176,41 +183,19 @@ export async function loadCatalogQuizzes(
 
 type TrackCounts = { questions: number; quizzes: number };
 
-let trackCounts: Promise<Record<string, TrackCounts>> | undefined;
-
-export function loadTrackCounts(): Promise<Record<string, TrackCounts>> {
-    return (trackCounts ??= queryTrackCounts());
-}
-
-async function queryTrackCounts(): Promise<Record<string, TrackCounts>> {
+export async function loadTrackCounts(): Promise<Record<string, TrackCounts>> {
     const { rows } = await pool.query(
-        `SELECT track_slug,
-                COALESCE(q.n, 0)::int AS questions,
-                COALESCE(t.n, 0)::int AS quizzes
-        FROM (SELECT track_slug, COUNT(*) AS n
-              FROM questions
-              WHERE track_slug = ANY($1)
-              GROUP BY track_slug) q
-        FULL JOIN (SELECT track_slug, COUNT(*) AS n
-                   FROM quiz_templates
-                   WHERE track_slug = ANY($1)
-                     AND kind = ANY($2)
-                   GROUP BY track_slug) t USING (track_slug)`,
+        `SELECT qt.track_slug,
+                (SELECT COUNT(*) FROM questions q
+                 WHERE q.track_slug = qt.track_slug)::int AS questions,
+                COUNT(*)::int AS quizzes
+        FROM quiz_templates qt
+        WHERE qt.track_slug = ANY($1)
+          AND qt.kind = ANY($2)
+        GROUP BY qt.track_slug`,
         [PUBLISHED_TRACKS, ROUTED_CATEGORIES],
     );
-    const counts: Record<string, TrackCounts> = {};
-    for (const row of rows) {
-        counts[String(row.track_slug)] = {
-            questions: row.questions,
-            quizzes: row.quizzes,
-        };
-    }
-    for (const track of PUBLISHED_TRACKS) {
-        if (!counts[track]) {
-            throw new Error(
-                `Track ${track} has no questions or quizzes seeded`,
-            );
-        }
-    }
-    return counts;
+    return Object.fromEntries(
+        rows.map(({ track_slug, ...counts }) => [track_slug, counts]),
+    );
 }

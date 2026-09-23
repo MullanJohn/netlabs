@@ -21,7 +21,7 @@ const ConfirmPhase = ({
 }: Props) => (
     <>
         <div className="modal-head">
-            <div className="label">quiz incomplete</div>
+            <div className="label warn">quiz incomplete</div>
             <h2 id={titleId} ref={headingRef} tabIndex={-1}>
                 {summary.unchecked.length} of {summary.total}{" "}
                 {summary.unchecked.length === 1 ? "item is" : "items are"}{" "}

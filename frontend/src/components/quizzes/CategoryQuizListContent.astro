@@ -26,13 +26,11 @@ const quizzes = await loadCatalogQuizzes(track.slug, category.slug);
 
 <div class="editor-body inner-page page-col">
     <section class="inner-hero">
-        <div>
-            <h1>
-                {category.name}
-                <span>{category.path}</span>
-            </h1>
-            <p>{category.description}</p>
-        </div>
+        <h1>
+            {category.name}
+            <span>{category.path}</span>
+        </h1>
+        <p>{category.description}</p>
     </section>
 
     <div class="list-toolbar">

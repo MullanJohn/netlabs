@@ -7,6 +7,8 @@ import { BasicQuestionView, BasicResultView } from "../BasicFormats";
 import CheckButton from "../CheckButton";
 import type { QuizQuestion } from "../types/quiz-types";
 
+const SAMPLE_COUNT = 3;
+
 function sampleQuestions(
     pool: readonly QuizQuestion[],
     count: number,
@@ -21,27 +23,24 @@ function sampleQuestions(
 
 type Props = {
     pool: QuizQuestion[];
-    count?: number;
 };
 
-const SampleQuiz = ({ pool, count = 3 }: Props) => {
+const SampleQuiz = ({ pool }: Props) => {
     const [index, setIndex] = useState(0);
-    const [questions, setQuestions] = useState(() => pool.slice(0, count));
+    const [questions, setQuestions] = useState(() =>
+        pool.slice(0, SAMPLE_COUNT),
+    );
     const quiz = useQuizState(null);
 
     useEffect(() => {
-        setQuestions((current) =>
-            current.length === 0
-                ? current
-                : [
-                      current[0],
-                      ...sampleQuestions(
-                          pool.filter((entry) => entry.id !== current[0].id),
-                          count - 1,
-                      ),
-                  ],
-        );
-    }, [pool, count]);
+        setQuestions((current) => [
+            current[0],
+            ...sampleQuestions(
+                pool.filter((entry) => entry.id !== current[0].id),
+                SAMPLE_COUNT - 1,
+            ),
+        ]);
+    }, [pool]);
 
     const question =
         index < questions.length ? questions[index] : undefined;
@@ -62,17 +61,6 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
 
     useKeyboardShortcuts({ Enter: check });
 
-    if (questions.length === 0) {
-        return (
-            <div className="sample-quiz">
-                <p className="sample-status" role="status">
-                    The sample is unavailable right now — the question bank
-                    lives at <a href="/ccna/">/ccna</a>.
-                </p>
-            </div>
-        );
-    }
-
     if (!question) {
         const score = questions.filter(
             (entry) => quiz.results[entry.id]?.isCorrect,
@@ -91,7 +79,7 @@ const SampleQuiz = ({ pool, count = 3 }: Props) => {
                         onClick={() => {
                             quiz.reset();
                             setIndex(0);
-                            setQuestions(sampleQuestions(pool, count));
+                            setQuestions(sampleQuestions(pool, SAMPLE_COUNT));
                         }}
                     >
                         Try another {questions.length}

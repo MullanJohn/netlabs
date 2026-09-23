@@ -251,10 +251,6 @@
     white-space: nowrap;
 }
 
-.qfoot .nav-btns .kbd {
-    pointer-events: none;
-}
-
 .btn.primary .kbd {
     width: 22px;
     padding: 0;

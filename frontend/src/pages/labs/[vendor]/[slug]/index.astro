@@ -64,7 +64,7 @@ const { Content, headings } = await render(lab);
                             <i class={`lab-badge ${data.difficulty.toLowerCase()}`}>
                                 <span>{data.difficulty.toLowerCase()}</span>
                             </i>
-                            {data.estTime && <span>{data.estTime}</span>}
+                            <span>{data.estTime}</span>
                             <span>{data.deviceCount} devices</span>
                         </div>
                     </div>
@@ -94,18 +94,10 @@ const { Content, headings } = await render(lab);
                 <Content />
             </LabDoc>
 
-            {
-                (data.examMapping || data.references) && (
-                    <p class="lab-refs">
-                        {data.examMapping && (
-                            <span>exam mapping: {data.examMapping}</span>
-                        )}
-                        {data.references && (
-                            <span>references: {data.references}</span>
-                        )}
-                    </p>
-                )
-            }
+            <p class="lab-refs">
+                <span>exam mapping: {data.examMapping}</span>
+                <span>references: {data.references}</span>
+            </p>
 
             {
                 data.hasExtra && (

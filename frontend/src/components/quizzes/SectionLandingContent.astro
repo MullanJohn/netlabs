@@ -20,21 +20,18 @@ interface Props {
     title: string;
     suffix: string;
     intro: string;
-    countNoun: { one: string; many: string };
     groups: LandingGroup[];
 }
 
-const { crumb, title, suffix, intro, countNoun, groups } = Astro.props;
+const { crumb, title, suffix, intro, groups } = Astro.props;
 ---
 
 <Breadcrumb crumbs={[{ label: crumb }]} />
 
 <div class="editor-body inner-page page-col">
     <section class="inner-hero">
-        <div>
-            <h1>{title}<span>{suffix}</span></h1>
-            <p>{intro}</p>
-        </div>
+        <h1>{title}<span>{suffix}</span></h1>
+        <p>{intro}</p>
     </section>
 
     <div class="landing-groups">
@@ -54,11 +51,7 @@ const { crumb, title, suffix, intro, countNoun, groups } = Astro.props;
                                 <span class="meta">
                                     <span class="stat">
                                         <b>{row.count}</b>
-                                        <span>
-                                            {row.count === 1
-                                                ? countNoun.one
-                                                : countNoun.many}
-                                        </span>
+                                        <span>{crumb}</span>
                                     </span>
                                     <span>{row.meta}</span>
                                 </span>

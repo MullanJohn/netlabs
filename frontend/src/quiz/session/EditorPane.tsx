@@ -4,12 +4,11 @@ import AnswerResultRenderer from "../AnswerResultRenderer";
 import CheckButton from "../CheckButton";
 import { canCheckAnswer } from "../answer";
 import { slugLabel } from "./labels";
+import type { QuizSet } from "../types/quiz-types";
 
 type Props = {
     session: QuizSessionApi;
-    quizName: string;
-    track: string;
-    category: string;
+    set: QuizSet;
     liveMessage: string;
     onNavigate: (index: number) => void;
     onCheck: () => void;
@@ -17,9 +16,7 @@ type Props = {
 
 const EditorPane = ({
     session,
-    quizName,
-    track,
-    category,
+    set,
     liveMessage,
     onNavigate,
     onCheck,
@@ -57,15 +54,17 @@ const EditorPane = ({
                 <nav className="breadcrumb" aria-label="Breadcrumb">
                     <ol>
                         <li>
-                            <a href={`/${track}/`}>{slugLabel(track)}</a>
-                        </li>
-                        <li>
-                            <a href={`/${track}/${category}/`}>
-                                {slugLabel(category)}
+                            <a href={`/${set.track}/`}>
+                                {slugLabel(set.track)}
                             </a>
                         </li>
                         <li>
-                            <span className="crumb-trunc">{quizName}</span>
+                            <a href={`/${set.track}/${set.category}/`}>
+                                {slugLabel(set.category)}
+                            </a>
+                        </li>
+                        <li>
+                            <span className="crumb-trunc">{set.name}</span>
                         </li>
                         <li>
                             <b aria-current="page">{currentQuestion.id}</b>

@@ -5,6 +5,8 @@ export const LAB_VENDORS = {
 
 export type LabVendor = keyof typeof LAB_VENDORS;
 
+export const LAB_DIFFICULTIES = ["Foundation", "Advanced", "Expert"] as const;
+
 export const LAB_EXAMS = [
     { id: "ccna", label: "CCNA", pattern: /\bccna\b|200-301/i },
     { id: "encor", label: "ENCOR", pattern: /\bencor\b|350-401/i },

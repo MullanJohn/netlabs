@@ -20,7 +20,7 @@ for (const pre of blocks) {
     button.setAttribute("aria-label", "Copy code block");
     button.addEventListener("click", async () => {
         try {
-            await navigator.clipboard.writeText(pre.textContent ?? "");
+            await navigator.clipboard.writeText(pre.textContent!);
             button.textContent = "copied";
             button.classList.add("done");
         } catch {

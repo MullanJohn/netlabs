@@ -198,11 +198,6 @@ pre.syn .arg {
     background: var(--bg-2);
 }
 
-.sample-status {
-    margin: 16px 0 0;
-    color: var(--fg-4);
-}
-
 .sample-quiz .q-meta-row {
     margin-bottom: 12px;
 }
@@ -281,11 +276,7 @@ pre.syn .arg {
 }
 
 .footer-logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
     margin-bottom: 14px;
-    color: var(--fg);
 }
 
 .f-brand p {

@@ -1,5 +1,4 @@
 ---
-import type { CatalogQuiz } from "../../data/catalog-types";
 import {
     selectorCategories,
     selectorGroups,
@@ -51,10 +50,6 @@ function rangeLabel(values: number[]): string {
     const max = Math.max(...values);
     return min === max ? String(min) : `${min}–${max}`;
 }
-
-function metaLines(quizzes: CatalogQuiz[]): string[] {
-    return [`${rangeLabel(quizzes.map((quiz) => quiz.item_count))} items each`];
-}
 ---
 
 <Breadcrumb
@@ -69,7 +64,7 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
         <div class="page-head">
             <div>
                 <h1>{track.title}<span>{track.switchMeta}</span></h1>
-                <p>{quizCount} {quizCount === 1 ? "quiz" : "quizzes"}</p>
+                <p>{quizCount} quizzes</p>
             </div>
             <div class="page-cta">
                 <a
@@ -111,9 +106,9 @@ function metaLines(quizzes: CatalogQuiz[]): string[] {
                                                 : "quizzes"}
                                         </span>
                                     </span>
-                                    {metaLines(quizzes).map((line) => (
-                                        <span>{line}</span>
-                                    ))}
+                                    <span>
+                                        {rangeLabel(quizzes.map((quiz) => quiz.item_count))} items each
+                                    </span>
                                 </span>
                                 <span class="cta">
                                     <span class="start">browse →</span>

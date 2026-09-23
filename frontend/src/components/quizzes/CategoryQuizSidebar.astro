@@ -45,7 +45,7 @@ const tracks = Object.values(trackSelectors);
                 <a class={item.slug === category.slug ? "active" : ""} href={`/${track.slug}/${item.slug}/`}>
                     <span class="num">{item.label}</span>
                     <span class="name">{item.name}</span>
-                    <span class="count">{item.meta.replace(" view", "")}</span>
+                    <span class="count">{item.meta}</span>
                 </a>
             ))
         }
