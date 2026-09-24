@@ -12,6 +12,7 @@ import AnswerResultRenderer from "../AnswerResultRenderer";
 import QuizStatus from "../QuizStatus";
 import QuestionInfo from "../QuestionInfo";
 import CheckButton from "../CheckButton";
+import Breadcrumb from "../Breadcrumb";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
@@ -283,23 +284,16 @@ const PracticeQuestionPage = () => {
                     {feedback.liveMessage}
                 </p>
                 <div className="top-bar">
-                    <nav className="breadcrumb" aria-label="Breadcrumb">
-                        <ol>
-                            <li>
-                                <a href={bankHref(context)}>
-                                    {slugLabel(context.track)}
-                                </a>
-                            </li>
-                            <li>
-                                <span className="crumb-trunc">
-                                    {question.sub_topic_id}
-                                </span>
-                            </li>
-                            <li>
-                                <b aria-current="page">{question.id}</b>
-                            </li>
-                        </ol>
-                    </nav>
+                    <Breadcrumb
+                        crumbs={[
+                            {
+                                href: bankHref(context),
+                                label: slugLabel(context.track),
+                            },
+                            { label: question.sub_topic_id, trunc: true },
+                            { label: question.id },
+                        ]}
+                    />
                     <button
                         className="bank-random"
                         type="button"

@@ -2,6 +2,7 @@ import type { QuizSessionApi } from "./useQuizSession";
 import QuestionRenderer from "../QuestionRenderer";
 import AnswerResultRenderer from "../AnswerResultRenderer";
 import CheckButton from "../CheckButton";
+import Breadcrumb from "../Breadcrumb";
 import { canCheckAnswer } from "../answer";
 import { slugLabel } from "./labels";
 import type { QuizSet } from "../types/quiz-types";
@@ -49,26 +50,17 @@ const EditorPane = ({
                 {liveMessage}
             </p>
             <div className="top-bar">
-                <nav className="breadcrumb" aria-label="Breadcrumb">
-                    <ol>
-                        <li>
-                            <a href={`/${set.track}/`}>
-                                {slugLabel(set.track)}
-                            </a>
-                        </li>
-                        <li>
-                            <a href={`/${set.track}/${set.category}/`}>
-                                {slugLabel(set.category)}
-                            </a>
-                        </li>
-                        <li>
-                            <span className="crumb-trunc">{set.name}</span>
-                        </li>
-                        <li>
-                            <b aria-current="page">{currentQuestion.id}</b>
-                        </li>
-                    </ol>
-                </nav>
+                <Breadcrumb
+                    crumbs={[
+                        { href: `/${set.track}/`, label: slugLabel(set.track) },
+                        {
+                            href: `/${set.track}/${set.category}/`,
+                            label: slugLabel(set.category),
+                        },
+                        { label: set.name, trunc: true },
+                        { label: currentQuestion.id },
+                    ]}
+                />
             </div>
 
             <div className="editor-body">
