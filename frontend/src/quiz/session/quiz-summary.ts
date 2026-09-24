@@ -45,7 +45,7 @@ export function buildQuizSummary(
         total,
         correct,
         incorrect,
-        allChecked: total > 0 && unchecked.length === 0,
+        allChecked: unchecked.length === 0,
         items,
         unchecked,
     };

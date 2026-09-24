@@ -37,19 +37,22 @@ export function submitAnswer(
     });
 }
 
-export function toAnswerRequest(answer: QuizAnswer): AnswerRequest | null {
+function incomplete(answer: QuizAnswer): Error {
+    return new Error(`Incomplete ${answer.type} answer`);
+}
+
+export function toAnswerRequest(answer: QuizAnswer): AnswerRequest {
     switch (answer.type) {
         case "mcq-single":
-            return answer.optionId === null
-                ? null
-                : { type: "mcq-single", answer: answer.optionId };
+            if (answer.optionId === null) throw incomplete(answer);
+            return { type: "mcq-single", answer: answer.optionId };
         case "mcq-multi":
             return { type: "mcq-multi", answer: answer.optionIds };
         case "drag-order": {
             const order: string[] = [];
             for (let i = 0; i < Object.keys(answer.pairs).length; i++) {
                 const optionId = answer.pairs[slotId(i)];
-                if (optionId === undefined) return null;
+                if (optionId === undefined) throw incomplete(answer);
                 order.push(optionId);
             }
             return { type: "drag-order", answer: order };
@@ -70,7 +73,8 @@ export function toAnswerRequest(answer: QuizAnswer): AnswerRequest | null {
             };
         case "fill-blank": {
             const text = answer.text.trim();
-            return text === "" ? null : { type: "fill-blank", answer: text };
+            if (text === "") throw incomplete(answer);
+            return { type: "fill-blank", answer: text };
         }
         default: {
             const _exhaustive: never = answer;

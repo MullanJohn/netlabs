@@ -426,7 +426,7 @@ function subscribeToUrl(callback: () => void) {
 }
 
 function readQuestionParam(): string {
-    return new URLSearchParams(window.location.search).get("question") ?? "";
+    return new URLSearchParams(window.location.search).get("question")!;
 }
 
 const questionCache = new Map<string, Promise<QuizQuestion>>();

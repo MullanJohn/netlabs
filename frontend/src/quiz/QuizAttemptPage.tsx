@@ -8,10 +8,9 @@ import type { QuizSet } from "./types/quiz-types";
 
 const QuizAttemptPage = () => {
     const slug = readParam("quiz");
-    const questionId = slug ? null : readParam("question");
 
     if (slug) return <QuizLoader slug={slug} />;
-    if (questionId) return <PracticeQuestionPage />;
+    if (readParam("question")) return <PracticeQuestionPage />;
     return <QuizStatus message="No quiz specified." />;
 };
 
@@ -28,7 +27,7 @@ const QuizLoader = ({ slug }: { slug: string }) => {
         fetchQuizSet(slug, controller.signal)
             .then(setSet)
             .catch((err: unknown) => {
-                if (controller.signal.aborted) return; // unmounted / slug changed
+                if (controller.signal.aborted) return;
                 setError(
                     loadError(
                         err,
@@ -49,14 +48,11 @@ const QuizLoader = ({ slug }: { slug: string }) => {
             />
         );
     if (!set) return <QuizStatus message="Loading quiz…" />;
-    if (set.questions.length === 0)
-        return <QuizStatus message="Quiz not found." />;
 
     return <QuizSession quizId={slug} set={set} />;
 };
 
 function readParam(name: string): string | null {
-    if (typeof window === "undefined") return null;
     return new URLSearchParams(window.location.search).get(name) || null;
 }
 

@@ -32,8 +32,6 @@ const EditorPane = ({
         setAnswer,
     } = session;
 
-    if (!currentQuestion) return null;
-
     const answer = answers[currentQuestion.id];
     const result = results[currentQuestion.id];
     const checking = checkingId === currentQuestion.id;

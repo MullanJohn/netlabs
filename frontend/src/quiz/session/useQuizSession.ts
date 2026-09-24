@@ -12,7 +12,7 @@ export type QuizSessionApi = {
     questions: QuizQuestion[];
     total: number;
     currentIndex: number;
-    currentQuestion: QuizQuestion | undefined;
+    currentQuestion: QuizQuestion;
     answers: QuizAnswers;
     results: Record<string, SubmissionResult>;
     errors: Record<string, string | undefined>;
@@ -37,7 +37,7 @@ export function useQuizSession(
         errors,
         currentIndex,
         setAnswer,
-        goTo: setCurrentIndex,
+        goTo,
         checkAnswer,
         reset,
     } = useQuizState(quizId);
@@ -55,14 +55,6 @@ export function useQuizSession(
             answeredKey: flags.map((flag) => (flag ? "1" : "0")).join(""),
         };
     }, [questions, answers]);
-
-    const goTo = useCallback(
-        (index: number) => {
-            if (index < 0 || index >= total) return;
-            setCurrentIndex(index);
-        },
-        [total],
-    );
 
     const resetQuiz = useCallback(() => {
         reset();

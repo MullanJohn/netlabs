@@ -10,7 +10,7 @@ type Props = {
     questions: QuizQuestion[];
     total: number;
     currentIndex: number;
-    currentQuestion: QuizQuestion | undefined;
+    currentQuestion: QuizQuestion;
     selectedCount: number;
     answeredKey: string;
     resetKey: number;
@@ -46,7 +46,7 @@ const SessionSidebar = ({
                 </div>
                 <div className="timer-row">
                     <span className="pos">
-                        {currentQuestion?.id} <b>{currentIndex + 1}</b> /{" "}
+                        {currentQuestion.id} <b>{currentIndex + 1}</b> /{" "}
                         <b>{total}</b>
                     </span>
                     <ElapsedTimer key={resetKey} />
@@ -70,21 +70,18 @@ const SessionSidebar = ({
                 />
             </div>
 
-            {currentQuestion && (
-                <div className="sb-block">
-                    <div className="sb-h">
-                        <span>This question</span>
-                    </div>
-                    <QuestionInfo question={currentQuestion} />
+            <div className="sb-block">
+                <div className="sb-h">
+                    <span>This question</span>
                 </div>
-            )}
+                <QuestionInfo question={currentQuestion} />
+            </div>
 
             <div className="sb-bottom">
                 <button
                     className="btn primary"
                     type="button"
                     onClick={() => setFinishOpen(true)}
-                    disabled={total === 0}
                 >
                     Finish quiz
                 </button>

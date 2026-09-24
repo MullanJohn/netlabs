@@ -14,14 +14,10 @@ type Props = {
 const QuizSession = ({ quizId, set }: Props) => {
     const session = useQuizSession(quizId, set.questions);
     const { currentIndex, currentQuestion, total, goTo, checkAnswer } = session;
-    const currentResult = currentQuestion
-        ? session.results[currentQuestion.id]
-        : undefined;
-    const currentError = currentQuestion
-        ? session.errors[currentQuestion.id]
-        : undefined;
+    const currentResult = session.results[currentQuestion.id];
+    const currentError = session.errors[currentQuestion.id];
     const feedback = useCheckFeedback(
-        currentQuestion?.id,
+        currentQuestion.id,
         currentResult,
         currentError,
     );
@@ -36,7 +32,6 @@ const QuizSession = ({ quizId, set }: Props) => {
     const goNext = () => navigate(currentIndex + 1);
 
     function checkCurrent() {
-        if (!currentQuestion) return;
         const answer = session.answers[currentQuestion.id];
         const checking = session.checkingId !== null;
         if (!canCheckAnswer(currentQuestion, answer, currentResult, checking)) {

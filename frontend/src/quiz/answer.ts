@@ -43,10 +43,7 @@ export function hasSelection(answer: QuizAnswer | undefined): boolean {
     }
 }
 
-export function isAnswerComplete(
-    question: QuizQuestion,
-    answer: QuizAnswer,
-): boolean {
+function isAnswerComplete(question: QuizQuestion, answer: QuizAnswer): boolean {
     switch (question.question_type) {
         case "mcq-single":
             return answer.type === "mcq-single" && answer.optionId !== null;

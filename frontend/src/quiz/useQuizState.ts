@@ -7,7 +7,6 @@ import {
 } from "./types/quiz-types";
 import { submitAnswer, toAnswerRequest } from "../data/quiz-client";
 import { transportErrorMessage } from "../data/api-client";
-import { isAnswerComplete } from "./answer";
 
 type QuizState = {
     answers: QuizAnswers;
@@ -156,10 +155,7 @@ export function useQuizState(quizSlug: string | null) {
             if (submittingRef.current) return;
 
             const questionId = question.id;
-            const answer = answersRef.current[questionId];
-            if (!answer || !isAnswerComplete(question, answer)) return;
-            const request = toAnswerRequest(answer);
-            if (!request) return;
+            const request = toAnswerRequest(answersRef.current[questionId]);
 
             const controller = new AbortController();
             abortRef.current = controller;
