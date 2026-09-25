@@ -53,7 +53,7 @@ export const blueprintTopics: Record<string, BlueprintTopic[]> = {
         { id: "2.5.b", domain: "2.0", title: "Port states and roles" },
         { id: "2.5.c", domain: "2.0", title: "PortFast" },
         { id: "2.5.d", domain: "2.0", title: "Root guard, loop guard, BPDU filter, BPDU guard" },
-        { id: "2.6", domain: "2.0", title: "WLC deployment models; AP modes" },
+        { id: "2.6", domain: "2.0", title: "WLC deployment models and AP modes" },
         { id: "2.7", domain: "2.0", title: "AP, WLC, access/trunk ports, LAG" },
         { id: "2.8", domain: "2.0", title: "Telnet, SSH, HTTP(S), console, TACACS+/RADIUS, cloud managed" },
         { id: "2.9", domain: "2.0", title: "WLAN creation, security, QoS, advanced settings" },
