@@ -1,3 +1,8 @@
+import type {
+    AnswerRequest,
+    SubmissionResult,
+} from "../src/quiz/types/quiz-types";
+
 export class HttpError extends Error {
     constructor(
         readonly status: number,
@@ -6,25 +11,6 @@ export class HttpError extends Error {
         super(detail);
     }
 }
-
-export type AnswerRequest =
-    | { type: "mcq-single"; answer: string }
-    | { type: "mcq-multi"; answer: string[] }
-    | { type: "drag-order"; answer: string[] }
-    | { type: "matching"; answer: Record<string, string> }
-    | { type: "multi-tf"; answer: string[] }
-    | { type: "fill-blank"; answer: string };
-
-export type SubmissionResult = {
-    type: AnswerRequest["type"];
-    isCorrect: boolean;
-    explanation: string;
-} & (
-    | { correctOptionIds: string[] }
-    | { correctOrder: string[] }
-    | { correctPairs: Record<string, string> }
-    | { acceptedAnswers: string[] }
-);
 
 const isStringArray = (value: unknown): value is string[] =>
     Array.isArray(value) && value.every((item) => typeof item === "string");
