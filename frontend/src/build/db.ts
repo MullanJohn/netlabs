@@ -57,8 +57,16 @@ function questionFromRow(row: Record<string, unknown>): QuizQuestion {
     return question as QuizQuestion;
 }
 
+type QuestionSetRow = {
+    template_slug: string;
+    name: string;
+    track_slug: string;
+    kind: string;
+    [column: string]: unknown;
+};
+
 export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
-    const { rows } = await pool.query(
+    const { rows } = await pool.query<QuestionSetRow>(
         `SELECT qti.template_slug, qt.name, qt.track_slug, qt.kind, ${QUESTION_FIELDS}
         FROM questions q
         LEFT JOIN question_options qo ON qo.question_id = q.id
@@ -77,15 +85,14 @@ export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
     );
     const sets = new Map<string, QuizSet>();
     for (const { template_slug, name, track_slug, kind, ...row } of rows) {
-        const slug = String(template_slug);
-        const set = sets.get(slug) ?? {
-            name: String(name),
-            track: String(track_slug),
-            category: String(kind),
+        const set = sets.get(template_slug) ?? {
+            name,
+            track: track_slug,
+            category: kind,
             questions: [],
         };
         set.questions.push(questionFromRow(row));
-        sets.set(slug, set);
+        sets.set(template_slug, set);
     }
     return sets;
 }
@@ -150,7 +157,7 @@ export async function loadCatalogQuizzes(
     trackSlug: string,
     categorySlug: string,
 ): Promise<CatalogQuiz[]> {
-    const { rows } = await pool.query(
+    const { rows } = await pool.query<CatalogQuiz>(
         `SELECT qt.slug,
                 qt.name,
                 qt.description,
@@ -160,31 +167,21 @@ export async function loadCatalogQuizzes(
         LEFT JOIN quiz_template_items qti ON qti.template_slug = qt.slug
         WHERE qt.track_slug = $1
           AND qt.kind = $2
-        GROUP BY qt.slug, qt.name, qt.description, qt.time_limit_minutes
-        ORDER BY qt.slug`,
+        GROUP BY qt.slug, qt.name, qt.description, qt.time_limit_minutes`,
         [trackSlug, categorySlug],
     );
     if (rows.length === 0) {
         throw new Error(`No quizzes seeded for ${trackSlug}/${categorySlug}`);
     }
-    rows.sort((a, b) =>
-        String(a.slug).localeCompare(String(b.slug), undefined, {
-            numeric: true,
-        }),
+    return rows.sort((a, b) =>
+        a.slug.localeCompare(b.slug, undefined, { numeric: true }),
     );
-    return rows.map((row) => ({
-        slug: String(row.slug),
-        name: row.name,
-        description: row.description,
-        item_count: row.item_count,
-        time_limit_minutes: row.time_limit_minutes,
-    }));
 }
 
 type TrackCounts = { questions: number; quizzes: number };
 
 export async function loadTrackCounts(): Promise<Record<string, TrackCounts>> {
-    const { rows } = await pool.query(
+    const { rows } = await pool.query<TrackCounts & { track_slug: string }>(
         `SELECT qt.track_slug,
                 (SELECT COUNT(*) FROM questions q
                  WHERE q.track_slug = qt.track_slug)::int AS questions,
