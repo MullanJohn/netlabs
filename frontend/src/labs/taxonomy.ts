@@ -15,7 +15,7 @@ export const LAB_EXAMS = [
     { id: "ace", label: "ACE", pattern: /\bace\b/i },
 ] as const;
 
-export type LabExamId = (typeof LAB_EXAMS)[number]["id"];
+type LabExamId = (typeof LAB_EXAMS)[number]["id"];
 
 export function examsFor(examMapping: string): LabExamId[] {
     return LAB_EXAMS.filter((exam) => exam.pattern.test(examMapping)).map(

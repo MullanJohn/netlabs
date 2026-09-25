@@ -5,7 +5,7 @@ import {
     parseAnswerRequest,
 } from "./grading";
 
-export interface Env {
+interface Env {
     DATABASE_URL: string;
     ASSETS: Fetcher;
 }

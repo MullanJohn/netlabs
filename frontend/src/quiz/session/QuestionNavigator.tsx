@@ -123,7 +123,7 @@ const QuestionNavigator = ({
                         aria-current={isCurrent ? "step" : undefined}
                         onClick={() => go(index)}
                     >
-                        <span className="num">{index + 1}</span>
+                        {index + 1}
                         <span className="qtype" aria-hidden="true">
                             {questionTypeShort(question.question_type)}
                         </span>

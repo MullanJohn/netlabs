@@ -40,7 +40,7 @@ export function computeBankView(
     const domainCounts = new Map<string, number>();
     for (const question of questions) {
         if (tokens.length > 0) {
-            const haystack = searchIndex.get(question.id) ?? "";
+            const haystack = searchIndex.get(question.id)!;
             if (!tokens.every((token) => haystack.includes(token))) continue;
         }
         domainCounts.set(

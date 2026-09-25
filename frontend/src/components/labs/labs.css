@@ -485,7 +485,7 @@
 }
 
 .lab-doc .astro-code {
-    background: var(--bg-2) !important;
+    background: var(--bg-2);
 }
 
 .astro-code span {

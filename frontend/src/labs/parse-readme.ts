@@ -1,4 +1,4 @@
-export interface ReadmeMeta {
+interface ReadmeMeta {
     title: string;
     labCode: string;
     difficulty: string;
@@ -9,16 +9,12 @@ export interface ReadmeMeta {
     references: string;
 }
 
-export interface ParsedReadme {
+interface ParsedReadme {
     meta: ReadmeMeta;
     body: string;
 }
 
 const TABLE_ROW = /^\|([^|]+)\|(.*)\|\s*$/;
-
-function normalizeKey(cell: string): string {
-    return cell.replaceAll("*", "").trim().toLowerCase();
-}
 
 export function parseReadme(markdown: string, labId: string): ParsedReadme {
     const lines = markdown.split("\n");
@@ -40,7 +36,7 @@ export function parseReadme(markdown: string, labId: string): ParsedReadme {
     for (; index < lines.length; index += 1) {
         const row = lines[index].match(TABLE_ROW);
         if (!row) break;
-        fields[normalizeKey(row[1])] = row[2].trim();
+        fields[row[1].replaceAll("*", "").trim().toLowerCase()] = row[2].trim();
     }
     const field = (label: string): string => {
         const value = fields[label];

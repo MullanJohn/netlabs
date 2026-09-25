@@ -245,9 +245,6 @@ export function parseExhibit({ type, content }: Exhibit): ParsedExhibit {
             return parseTables(content);
         case "code-snippet":
             return parseCode(content);
-        case "diagram-mermaid":
-        case "diagram-png":
-            throw new Error(`Exhibit type ${type} has no renderer yet`);
         default:
             throw new Error(`Unknown exhibit type ${type satisfies never}`);
     }

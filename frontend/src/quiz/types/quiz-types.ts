@@ -77,13 +77,7 @@ type Premise = {
 };
 
 export type Exhibit = {
-    type:
-        | "show-output"
-        | "config-snippet"
-        | "topology-table"
-        | "code-snippet"
-        | "diagram-mermaid"
-        | "diagram-png";
+    type: "show-output" | "config-snippet" | "topology-table" | "code-snippet";
     content: string;
 };
 

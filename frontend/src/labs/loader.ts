@@ -41,12 +41,10 @@ function rewriteLabLinks(body: string, source: LabSource): string {
     const labId = source.id;
     return body
         .replace(/\((?:\.\/)?EXTRA\.md\)/g, `(/labs/${labId}/extra/)`)
-        .replace(/\((?:\.\/)?ANSWER\.md\)/g, `(/labs/${labId}/solutions/)`)
         .replace(
             /\[[^\]]*labs\/(cisco|arista)\/README\.md[^\]]*\]\((?:\/data\/labs\/(?:cisco|arista)|\.\.)\/README\.md\)/g,
             (_match, vendor) => `[the ${vendor} labs setup guide](/labs/${vendor}/setup/)`,
         )
-        .replace(/\(\/data\/labs\/(cisco|arista)\/README\.md\)/g, "(/labs/$1/setup/)")
         .replace(
             /\[[^\]]*\]\(\.\.\/\.\.\/README\.md\)/g,
             "[the host image bundle](/labs/host-images.zip)",
@@ -85,7 +83,7 @@ function transformLabBody(
     output = output.replace(
         /(^|\n)\*\*Hint:\*\*\s*([\s\S]*?)(?=\n\s*\n|$)/g,
         (_match, lead, hint) =>
-            `${lead}<details class="lab-hint">\n<summary>hint</summary>\n\n${hint}\n\n</details>`,
+            `${lead}<details>\n<summary>hint</summary>\n\n${hint}\n\n</details>`,
     );
     output = output.replace(
         /```\r?\n(===[^\n]*===\r?\n[\s\S]*?)```/g,
@@ -275,24 +273,19 @@ export function labGuidesLoader(): Loader {
                 const guidePath = join(vendorDir, "README.md");
                 const raw = readFileSync(guidePath, "utf8");
                 const { title, body } = stripTitle(raw, guidePath);
-                const transformed = body.replace(
-                    /\((?:\.\.\/)?(cisco|arista)\/README\.md\)/g,
-                    "(/labs/$1/setup/)",
-                );
-
                 const data = await parseData({
                     id: vendor,
                     data: { title },
                 });
-                const digest = generateDigest({ data, body: transformed });
+                const digest = generateDigest({ data, body });
                 seen.add(vendor);
                 if (store.get(vendor)?.digest === digest) continue;
                 store.set({
                     id: vendor,
                     data,
-                    body: transformed,
+                    body,
                     digest,
-                    rendered: await renderMarkdown(transformed),
+                    rendered: await renderMarkdown(body),
                 });
             }
             evictUnseen(store, seen);
