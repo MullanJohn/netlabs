@@ -81,7 +81,7 @@ const PracticeQuestionPage = () => {
 
         fetchBankQuestions(context.track, controller.signal)
             .then((data) => setBank(data.questions))
-            .catch(() => {}); // navigation is optional; the question still works
+            .catch(() => {});
 
         return () => controller.abort();
     }, [context.track]);

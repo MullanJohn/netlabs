@@ -114,9 +114,6 @@ export function useQuizState(quizSlug: string | null) {
     const [state, dispatch] = useReducer(reducer, quizSlug, restoreState);
     const answersRef = useRef(state.answers);
     answersRef.current = state.answers;
-    // Synchronous in-flight gate: a ref is always current (unlike a closure read
-    // of state), so it reliably blocks a duplicate POST from a same-batch double
-    // click before the reducer's check-start no-op can commit.
     const submittingRef = useRef(false);
     const abortRef = useRef<AbortController | null>(null);
 

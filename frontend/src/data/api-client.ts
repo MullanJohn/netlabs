@@ -1,6 +1,3 @@
-// Shared HTTP core: apiFetch for the grading API, staticFetch for
-// build-time JSON assets. Maps responses to typed ApiError kinds.
-
 const API_BASE_URL =
     import.meta.env.PUBLIC_API_BASE_URL ?? "http://localhost:8080";
 

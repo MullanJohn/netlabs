@@ -15,17 +15,7 @@ export type QuizSet = {
 
 export type BaseQuestion = {
     id: string;
-
-    /**
-     * Broad exam topic, e.g.:
-     * "4.0" = IP Services
-     */
     topic_id: string;
-
-    /**
-     * Specific source section, e.g.:
-     * "4.6" = DHCP client and relay
-     */
     sub_topic_id: string;
 
     question_type:

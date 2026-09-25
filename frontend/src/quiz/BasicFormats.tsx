@@ -11,9 +11,6 @@ import type {
     SubmissionResult,
 } from "./types/quiz-types";
 
-// Dependency-light formats only: shared by the full quiz surfaces and the
-// homepage sample island, which must never pull DragOrderField's @dnd-kit.
-
 type QuestionProps = {
     question: QuizQuestion;
     answer: QuizAnswer | undefined;
