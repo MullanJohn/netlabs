@@ -4,22 +4,6 @@ import HtmlShell from "../layouts/HtmlShell.astro";
 import TopNav from "../components/nav/TopNav.astro";
 import StatusBar from "../components/shell/StatusBar.astro";
 import SectionLandingContent from "../components/quizzes/SectionLandingContent.astro";
-import { loadTrackCounts } from "../build/db";
-import { tracksByVendor } from "../data/track-selectors";
-
-const counts = await loadTrackCounts();
-
-const groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
-    label: vendor.label,
-    rows: tracks.map((track) => ({
-        href: `/${track.slug}/`,
-        name: track.name,
-        description: track.quizzesDescription,
-        count: counts[track.slug].quizzes,
-        meta: `${track.switchName} ${track.switchMeta}`,
-    })),
-    upcoming: upcoming.map((track) => track.name),
-}));
 ---
 
 <HtmlShell
@@ -34,7 +18,7 @@ const groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
             title="Quizzes"
             suffix="/quizzes"
             intro="Curated quizzes per track. Each category slices the same question bank differently."
-            groups={groups}
+            section="quizzes"
         />
 
         <StatusBar slot="status" branch="quizzes" />

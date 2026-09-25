@@ -1,4 +1,6 @@
 ---
+import { loadTrackCounts } from "../../build/db";
+import { tracksByVendor } from "../../data/track-selectors";
 import Breadcrumb from "../shell/Breadcrumb.astro";
 
 interface LandingRow {
@@ -12,18 +14,48 @@ interface LandingRow {
 interface LandingGroup {
     label: string;
     rows: LandingRow[];
-    upcoming: string[];
+    upcoming?: string[];
 }
 
-interface Props {
+const trackSections = {
+    quizzes: {
+        path: "",
+        description: "quizzesDescription",
+    },
+    questions: {
+        path: "bank/",
+        description: "questionsDescription",
+    },
+} as const;
+
+type Props = {
     crumb: string;
     title: string;
     suffix: string;
     intro: string;
-    groups: LandingGroup[];
-}
+} & ({ section: keyof typeof trackSections } | { groups: LandingGroup[] });
 
-const { crumb, title, suffix, intro, groups } = Astro.props;
+const { crumb, title, suffix, intro } = Astro.props;
+
+let groups: LandingGroup[];
+if ("groups" in Astro.props) {
+    groups = Astro.props.groups;
+} else {
+    const { section } = Astro.props;
+    const { path, description } = trackSections[section];
+    const counts = await loadTrackCounts();
+    groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
+        label: vendor.label,
+        rows: tracks.map((track) => ({
+            href: `/${track.slug}/${path}`,
+            name: track.name,
+            description: track[description],
+            count: counts[track.slug][section],
+            meta: `${track.switchName} ${track.switchMeta}`,
+        })),
+        upcoming: upcoming.map((track) => track.name),
+    }));
+}
 ---
 
 <Breadcrumb crumbs={[{ label: crumb }]} />
@@ -60,7 +92,7 @@ const { crumb, title, suffix, intro, groups } = Astro.props;
                                 </span>
                             </a>
                         ))}
-                        {group.upcoming.map((name) => (
+                        {group.upcoming?.map((name) => (
                             <span class="list-state">{name} · soon</span>
                         ))}
                     </div>
