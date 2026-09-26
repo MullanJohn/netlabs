@@ -222,7 +222,9 @@ export function setupBrowse<K extends string>(config: BrowseConfig<K>) {
         window.clearTimeout(statusTimer);
         statusTimer = window.setTimeout(() => {
             statusEl.textContent =
-                total === 0 ? `no matching ${config.noun}` : `${total} results`;
+                total === 0
+                    ? `no matching ${config.noun}`
+                    : `${total} result${total === 1 ? "" : "s"}`;
         }, 500);
     }
 

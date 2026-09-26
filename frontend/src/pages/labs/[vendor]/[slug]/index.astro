@@ -65,7 +65,7 @@ const { Content, headings } = await render(lab);
                                 <span>{data.difficulty.toLowerCase()}</span>
                             </i>
                             <span>{data.estTime}</span>
-                            <span>{data.deviceCount} devices</span>
+                            <span>{data.deviceCount} device{data.deviceCount === 1 ? "" : "s"}</span>
                         </div>
                     </div>
                     <div class="page-cta">
