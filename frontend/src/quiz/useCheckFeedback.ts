@@ -11,6 +11,8 @@ export function useCheckFeedback(
     const pendingAnnounce = useRef<string | null>(null);
     const [liveMessage, setLiveMessage] = useState("");
 
+    useEffect(() => setLiveMessage(""), [questionId]);
+
     useEffect(() => {
         if (pendingAnnounce.current && pendingAnnounce.current !== questionId) {
             pendingAnnounce.current = null;
@@ -35,7 +37,6 @@ export function useCheckFeedback(
 
     function armNavigate() {
         pendingFocus.current = { preventScroll: false };
-        setLiveMessage("");
     }
 
     return { liveMessage, armCheck, armNavigate };
