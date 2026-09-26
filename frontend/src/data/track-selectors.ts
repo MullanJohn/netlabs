@@ -19,7 +19,8 @@ export const selectorCategories = [
         group: "session",
         name: "Practice exams",
         path: "/exam",
-        description: "Timed forms for pacing and readiness. Scored 0-1000.",
+        description:
+            "Mock exams and a diagnostic, scored against an 80% target.",
         meta: "exam",
     },
     {
