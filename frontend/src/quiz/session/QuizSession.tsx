@@ -33,7 +33,7 @@ const QuizSession = ({ quizId, set }: Props) => {
 
     function checkCurrent() {
         const answer = session.answers[currentQuestion.id];
-        const checking = session.checkingId !== null;
+        const checking = session.checking[currentQuestion.id] === true;
         if (!canCheckAnswer(currentQuestion, answer, currentResult, checking)) {
             return;
         }

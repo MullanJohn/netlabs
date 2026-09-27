@@ -48,10 +48,11 @@ const SampleQuiz = ({ pool }: Props) => {
     const result = question ? quiz.results[question.id] : undefined;
     const error = question ? quiz.errors[question.id] : undefined;
     const feedback = useCheckFeedback(question?.id, result, error);
-    const checking = question !== undefined && quiz.checkingId === question.id;
+    const checking =
+        question !== undefined && quiz.checking[question.id] === true;
     const canCheck =
         question !== undefined &&
-        canCheckAnswer(question, answer, result, quiz.checkingId !== null);
+        canCheckAnswer(question, answer, result, checking);
 
     function check() {
         if (!question || !canCheck) return;

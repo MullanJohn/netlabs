@@ -138,9 +138,9 @@ const PracticeQuestionPage = () => {
     const answer = question ? quiz.answers[question.id] : undefined;
     const result = question ? quiz.results[question.id] : undefined;
     const checkError = question ? quiz.errors[question.id] : undefined;
-    const checking = question !== null && quiz.checkingId === question.id;
+    const checking = question !== null && quiz.checking[question.id] === true;
     const canCheck = question
-        ? canCheckAnswer(question, answer, result, quiz.checkingId !== null)
+        ? canCheckAnswer(question, answer, result, checking)
         : false;
     const feedback = useCheckFeedback(question?.id, result, checkError);
 

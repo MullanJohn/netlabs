@@ -28,21 +28,15 @@ const EditorPane = ({
         total,
         answers,
         results,
-        checkingId,
         errors,
         setAnswer,
     } = session;
 
     const answer = answers[currentQuestion.id];
     const result = results[currentQuestion.id];
-    const checking = checkingId === currentQuestion.id;
+    const checking = session.checking[currentQuestion.id] === true;
     const error = errors[currentQuestion.id];
-    const canCheck = canCheckAnswer(
-        currentQuestion,
-        answer,
-        result,
-        checkingId !== null,
-    );
+    const canCheck = canCheckAnswer(currentQuestion, answer, result, checking);
 
     return (
         <section className="pane editor">

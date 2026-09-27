@@ -11,7 +11,7 @@ import { transportErrorMessage } from "../data/api-client";
 type QuizState = {
     answers: QuizAnswers;
     results: Record<string, SubmissionResult>;
-    checkingId: string | null;
+    checking: Partial<Record<string, true>>;
     errors: Record<string, string | undefined>;
     currentIndex: number;
 };
@@ -27,7 +27,7 @@ type QuizAction =
 const initialState: QuizState = {
     answers: {},
     results: {},
-    checkingId: null,
+    checking: {},
     errors: {},
     currentIndex: 0,
 };
@@ -35,7 +35,7 @@ const initialState: QuizState = {
 function reducer(state: QuizState, action: QuizAction): QuizState {
     switch (action.kind) {
         case "set-answer": {
-            if (state.checkingId === action.questionId) return state;
+            if (state.checking[action.questionId]) return state;
             const cleared = without(state, action.questionId);
             return {
                 ...cleared,
@@ -50,19 +50,16 @@ function reducer(state: QuizState, action: QuizAction): QuizState {
         case "reset":
             return initialState;
         case "check-start":
-            if (state.checkingId || state.results[action.questionId]) {
-                return state;
-            }
             return {
                 ...state,
-                checkingId: action.questionId,
+                checking: { ...state.checking, [action.questionId]: true },
                 errors: { ...state.errors, [action.questionId]: undefined },
             };
         case "check-success":
-            if (state.checkingId !== action.questionId) return state;
+            if (!state.checking[action.questionId]) return state;
             return {
                 ...state,
-                checkingId: null,
+                checking: settled(state, action.questionId),
                 results: {
                     ...state.results,
                     [action.questionId]: action.result,
@@ -70,10 +67,10 @@ function reducer(state: QuizState, action: QuizAction): QuizState {
                 errors: { ...state.errors, [action.questionId]: undefined },
             };
         case "check-error":
-            if (state.checkingId !== action.questionId) return state;
+            if (!state.checking[action.questionId]) return state;
             return {
                 ...state,
-                checkingId: null,
+                checking: settled(state, action.questionId),
                 errors: {
                     ...state.errors,
                     [action.questionId]: action.message,
@@ -97,6 +94,12 @@ function without(state: QuizState, questionId: string): QuizState {
     return { ...state, answers, results, errors };
 }
 
+function settled(state: QuizState, questionId: string) {
+    const checking = { ...state.checking };
+    delete checking[questionId];
+    return checking;
+}
+
 function storageKey(quizSlug: string): string {
     return `netlabs:quiz:${quizSlug}`;
 }
@@ -114,8 +117,7 @@ export function useQuizState(quizSlug: string | null) {
     const [state, dispatch] = useReducer(reducer, quizSlug, restoreState);
     const answersRef = useRef(state.answers);
     answersRef.current = state.answers;
-    const submittingRef = useRef(false);
-    const abortRef = useRef<AbortController | null>(null);
+    const inFlightRef = useRef(new Map<string, AbortController>());
 
     useEffect(() => {
         if (quizSlug === null) return;
@@ -143,20 +145,21 @@ export function useQuizState(quizSlug: string | null) {
     );
 
     const reset = useCallback(() => {
-        abortRef.current?.abort();
+        for (const controller of inFlightRef.current.values()) {
+            controller.abort();
+        }
+        inFlightRef.current.clear();
         dispatch({ kind: "reset" });
     }, []);
 
     const checkAnswer = useCallback(
         (question: QuizQuestion) => {
-            if (submittingRef.current) return;
-
             const questionId = question.id;
+            if (inFlightRef.current.has(questionId)) return;
             const request = toAnswerRequest(answersRef.current[questionId]);
 
             const controller = new AbortController();
-            abortRef.current = controller;
-            submittingRef.current = true;
+            inFlightRef.current.set(questionId, controller);
             dispatch({ kind: "check-start", questionId });
             submitAnswer(quizSlug, questionId, request, controller.signal)
                 .then((result) =>
@@ -172,7 +175,9 @@ export function useQuizState(quizSlug: string | null) {
                     }),
                 )
                 .finally(() => {
-                    submittingRef.current = false;
+                    if (inFlightRef.current.get(questionId) === controller) {
+                        inFlightRef.current.delete(questionId);
+                    }
                 });
         },
         [quizSlug],
@@ -181,7 +186,7 @@ export function useQuizState(quizSlug: string | null) {
     return {
         answers: state.answers,
         results: state.results,
-        checkingId: state.checkingId,
+        checking: state.checking,
         errors: state.errors,
         currentIndex: state.currentIndex,
         setAnswer,

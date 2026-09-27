@@ -16,7 +16,7 @@ export type QuizSessionApi = {
     answers: QuizAnswers;
     results: Record<string, SubmissionResult>;
     errors: Record<string, string | undefined>;
-    checkingId: string | null;
+    checking: Partial<Record<string, true>>;
     selectedCount: number;
     answeredKey: string;
     resetKey: number;
@@ -33,7 +33,7 @@ export function useQuizSession(
     const {
         answers,
         results,
-        checkingId,
+        checking,
         errors,
         currentIndex,
         setAnswer,
@@ -69,7 +69,7 @@ export function useQuizSession(
         answers,
         results,
         errors,
-        checkingId,
+        checking,
         selectedCount,
         answeredKey,
         resetKey,
