@@ -17,7 +17,6 @@ import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
 import { slugLabel } from "../session/labels";
-import { canCheckAnswer } from "../answer";
 import { fetchQuestion, loadedQuestion } from "../../data/quiz-client";
 import { fetchBankQuestions } from "../../data/bank-client";
 import { loadError, type LoadError } from "../../data/api-client";
@@ -134,21 +133,15 @@ const PracticeQuestionPage = () => {
             : undefined;
 
     const quiz = useQuizState(null);
-
-    const answer = question ? quiz.answers[question.id] : undefined;
-    const result = question ? quiz.results[question.id] : undefined;
-    const checkError = question ? quiz.errors[question.id] : undefined;
-    const checking = question !== null && quiz.checking[question.id] === true;
-    const canCheck = question
-        ? canCheckAnswer(question, answer, result, checking)
-        : false;
-    const feedback = useCheckFeedback(question?.id, result, checkError);
-
-    function check() {
-        if (!question || !canCheck) return;
-        feedback.armCheck(question.id);
-        quiz.checkAnswer(question);
-    }
+    const feedback = useCheckFeedback(quiz, question ?? undefined);
+    const {
+        answer,
+        result,
+        error: checkError,
+        checking,
+        canCheck,
+        check,
+    } = feedback;
 
     function fullBankHref(id: string): string {
         const params = new URLSearchParams();

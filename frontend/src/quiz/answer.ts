@@ -1,24 +1,6 @@
-import type {
-    QuizAnswer,
-    QuizQuestion,
-    SubmissionResult,
-} from "./types/quiz-types";
+import type { QuizAnswer, QuizQuestion } from "./types/quiz-types";
 
 export const slotId = (index: number) => `answer-${index}`;
-
-export function canCheckAnswer(
-    question: QuizQuestion,
-    answer: QuizAnswer | undefined,
-    result: SubmissionResult | undefined,
-    checking: boolean,
-): boolean {
-    return (
-        !result &&
-        !checking &&
-        answer !== undefined &&
-        isAnswerComplete(question, answer)
-    );
-}
 
 export function hasSelection(answer: QuizAnswer | undefined): boolean {
     if (!answer) return false;
@@ -43,7 +25,10 @@ export function hasSelection(answer: QuizAnswer | undefined): boolean {
     }
 }
 
-function isAnswerComplete(question: QuizQuestion, answer: QuizAnswer): boolean {
+export function isAnswerComplete(
+    question: QuizQuestion,
+    answer: QuizAnswer,
+): boolean {
     switch (question.question_type) {
         case "mcq-single":
             return answer.type === "mcq-single" && answer.optionId !== null;

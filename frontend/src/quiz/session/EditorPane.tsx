@@ -3,45 +3,25 @@ import QuestionRenderer from "../QuestionRenderer";
 import AnswerResultRenderer from "../AnswerResultRenderer";
 import CheckButton from "../CheckButton";
 import Breadcrumb from "../Breadcrumb";
-import { canCheckAnswer } from "../answer";
+import type { useCheckFeedback } from "../useCheckFeedback";
 import { slugLabel } from "./labels";
 import type { QuizSet } from "../types/quiz-types";
 
 type Props = {
     session: QuizSessionApi;
     set: QuizSet;
-    liveMessage: string;
+    feedback: ReturnType<typeof useCheckFeedback>;
     onNavigate: (index: number) => void;
-    onCheck: () => void;
 };
 
-const EditorPane = ({
-    session,
-    set,
-    liveMessage,
-    onNavigate,
-    onCheck,
-}: Props) => {
-    const {
-        currentQuestion,
-        currentIndex,
-        total,
-        answers,
-        results,
-        errors,
-        setAnswer,
-    } = session;
-
-    const answer = answers[currentQuestion.id];
-    const result = results[currentQuestion.id];
-    const checking = session.checking[currentQuestion.id] === true;
-    const error = errors[currentQuestion.id];
-    const canCheck = canCheckAnswer(currentQuestion, answer, result, checking);
+const EditorPane = ({ session, set, feedback, onNavigate }: Props) => {
+    const { currentQuestion, currentIndex, total, setAnswer } = session;
+    const { answer, result, error, checking, canCheck, check } = feedback;
 
     return (
         <section className="pane editor">
             <p className="visually-hidden" role="status">
-                {liveMessage}
+                {feedback.liveMessage}
             </p>
             <div className="top-bar">
                 <Breadcrumb
@@ -69,7 +49,7 @@ const EditorPane = ({
                         question={currentQuestion}
                         answer={answer}
                         onAnswer={(next) => setAnswer(currentQuestion.id, next)}
-                        onCheck={onCheck}
+                        onCheck={check}
                     />
                 )}
 
@@ -99,7 +79,7 @@ const EditorPane = ({
                         hasResult={result !== undefined}
                         checking={checking}
                         disabled={!canCheck}
-                        onClick={onCheck}
+                        onClick={check}
                     />
                     <button
                         className="btn"

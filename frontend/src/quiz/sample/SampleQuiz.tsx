@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { canCheckAnswer } from "../answer";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
@@ -42,23 +41,9 @@ const SampleQuiz = ({ pool }: Props) => {
         ]);
     }, [pool]);
 
-    const question =
-        index < questions.length ? questions[index] : undefined;
-    const answer = question ? quiz.answers[question.id] : undefined;
-    const result = question ? quiz.results[question.id] : undefined;
-    const error = question ? quiz.errors[question.id] : undefined;
-    const feedback = useCheckFeedback(question?.id, result, error);
-    const checking =
-        question !== undefined && quiz.checking[question.id] === true;
-    const canCheck =
-        question !== undefined &&
-        canCheckAnswer(question, answer, result, checking);
-
-    function check() {
-        if (!question || !canCheck) return;
-        feedback.armCheck(question.id);
-        quiz.checkAnswer(question);
-    }
+    const question = index < questions.length ? questions[index] : undefined;
+    const feedback = useCheckFeedback(quiz, question);
+    const { answer, result, error, checking, canCheck, check } = feedback;
 
     useKeyboardShortcuts({ Enter: check });
 
