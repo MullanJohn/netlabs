@@ -15,10 +15,26 @@ export function fetchQuizSet(quizSlug: string, signal?: AbortSignal) {
     );
 }
 
-export function fetchQuestion(questionId: string) {
-    return staticFetch<QuizQuestion>(
-        `/api/questions/${encodeURIComponent(questionId)}.json`,
-    );
+const questionRequests = new Map<string, Promise<QuizQuestion>>();
+const loadedQuestions = new Map<string, QuizQuestion>();
+
+export function fetchQuestion(questionId: string): Promise<QuizQuestion> {
+    let pending = questionRequests.get(questionId);
+    if (!pending) {
+        pending = staticFetch<QuizQuestion>(
+            `/api/questions/${encodeURIComponent(questionId)}.json`,
+        );
+        pending.then(
+            (data) => loadedQuestions.set(questionId, data),
+            () => questionRequests.delete(questionId),
+        );
+        questionRequests.set(questionId, pending);
+    }
+    return pending;
+}
+
+export function loadedQuestion(questionId: string): QuizQuestion | undefined {
+    return loadedQuestions.get(questionId);
 }
 
 export function submitAnswer(

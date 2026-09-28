@@ -18,7 +18,7 @@ import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
 import { slugLabel } from "../session/labels";
 import { canCheckAnswer } from "../answer";
-import { fetchQuestion } from "../../data/quiz-client";
+import { fetchQuestion, loadedQuestion } from "../../data/quiz-client";
 import { fetchBankQuestions } from "../../data/bank-client";
 import { loadError, type LoadError } from "../../data/api-client";
 import { blueprintTopics } from "../../data/blueprint-topics";
@@ -50,13 +50,13 @@ const PracticeQuestionPage = () => {
     const [attempt, setAttempt] = useState(0);
 
     useLayoutEffect(() => {
-        const cached = resolvedQuestions.get(questionId);
+        const cached = loadedQuestion(questionId);
         setError(null);
         setQuestion(cached ?? null);
         if (cached) return;
 
         let stale = false;
-        loadQuestion(questionId)
+        fetchQuestion(questionId)
             .then((data) => {
                 if (!stale) setQuestion(data);
             })
@@ -199,8 +199,8 @@ const PracticeQuestionPage = () => {
     }
 
     useEffect(() => {
-        if (previous) loadQuestion(previous.id).catch(() => {});
-        if (next) loadQuestion(next.id).catch(() => {});
+        if (previous) fetchQuestion(previous.id).catch(() => {});
+        if (next) fetchQuestion(next.id).catch(() => {});
     }, [previous, next]);
 
     const lastQuestionId = useRef(questionId);
@@ -421,22 +421,6 @@ function subscribeToUrl(callback: () => void) {
 
 function readQuestionParam(): string {
     return new URLSearchParams(window.location.search).get("question")!;
-}
-
-const questionCache = new Map<string, Promise<QuizQuestion>>();
-const resolvedQuestions = new Map<string, QuizQuestion>();
-
-function loadQuestion(id: string): Promise<QuizQuestion> {
-    let pending = questionCache.get(id);
-    if (!pending) {
-        pending = fetchQuestion(id);
-        pending.then(
-            (data) => resolvedQuestions.set(id, data),
-            () => questionCache.delete(id),
-        );
-        questionCache.set(id, pending);
-    }
-    return pending;
 }
 
 function isNarrowed(context: PracticeContext): boolean {
