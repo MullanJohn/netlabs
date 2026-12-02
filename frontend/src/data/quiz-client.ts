@@ -60,7 +60,6 @@ function incomplete(answer: QuizAnswer): Error {
 export function toAnswerRequest(answer: QuizAnswer): AnswerRequest {
     switch (answer.type) {
         case "mcq-single":
-            if (answer.optionId === null) throw incomplete(answer);
             return { type: "mcq-single", answer: answer.optionId };
         case "mcq-multi":
             return { type: "mcq-multi", answer: answer.optionIds };

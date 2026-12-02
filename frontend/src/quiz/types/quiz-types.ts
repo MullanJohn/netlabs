@@ -72,7 +72,7 @@ export type Exhibit = {
 };
 
 export type QuizAnswer =
-    | { type: "mcq-single"; optionId: string | null }
+    | { type: "mcq-single"; optionId: string }
     | { type: "mcq-multi"; optionIds: string[] }
     | { type: "drag-order"; pairs: Partial<Record<string, string>> }
     | { type: "matching"; pairs: Partial<Record<string, string>> }

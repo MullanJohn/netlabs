@@ -6,7 +6,7 @@ export function hasSelection(answer: QuizAnswer | undefined): boolean {
     if (!answer) return false;
     switch (answer.type) {
         case "mcq-single":
-            return answer.optionId !== null;
+            return true;
         case "mcq-multi":
             return answer.optionIds.length > 0;
         case "drag-order":
@@ -31,7 +31,7 @@ export function isAnswerComplete(
 ): boolean {
     switch (question.question_type) {
         case "mcq-single":
-            return answer.type === "mcq-single" && answer.optionId !== null;
+            return answer.type === "mcq-single";
 
         case "mcq-multi":
             return (
