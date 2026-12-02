@@ -17,11 +17,6 @@ export function hasSelection(answer: QuizAnswer | undefined): boolean {
             return Object.keys(answer.verdicts).length > 0;
         case "fill-blank":
             return answer.text.trim().length > 0;
-        default: {
-            const _exhaustive: never = answer;
-            void _exhaustive;
-            return false;
-        }
     }
 }
 
@@ -63,12 +58,6 @@ export function isAnswerComplete(
 
         case "fill-blank":
             return answer.type === "fill-blank" && answer.text.trim().length > 0;
-
-        default: {
-            const _exhaustive: never = question;
-            void _exhaustive;
-            return false;
-        }
     }
 }
 

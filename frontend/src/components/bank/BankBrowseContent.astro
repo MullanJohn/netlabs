@@ -22,7 +22,7 @@ const { domainCounts } = computeBankView(
     new Map(),
 );
 const firstRows = questions.slice(0, 40);
-const topics = blueprintTopics[track.slug] ?? [];
+const topics = blueprintTopics[track.slug];
 const topicTitles = new Map(topics.map((topic) => [topic.id, topic.title]));
 const topicTitlesJson = JSON.stringify(
     Object.fromEntries(topicTitles),

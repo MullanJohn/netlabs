@@ -28,13 +28,7 @@ const FinishQuizDialog = ({
     const [acknowledged, setAcknowledged] = useState(false);
 
     useEffect(() => {
-        const dialog = ref.current;
-        if (!dialog) return;
-        if (open) {
-            if (!dialog.open) dialog.showModal();
-        } else {
-            dialog.close();
-        }
+        if (open) ref.current!.showModal();
     }, [open]);
 
     useLayoutEffect(() => {

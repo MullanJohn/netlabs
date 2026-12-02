@@ -194,9 +194,6 @@ export function labsLoader(): Loader {
                         hasAnswer,
                         hasExtra: existsSync(join(source.dir, "EXTRA.md")),
                         zipUrl: `/labs/${source.id}/${source.slug}.zip`,
-                        solutionsZipUrl: hasAnswer
-                            ? `/labs/${source.id}/${source.slug}-solutions.zip`
-                            : null,
                     },
                 });
 
@@ -231,7 +228,7 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                 const docPath = join(source.dir, filename);
                 if (!existsSync(docPath)) continue;
                 const raw = readFileSync(docPath, "utf8");
-                const { title, body: rawBody } = stripTitle(raw, docPath);
+                const { body: rawBody } = stripTitle(raw, docPath);
                 const rewritten = rewriteLabLinks(rawBody, source);
                 const body =
                     filename === "ANSWER.md"
@@ -243,7 +240,6 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                     data: {
                         vendor: source.vendor,
                         slug: source.slug,
-                        title,
                     },
                 });
                 const digest = generateDigest({ data, body });

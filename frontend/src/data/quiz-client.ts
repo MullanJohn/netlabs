@@ -72,13 +72,11 @@ export function toAnswerRequest(answer: QuizAnswer): AnswerRequest {
             }
             return { type: "drag-order", answer: order };
         }
-        case "matching": {
-            const answerMap: Record<string, string> = {};
-            for (const [premiseId, optionId] of Object.entries(answer.pairs)) {
-                if (optionId !== undefined) answerMap[premiseId] = optionId;
-            }
-            return { type: "matching", answer: answerMap };
-        }
+        case "matching":
+            return {
+                type: "matching",
+                answer: answer.pairs as Record<string, string>,
+            };
         case "multi-tf":
             return {
                 type: "multi-tf",

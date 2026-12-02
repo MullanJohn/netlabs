@@ -35,7 +35,6 @@ const QuizSession = ({ quizId, set }: Props) => {
             <SessionSidebar
                 quizName={set.name}
                 questions={session.questions}
-                total={total}
                 currentIndex={currentIndex}
                 currentQuestion={currentQuestion}
                 selectedCount={session.selectedCount}

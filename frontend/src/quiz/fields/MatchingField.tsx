@@ -37,10 +37,7 @@ const MatchingField = (props: Props) => {
                       picked: pairs[premise.id],
                       correct: result.correctPairs[premise.id],
                   }))
-                  .filter(
-                      ({ picked, correct }) =>
-                          correct !== undefined && picked !== correct,
-                  )
+                  .filter(({ picked, correct }) => picked !== correct)
                   .map(({ premise, picked, correct }) => {
                       const target = optionRef(correct);
 
@@ -76,8 +73,7 @@ const MatchingField = (props: Props) => {
                     const correct = result
                         ? result.correctPairs[premise.id]
                         : undefined;
-                    const isCorrect =
-                        correct !== undefined && picked === correct;
+                    const isCorrect = picked === correct;
                     const rowClass = !result
                         ? "q-match-row"
                         : isCorrect

@@ -7,7 +7,6 @@ const labVendor = z.enum(Object.keys(LAB_VENDORS) as LabVendor[]);
 const labDocSchema = z.object({
     vendor: labVendor,
     slug: z.string(),
-    title: z.string(),
 });
 
 const labs = defineCollection({
@@ -30,7 +29,6 @@ const labs = defineCollection({
         hasAnswer: z.boolean(),
         hasExtra: z.boolean(),
         zipUrl: z.string(),
-        solutionsZipUrl: z.string().nullable(),
     }),
 });
 

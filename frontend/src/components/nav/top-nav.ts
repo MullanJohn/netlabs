@@ -19,7 +19,6 @@ const dropdowns = Array.from(
 type Dropdown = (typeof dropdowns)[number];
 
 const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
-let outsideBound = false;
 let hoverTimer = 0;
 
 function reflect(d: Dropdown, open: boolean) {
@@ -32,21 +31,14 @@ function onOutsidePress(event: PointerEvent) {
     if (!dropdowns.some((d) => d.root.contains(target))) closeAll();
 }
 
-function bindOutside(bound: boolean) {
-    if (bound === outsideBound) return;
-    outsideBound = bound;
-    if (bound) document.addEventListener("pointerdown", onOutsidePress);
-    else document.removeEventListener("pointerdown", onOutsidePress);
-}
-
 function openOnly(d: Dropdown) {
     for (const x of dropdowns) reflect(x, x === d);
-    bindOutside(true);
+    document.addEventListener("pointerdown", onOutsidePress);
 }
 
 function closeAll() {
     for (const d of dropdowns) reflect(d, false);
-    bindOutside(false);
+    document.removeEventListener("pointerdown", onOutsidePress);
 }
 
 for (const d of dropdowns) {

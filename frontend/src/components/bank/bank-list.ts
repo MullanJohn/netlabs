@@ -82,9 +82,9 @@ export function sortQuestions(
 export function boostIdMatches(
     questions: readonly BankQuestion[],
     query: string,
-): BankQuestion[] {
+): readonly BankQuestion[] {
     const token = query.trim().toLowerCase();
-    if (token.length < 2 || /\s/.test(token)) return [...questions];
+    if (token.length < 2 || /\s/.test(token)) return questions;
     const hits: BankQuestion[] = [];
     const rest: BankQuestion[] = [];
     for (const question of questions) {
@@ -97,5 +97,5 @@ export function boostIdMatches(
             rest.push(question);
         }
     }
-    return hits.length > 0 ? [...hits, ...rest] : rest;
+    return [...hits, ...rest];
 }

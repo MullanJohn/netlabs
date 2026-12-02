@@ -8,7 +8,6 @@ import FinishQuizDialog from "./FinishQuizDialog";
 type Props = {
     quizName: string;
     questions: QuizQuestion[];
-    total: number;
     currentIndex: number;
     currentQuestion: QuizQuestion;
     selectedCount: number;
@@ -22,7 +21,6 @@ type Props = {
 const SessionSidebar = ({
     quizName,
     questions,
-    total,
     currentIndex,
     currentQuestion,
     selectedCount,
@@ -33,6 +31,7 @@ const SessionSidebar = ({
     resetQuiz,
 }: Props) => {
     const [finishOpen, setFinishOpen] = useState(false);
+    const total = questions.length;
 
     return (
         <aside className="pane sidebar">

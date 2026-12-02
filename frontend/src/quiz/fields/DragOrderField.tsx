@@ -223,7 +223,7 @@ const DragOrderField = (props: Props) => {
 
         if (props.mode === "graded") {
             const correct = props.result.correctOrder[index];
-            const isCorrect = correct !== undefined && placed === correct;
+            const isCorrect = placed === correct;
 
             return (
                 <div

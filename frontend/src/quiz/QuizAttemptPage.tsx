@@ -53,7 +53,7 @@ const QuizLoader = ({ slug }: { slug: string }) => {
 };
 
 function readParam(name: string): string | null {
-    return new URLSearchParams(window.location.search).get(name) || null;
+    return new URLSearchParams(window.location.search).get(name);
 }
 
 export default QuizAttemptPage;

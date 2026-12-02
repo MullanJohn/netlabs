@@ -9,6 +9,5 @@ export type BankQuestion = {
 };
 
 export type BankQuestionListResponse = {
-    total: number;
     questions: BankQuestion[];
 };

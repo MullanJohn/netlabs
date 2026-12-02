@@ -1,6 +1,6 @@
 export const LAB_VENDORS = {
-    cisco: { slug: "cisco", label: "cisco", name: "Cisco", platform: "IOS" },
-    arista: { slug: "arista", label: "arista", name: "Arista", platform: "EOS" },
+    cisco: { slug: "cisco", name: "Cisco", platform: "IOS" },
+    arista: { slug: "arista", name: "Arista", platform: "EOS" },
 } as const;
 
 export type LabVendor = keyof typeof LAB_VENDORS;

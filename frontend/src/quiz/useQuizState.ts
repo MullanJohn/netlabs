@@ -34,17 +34,16 @@ const initialState: QuizState = {
 
 function reducer(state: QuizState, action: QuizAction): QuizState {
     switch (action.kind) {
-        case "set-answer": {
+        case "set-answer":
             if (state.checking[action.questionId]) return state;
-            const cleared = without(state, action.questionId);
             return {
-                ...cleared,
+                ...state,
                 answers: {
-                    ...cleared.answers,
+                    ...state.answers,
                     [action.questionId]: action.answer,
                 },
+                errors: { ...state.errors, [action.questionId]: undefined },
             };
-        }
         case "go-to":
             return { ...state, currentIndex: action.index };
         case "reset":
@@ -76,22 +75,7 @@ function reducer(state: QuizState, action: QuizAction): QuizState {
                     [action.questionId]: action.message,
                 },
             };
-        default: {
-            const _exhaustive: never = action;
-            void _exhaustive;
-            return state;
-        }
     }
-}
-
-function without(state: QuizState, questionId: string): QuizState {
-    const answers = { ...state.answers };
-    const results = { ...state.results };
-    const errors = { ...state.errors };
-    delete answers[questionId];
-    delete results[questionId];
-    delete errors[questionId];
-    return { ...state, answers, results, errors };
 }
 
 function settled(state: QuizState, questionId: string) {

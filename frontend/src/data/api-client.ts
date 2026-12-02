@@ -6,7 +6,7 @@ type ApiErrorKind = "notFound" | "client" | "server" | "network";
 class ApiError extends Error {
     constructor(
         readonly kind: ApiErrorKind,
-        readonly status?: number,
+        status?: number,
     ) {
         super(`API request failed (${kind}${status ? ` ${status}` : ""})`);
         this.name = "ApiError";
@@ -63,10 +63,7 @@ const STATIC_RETRY: RetryPolicy = {
 
 const BACKOFF_BASE_MS = 300;
 
-export function apiFetch<T>(
-    path: string,
-    options: RequestOptions = {},
-): Promise<T> {
+export function apiFetch<T>(path: string, options: RequestOptions): Promise<T> {
     return requestJson<T>(`${API_BASE_URL}${path}`, options, GRADING_RETRY);
 }
 

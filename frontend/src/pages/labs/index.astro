@@ -20,7 +20,7 @@ const groups = (Object.keys(LAB_VENDORS) as LabVendor[]).map((vendor) => {
         ...new Set(vendorLabs.flatMap((lab) => lab.data.exams)),
     ].map((exam) => examLabel(exam));
     return {
-        label: LAB_VENDORS[vendor].label,
+        label: vendor,
         rows: [
             {
                 href: `/labs/${vendor}/`,

@@ -2,27 +2,27 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 class McqSingleAnswer(BaseModel):
-    type: Literal["mcq-single"] = "mcq-single"
+    type: Literal["mcq-single"]
     answer: str
 
 class McqMultiAnswer(BaseModel):
-    type: Literal["mcq-multi"] = "mcq-multi"
+    type: Literal["mcq-multi"]
     answer: list[str]
 
 class DragOrderAnswer(BaseModel):
-    type: Literal["drag-order"] = "drag-order"
+    type: Literal["drag-order"]
     answer: list[str]
 
 class MatchingAnswer(BaseModel):
-    type: Literal["matching"] = "matching"
+    type: Literal["matching"]
     answer: dict[str, str]
 
 class MultiTfAnswer(BaseModel):
-    type: Literal["multi-tf"] = "multi-tf"
+    type: Literal["multi-tf"]
     answer: list[str]
 
 class FillBlankAnswer(BaseModel):
-    type: Literal["fill-blank"] = "fill-blank"
+    type: Literal["fill-blank"]
     answer: str
 
 AnswerRequest = Annotated[

@@ -49,7 +49,7 @@ const SampleQuiz = ({ pool }: Props) => {
 
     if (!question) {
         const score = questions.filter(
-            (entry) => quiz.results[entry.id]?.isCorrect,
+            (entry) => quiz.results[entry.id].isCorrect,
         ).length;
 
         return (

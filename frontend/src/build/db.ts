@@ -147,7 +147,7 @@ export async function loadBankQuestions(
         ORDER BY q.id`,
         [trackSlug],
     );
-    return { total: rows.length, questions: rows };
+    return { questions: rows };
 }
 
 type CatalogQuiz = {
