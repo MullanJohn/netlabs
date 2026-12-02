@@ -71,3 +71,9 @@ export function isAnswerComplete(
         }
     }
 }
+
+export function typeMismatch(question: QuizQuestion): Error {
+    return new Error(
+        `${question.id}: answer or result is not ${question.question_type}`,
+    );
+}

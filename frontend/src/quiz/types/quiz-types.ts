@@ -6,6 +6,11 @@ export type QuizQuestion =
     | MultiTfQuestion
     | FillBlankQuestion;
 
+export type BasicQuestion = Exclude<
+    QuizQuestion,
+    DragOrderQuestion | MatchingQuestion
+>;
+
 export type QuizSet = {
     name: string;
     track: string;

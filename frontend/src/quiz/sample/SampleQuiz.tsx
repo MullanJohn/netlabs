@@ -4,14 +4,14 @@ import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
 import { BasicQuestionView, BasicResultView } from "../BasicFormats";
 import CheckButton from "../CheckButton";
-import type { QuizQuestion } from "../types/quiz-types";
+import type { BasicQuestion } from "../types/quiz-types";
 
 const SAMPLE_COUNT = 3;
 
 function sampleQuestions(
-    pool: readonly QuizQuestion[],
+    pool: readonly BasicQuestion[],
     count: number,
-): QuizQuestion[] {
+): BasicQuestion[] {
     const picked = [...pool];
     for (let i = picked.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -21,7 +21,7 @@ function sampleQuestions(
 }
 
 type Props = {
-    pool: QuizQuestion[];
+    pool: BasicQuestion[];
 };
 
 const SampleQuiz = ({ pool }: Props) => {

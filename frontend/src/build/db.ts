@@ -2,7 +2,12 @@ import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
 import { selectorCategories, trackSelectors } from "../data/track-selectors";
 import { parseExhibit } from "../quiz/exhibit/parse";
-import type { Exhibit, QuizQuestion, QuizSet } from "../quiz/types/quiz-types";
+import type {
+    BasicQuestion,
+    Exhibit,
+    QuizQuestion,
+    QuizSet,
+} from "../quiz/types/quiz-types";
 
 const PUBLISHED_TRACKS = Object.keys(trackSelectors);
 const ROUTED_CATEGORIES = selectorCategories.map((category) => category.slug);
@@ -99,7 +104,7 @@ export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
 
 const SAMPLE_TYPES = ["mcq-single", "mcq-multi", "multi-tf", "fill-blank"];
 
-export async function loadSampleQuestions(n: number): Promise<QuizQuestion[]> {
+export async function loadSampleQuestions(n: number): Promise<BasicQuestion[]> {
     const { rows } = await pool.query(
         `SELECT ${QUESTION_FIELDS}
         FROM questions q
@@ -112,7 +117,7 @@ export async function loadSampleQuestions(n: number): Promise<QuizQuestion[]> {
         LIMIT $1`,
         [n, SAMPLE_TYPES],
     );
-    return rows.map(questionFromRow);
+    return rows.map(questionFromRow) as BasicQuestion[];
 }
 
 export async function loadAllQuestions(): Promise<QuizQuestion[]> {
