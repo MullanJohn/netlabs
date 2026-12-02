@@ -16,6 +16,15 @@ interface ParsedReadme {
 
 const TABLE_ROW = /^\|([^|]+)\|(.*)\|\s*$/;
 
+export function skipRule(lines: string[], index: number): number {
+    while (index < lines.length && lines[index].trim() === "") index += 1;
+    if (index < lines.length && lines[index].trim() === "---") {
+        index += 1;
+        while (index < lines.length && lines[index].trim() === "") index += 1;
+    }
+    return index;
+}
+
 export function parseReadme(markdown: string, labId: string): ParsedReadme {
     const lines = markdown.split("\n");
     let title = "";
@@ -54,12 +63,6 @@ export function parseReadme(markdown: string, labId: string): ParsedReadme {
         throw new Error(`labs: ${labId} Est. time has no number: ${estTime}`);
     }
 
-    while (index < lines.length && lines[index].trim() === "") index += 1;
-    if (index < lines.length && lines[index].trim() === "---") {
-        index += 1;
-        while (index < lines.length && lines[index].trim() === "") index += 1;
-    }
-
     return {
         meta: {
             title,
@@ -71,6 +74,6 @@ export function parseReadme(markdown: string, labId: string): ParsedReadme {
             examMapping: field("exam mapping"),
             references: field("references"),
         },
-        body: lines.slice(index).join("\n"),
+        body: lines.slice(skipRule(lines, index)).join("\n"),
     };
 }

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { parseClab } from "./parse-clab";
-import { parseReadme } from "./parse-readme";
+import { parseReadme, skipRule } from "./parse-readme";
 import { examsFor, topicFor, LAB_VENDORS, type LabVendor } from "./taxonomy";
 
 const CONTENT_ROOT = fileURLToPath(
@@ -125,13 +125,10 @@ function stripTitle(
     const lines = markdown.split("\n");
     const heading = lines[0].match(/^#\s+(.+?)\s*$/);
     if (!heading) throw new Error(`labs: ${path} has no title heading`);
-    let index = 1;
-    while (index < lines.length && lines[index].trim() === "") index += 1;
-    if (index < lines.length && lines[index].trim() === "---") {
-        index += 1;
-        while (index < lines.length && lines[index].trim() === "") index += 1;
-    }
-    return { title: heading[1], body: lines.slice(index).join("\n") };
+    return {
+        title: heading[1],
+        body: lines.slice(skipRule(lines, 1)).join("\n"),
+    };
 }
 
 function evictUnseen(store: LoaderContext["store"], seen: Set<string>): void {
