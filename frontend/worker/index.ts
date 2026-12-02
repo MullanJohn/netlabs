@@ -40,12 +40,9 @@ async function gradeQuestion(
     if (submission.type !== row.question_type) {
         return error("Answer type does not match question type", 400);
     }
-    const result = gradeSubmission(
-        submission,
-        row.answer,
-        String(row.rationale),
+    return json(
+        gradeSubmission(submission, row.answer, row.rationale as string),
     );
-    return json(result);
 }
 
 export default {

@@ -56,9 +56,7 @@ function correctMap(key: unknown): Record<string, string> {
     if (typeof key !== "object" || key === null) throw malformedKey();
     const correct = (key as { correct?: unknown }).correct;
     if (!isStringRecord(correct)) throw malformedKey();
-    return Object.fromEntries(
-        Object.entries(correct).map(([k, v]) => [String(k), String(v)]),
-    );
+    return correct;
 }
 
 function acceptedList(key: unknown): string[] {
@@ -121,12 +119,7 @@ export function gradeSubmission(
         }
         case "matching": {
             const correct = correctMap(keyJson);
-            const submitted = Object.fromEntries(
-                Object.entries(submission.answer).map(([k, v]) => [
-                    String(k),
-                    String(v),
-                ]),
-            );
+            const submitted = submission.answer;
             const correctKeys = Object.keys(correct);
             const isCorrect =
                 Object.keys(submitted).length === correctKeys.length &&

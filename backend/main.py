@@ -124,10 +124,9 @@ def grade_submission(
             )
         case MatchingAnswer():
             key = MatchingKey.model_validate(key_json)
-            correct_pairs = string_map(key.correct)
             return MatchingResult(
-                isCorrect=string_map(submission.answer) == correct_pairs,
-                correctPairs=correct_pairs,
+                isCorrect=submission.answer == key.correct,
+                correctPairs=key.correct,
                 explanation=explanation,
             )
         case FillBlankAnswer():
@@ -169,9 +168,6 @@ def grade_answer_row(
             status_code=500,
             detail="Malformed question data",
         ) from e
-
-def string_map(mapping: dict[Any, Any]) -> dict[str, str]:
-    return {str(key): str(value) for key, value in mapping.items()}
 
 WHITESPACE = re.compile(
     "[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+"
