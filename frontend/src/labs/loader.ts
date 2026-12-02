@@ -272,7 +272,11 @@ export function labGuidesLoader(): Loader {
                 if (!existsSync(vendorDir)) continue;
                 const guidePath = join(vendorDir, "README.md");
                 const raw = readFileSync(guidePath, "utf8");
-                const { title, body } = stripTitle(raw, guidePath);
+                const { title, body: source } = stripTitle(raw, guidePath);
+                const body = source.replace(
+                    /^.*\]\(\.\.\/README\.md\).*\n+/m,
+                    "",
+                );
                 const data = await parseData({
                     id: vendor,
                     data: { title },
