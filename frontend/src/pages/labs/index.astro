@@ -1,37 +1,16 @@
 ---
-import { getCollection } from "astro:content";
 import AppShell from "../../layouts/AppShell.astro";
 import HtmlShell from "../../layouts/HtmlShell.astro";
 import TopNav from "../../components/nav/TopNav.astro";
 import StatusBar from "../../components/shell/StatusBar.astro";
 import SectionLandingContent from "../../components/quizzes/SectionLandingContent.astro";
-import { examLabel, LAB_VENDORS, type LabVendor } from "../../labs/taxonomy";
+import { LAB_VENDORS } from "../../labs/taxonomy";
 
-const labs = await getCollection("labs");
-
-const descriptions: Record<LabVendor, string> = {
-    cisco: "IOL-based labs from STP fundamentals through BGP, security, services and automation.",
-    arista: "cEOS-based labs from EOS fundamentals through MLAG, L3LS and EVPN-VXLAN overlays.",
-};
-
-const groups = (Object.keys(LAB_VENDORS) as LabVendor[]).map((vendor) => {
-    const vendorLabs = labs.filter((lab) => lab.data.vendor === vendor);
-    const exams = [
-        ...new Set(vendorLabs.flatMap((lab) => lab.data.exams)),
-    ].map((exam) => examLabel(exam));
-    return {
-        label: vendor,
-        rows: [
-            {
-                href: `/labs/${vendor}/`,
-                name: `${LAB_VENDORS[vendor].name} ${LAB_VENDORS[vendor].platform}`,
-                description: descriptions[vendor],
-                count: vendorLabs.length,
-                meta: exams.join(" · "),
-            },
-        ],
-    };
-});
+const groups = Object.values(LAB_VENDORS).map((vendor) => ({
+    label: vendor.slug,
+    rows: [],
+    upcoming: [`${vendor.name} ${vendor.platform}`],
+}));
 ---
 
 <HtmlShell

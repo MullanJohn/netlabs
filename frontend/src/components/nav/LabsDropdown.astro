@@ -2,11 +2,10 @@
 import { LAB_VENDORS } from "../../labs/taxonomy";
 
 interface Props {
-    currentVendor?: string;
     isActive: boolean;
 }
 
-const { currentVendor, isActive } = Astro.props;
+const { isActive } = Astro.props;
 
 const vendors = Object.values(LAB_VENDORS);
 ---
@@ -29,17 +28,10 @@ const vendors = Object.values(LAB_VENDORS);
             {
                 vendors.map((vendor) => (
                     <li>
-                        <a
-                            href={`/labs/${vendor.slug}/`}
-                            aria-current={
-                                isActive && vendor.slug === currentVendor
-                                    ? "page"
-                                    : undefined
-                            }
-                        >
+                        <span class="track-menu-soon">
                             <span>{vendor.name}</span>
-                            <span class="meta">{vendor.platform}</span>
-                        </a>
+                            <span class="meta">soon</span>
+                        </span>
                     </li>
                 ))
             }
