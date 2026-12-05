@@ -35,7 +35,7 @@ export function useQuizSession(
         results,
         checking,
         errors,
-        currentIndex,
+        currentIndex: storedIndex,
         setAnswer,
         goTo,
         checkAnswer,
@@ -44,6 +44,7 @@ export function useQuizSession(
     const [resetKey, setResetKey] = useState(0);
 
     const total = questions.length;
+    const currentIndex = Math.min(storedIndex, total - 1);
     const currentQuestion = questions[currentIndex];
 
     const { selectedCount, answeredKey } = useMemo(() => {
