@@ -9,6 +9,7 @@
     "scripts": {
         "dev": "astro dev",
         "build": "astro build",
+        "check": "astro check && tsc -p worker",
         "preview": "astro preview",
         "astro": "astro"
     },
@@ -25,9 +26,11 @@
         "yaml": "^2.9.0"
     },
     "devDependencies": {
+        "@astrojs/check": "^0.9.12",
         "@cloudflare/workers-types": "^4.20260702.1",
         "@types/pg": "^8.20.0",
         "pg": "^8.22.0",
+        "typescript": "^6",
         "wrangler": "^4.106.0"
     }
 }
