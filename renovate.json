@@ -15,6 +15,11 @@
       "automerge": true
     },
     {
+      "matchCurrentVersion": "<1.0.0",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
       "matchManagers": ["github-actions"],
       "groupName": "github actions"
     }
