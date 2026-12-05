@@ -84,8 +84,7 @@ setupBrowse<SortKey>({
                         DIFFICULTY_RANK[a.difficulty] -
                         DIFFICULTY_RANK[b.difficulty];
                 else if (key === "time") result = a.minutes - b.minutes;
-                result = result || a.number - b.number;
-                return desc ? -result : result;
+                return (desc ? -result : result) || a.number - b.number;
             });
         for (const row of visible) {
             highlight(row.titleEl, row.titleText, tokens);
