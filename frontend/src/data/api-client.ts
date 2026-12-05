@@ -6,7 +6,7 @@ type ApiErrorKind = "notFound" | "client" | "server" | "network";
 class ApiError extends Error {
     constructor(
         readonly kind: ApiErrorKind,
-        status?: number,
+        readonly status?: number,
     ) {
         super(`API request failed (${kind}${status ? ` ${status}` : ""})`);
         this.name = "ApiError";
@@ -31,6 +31,9 @@ export function loadError(
 
 export function transportErrorMessage(error: unknown): string | null {
     if (error instanceof ApiError) {
+        if (error.status === 429) {
+            return "Too many checks in a short time. Wait a few seconds and try again.";
+        }
         if (error.kind === "network") {
             return "Couldn't reach the server. Please try again.";
         }

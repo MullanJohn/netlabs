@@ -5,11 +5,6 @@ import {
     parseAnswerRequest,
 } from "./grading";
 
-interface Env {
-    DATABASE_URL: string;
-    ASSETS: Fetcher;
-}
-
 type Trace = { dbMs: number };
 
 const json = (data: unknown, status = 200) =>
@@ -21,10 +16,19 @@ const error = (detail: string, status: number) => json({ detail }, status);
 
 async function gradeQuestion(
     request: Request,
+    env: Env,
     query: Promise<Record<string, unknown>[]>,
     notFound: string,
     trace: Trace,
 ): Promise<Response> {
+    const { success } = await env.GRADE_RATE_LIMIT.limit({
+        key: request.headers.get("cf-connecting-ip")!,
+    });
+    if (!success) {
+        const limited = error("Too many requests", 429);
+        limited.headers.set("Retry-After", "10");
+        return limited;
+    }
     let body: unknown;
     try {
         body = await request.json();
@@ -75,6 +79,7 @@ export default {
                     ) {
                         response = await gradeQuestion(
                             request,
+                            env,
                             sql`
                                 SELECT q.question_type, q.answer, q.rationale
                                 FROM questions q
@@ -92,6 +97,7 @@ export default {
                     ) {
                         response = await gradeQuestion(
                             request,
+                            env,
                             sql`
                                 SELECT q.question_type, q.answer, q.rationale
                                 FROM questions q
