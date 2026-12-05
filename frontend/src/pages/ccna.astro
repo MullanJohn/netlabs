@@ -1,8 +1,8 @@
 ---
 import AppShell from "../layouts/AppShell.astro";
+import HtmlShell from "../layouts/HtmlShell.astro";
 import TopNav from "../components/nav/TopNav.astro";
 import StatusBar from "../components/shell/StatusBar.astro";
-import ThemeInit from "../components/shell/ThemeInit.astro";
 import TrackSelectorContent from "../components/tracks/TrackSelectorContent.astro";
 import TrackSelectorSidebar from "../components/tracks/TrackSelectorSidebar.astro";
 import { trackSelectors } from "../data/track-selectors";
@@ -10,33 +10,13 @@ import { trackSelectors } from "../data/track-selectors";
 const track = trackSelectors.ccna;
 ---
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="CCNA practice drill selector for netlabs." />
-        <meta name="generator" content={Astro.generator} />
-        <ThemeInit />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.ico" />
-        <link
-            rel="preload"
-            href="/fonts/jetbrains-mono-latin-wght-normal.woff2"
-            as="font"
-            type="font/woff2"
-            crossorigin
-        />
-        <title>netlabs · CCNA</title>
-    </head>
-    <body>
-        <AppShell>
-            <TopNav slot="nav" />
-            <TrackSelectorSidebar slot="sidebar" track={track} />
+<HtmlShell title="CCNA" description="CCNA practice quiz selector for netlabs.">
+    <AppShell>
+        <TopNav slot="nav" />
+        <TrackSelectorSidebar slot="sidebar" track={track} />
 
-            <TrackSelectorContent track={track} />
+        <TrackSelectorContent track={track} />
 
-            <StatusBar slot="status" branch={track.branch} />
-        </AppShell>
-    </body>
-</html>
+        <StatusBar slot="status" branch={track.branch} />
+    </AppShell>
+</HtmlShell>

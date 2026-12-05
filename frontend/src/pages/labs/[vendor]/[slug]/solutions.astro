@@ -29,19 +29,15 @@ if (!lab) throw new Error(`missing lab entry for ${solution.id}`);
     crumbs={[
         { href: "/labs/", label: "labs" },
         { href: `/labs/${lab.data.vendor}/`, label: lab.data.vendor },
-        { href: `/labs/${lab.id}/`, label: lab.data.slug },
+        { href: `/labs/${lab.id}/`, label: lab.data.slug, trunc: true },
         { label: "solutions" },
     ]}
 >
     <div slot="actions" class="lab-actions">
         <a href={`/labs/${lab.id}/`}>← back to lab</a>
-        {
-            lab.data.solutionsZipUrl && (
-                <a href={lab.data.solutionsZipUrl} download>
-                    download solution configs
-                </a>
-            )
-        }
+        <a href={`/labs/${lab.id}/${lab.data.slug}-solutions.zip`} download>
+            download solution configs
+        </a>
         {
             lab.data.hasExtra && (
                 <a href={`/labs/${lab.id}/extra/`}>extra exercises →</a>

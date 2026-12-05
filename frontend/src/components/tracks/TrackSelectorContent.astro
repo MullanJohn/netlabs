@@ -1,8 +1,11 @@
 ---
-import { selectorCategories } from "../../data/track-selectors";
+import {
+    selectorCategories,
+    selectorGroups,
+} from "../../data/track-selectors";
 import type { TrackSelector } from "../../data/track-selectors";
-import { loadCatalogDrills } from "../../build/db";
-import TrackSelectorCategoryCard from "./TrackSelectorCategoryCard.astro";
+import { loadCatalogQuizzes } from "../../build/db";
+import Breadcrumb from "../shell/Breadcrumb.astro";
 
 interface Props {
     track: TrackSelector;
@@ -10,84 +13,120 @@ interface Props {
 
 const { track } = Astro.props;
 
-const previews = await Promise.all(
-    selectorCategories.map((category) =>
-        loadCatalogDrills(track.slug, category.slug, 3),
-    ),
+const catalogs = await Promise.all(
+    selectorCategories.map(async (category) => ({
+        category,
+        quizzes: await loadCatalogQuizzes(track.slug, category.slug),
+    })),
 );
+
+const quizCount = catalogs.reduce(
+    (total, { quizzes }) => total + quizzes.length,
+    0,
+);
+
+const groups = selectorGroups.map((group) => ({
+    heading: group.heading,
+    entries: catalogs.filter(({ category }) => category.group === group.slug),
+}));
+
+const starter = catalogs
+    .flatMap(({ quizzes }) => quizzes)
+    .find((quiz) => quiz.slug === track.startQuiz);
+if (!starter) {
+    throw new Error(
+        `Start quiz ${track.startQuiz} is not seeded for ${track.slug}`,
+    );
+}
+const starterNote = [
+    `${starter.item_count} items`,
+    starter.time_limit_minutes === null
+        ? "untimed"
+        : `${starter.time_limit_minutes} min`,
+].join(" · ");
+
+function rangeLabel(values: number[]): string {
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    return min === max ? String(min) : `${min}–${max}`;
+}
 ---
 
-<div class="top-bar">
-    <div class="breadcrumb">
-        netlabs <span class="chev">/</span> tracks <span class="chev">/</span>
-        <b>{track.statusLabel}</b>
-    </div>
-</div>
+<Breadcrumb
+    crumbs={[
+        { href: "/quizzes/", label: "quizzes" },
+        { label: track.statusLabel },
+    ]}
+/>
 
-<div class="editor-body selector-page">
-    <section class="selector-hero">
-        <div>
-            <h1>{track.title}</h1>
-            <p>{track.description}</p>
+<div class="editor-body inner-page page-col">
+    <section class="inner-hero">
+        <div class="page-head">
+            <div>
+                <h1>{track.title}<span>{track.switchMeta}</span></h1>
+                <p>{quizCount} quizzes</p>
+            </div>
+            <div class="page-cta">
+                <a
+                    class="btn primary"
+                    href={`/quiz/?quiz=${encodeURIComponent(starter.slug)}`}
+                >
+                    start {starter.name.toLowerCase()} →
+                </a>
+                <span class="note">{starterNote}</span>
+            </div>
         </div>
     </section>
 
-    <h2 class="sec">drills</h2>
-
-    <div class="selector-grid">
+    <div class="landing-groups">
         {
-            selectorCategories.map((category, index) => (
-                <TrackSelectorCategoryCard
-                    category={category}
-                    track={track}
-                    items={previews[index]}
-                />
+            groups.map((group) => (
+                <section class="landing-group">
+                    <div class="list-toolbar">
+                        <h2>{group.heading}</h2>
+                    </div>
+                    <div class="row-list">
+                        {group.entries.map(({ category, quizzes }) => (
+                            <a
+                                class="list-row"
+                                href={`/${track.slug}/${category.slug}/`}
+                            >
+                                <span class="row-body">
+                                    <span class="name">{category.name}</span>
+                                    <span class="desc">
+                                        {category.description}
+                                    </span>
+                                </span>
+                                <span class="meta">
+                                    <span class="stat">
+                                        <b>{quizzes.length}</b>
+                                        <span>
+                                            {quizzes.length === 1
+                                                ? "quiz"
+                                                : "quizzes"}
+                                        </span>
+                                    </span>
+                                    <span>
+                                        {rangeLabel(quizzes.map((quiz) => quiz.item_count))} items each
+                                    </span>
+                                </span>
+                                <span class="cta">
+                                    <span class="start">browse →</span>
+                                </span>
+                            </a>
+                        ))}
+                    </div>
+                </section>
             ))
         }
     </div>
+
+    <div class="list-toolbar">
+        <h2>see also</h2>
+        <div class="page-cta-links">
+            <a href={`/${track.slug}/bank/`}>
+                question bank: every question, sortable →
+            </a>
+        </div>
+    </div>
 </div>
-
-<script>
-    const scroller = document.querySelector<HTMLElement>(".editor-body")!;
-
-    document.addEventListener("keydown", (event) => {
-        const target = event.target;
-
-        if (
-            target instanceof HTMLElement &&
-            target.matches("input, textarea, select, [contenteditable='true']")
-        ) {
-            return;
-        }
-
-        if (event.altKey || event.ctrlKey || event.metaKey) {
-            return;
-        }
-
-        if (!/^[1-6]$/.test(event.key)) {
-            return;
-        }
-
-        const category = document.querySelector<HTMLElement>(
-            `[data-category-shortcut="${event.key}"]`,
-        )!;
-
-        event.preventDefault();
-
-        const top =
-            category.getBoundingClientRect().top -
-            scroller.getBoundingClientRect().top +
-            scroller.scrollTop -
-            12;
-
-        const reduceMotion = matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-        scroller.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
-        category.classList.add("shortcut-hit");
-
-        window.setTimeout(() => {
-            category.classList.remove("shortcut-hit");
-        }, 700);
-    });
-</script>

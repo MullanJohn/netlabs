@@ -1,82 +1,13 @@
-.lhead,
-.lrow {
-    display: grid;
+.labs-page .qhead,
+.labs-page .qrow {
     grid-template-columns: 56px minmax(0, 1fr) 118px 70px;
-    align-items: center;
-    gap: 14px;
-    padding: 9px 12px;
 }
 
-.lhead {
-    border-bottom: 1px solid var(--line-2);
-    color: var(--fg-4);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.lrow {
-    border-bottom: 1px solid var(--line);
-    color: inherit;
-    font-size: 12.5px;
-    text-decoration: none;
-    transition: background 120ms;
-}
-
-@media (hover: hover) {
-    .lrow:hover {
-        background: color-mix(in srgb, var(--bg-2) 80%, var(--accent-bg));
-    }
-}
-
-.lrow:focus {
-    background: var(--accent-bg);
-    box-shadow: inset 2px 0 0 var(--accent);
-    outline: none;
-}
-
-.lrow > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.lrow .lnum {
-    color: var(--fg-4);
-    font-family: var(--font-code);
-    font-size: 11.5px;
-    font-variant-numeric: tabular-nums;
-}
-
-.lrow:hover .lnum,
-.lrow:focus .lnum {
-    color: var(--accent);
-}
-
-.lrow .lname {
-    color: var(--fg-2);
-}
-
-.lrow .lname small {
+.labs-page .qstem small {
     margin-left: 10px;
     color: var(--fg-4);
     font-size: 10.5px;
     letter-spacing: 0.04em;
-}
-
-.lrow .ltime {
-    color: var(--fg-3);
-    font-family: var(--font-code);
-    font-size: 11.5px;
-    font-variant-numeric: tabular-nums;
-}
-
-.lrow mark {
-    background: var(--accent-bg);
-    color: inherit;
-    border-radius: 2px;
 }
 
 .lab-badge {
@@ -91,6 +22,11 @@
     font-weight: 500;
     font-style: normal;
     letter-spacing: 0.02em;
+}
+
+.lab-badge span {
+    min-width: 10ch;
+    text-align: center;
 }
 
 .lab-badge::before {
@@ -145,6 +81,38 @@
     background: color-mix(in srgb, var(--fg) 7%, transparent);
 }
 
+.selecta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-4);
+    font-size: 11px;
+}
+
+.selecta select {
+    appearance: none;
+    -webkit-appearance: none;
+    max-width: 220px;
+    padding: 4px 22px 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-2);
+    background-image: var(--select-chevron);
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 10px 6px;
+    color: var(--fg-2);
+    font-family: var(--font-code);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.selecta select:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
 .labs-guides {
     display: flex;
     gap: 14px;
@@ -167,17 +135,12 @@
 }
 
 @media (max-width: 640px) {
-    .lhead,
-    .lrow {
+    .labs-page .qhead,
+    .labs-page .qrow {
         grid-template-columns: 44px minmax(0, 1fr) 100px;
     }
 
-    .lhead .ltime,
-    .lrow .ltime {
-        display: none;
-    }
-
-    .lrow .lab-badge::before {
+    .qrow .lab-badge::before {
         display: none;
     }
 }
@@ -208,52 +171,6 @@
 
 @media (hover: hover) {
     .lab-actions a:not(.btn):hover {
-        border-bottom-color: var(--fg);
-        color: var(--fg);
-    }
-}
-
-.lab-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px 32px;
-}
-
-.lab-head > :first-child {
-    flex: 1 1 340px;
-    min-width: 0;
-}
-
-.lab-head h1 {
-    margin-bottom: 12px;
-    text-wrap: balance;
-}
-
-.lab-cta {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding-top: 6px;
-}
-
-.lab-cta-links {
-    display: flex;
-    gap: 14px;
-    font-size: 12px;
-}
-
-.lab-cta-links a {
-    padding-bottom: 1px;
-    border-bottom: 1px dashed var(--accent-ln);
-    color: var(--accent);
-}
-
-@media (hover: hover) {
-    .lab-cta-links a:hover {
         border-bottom-color: var(--fg);
         color: var(--fg);
     }
@@ -568,7 +485,7 @@
 }
 
 .lab-doc .astro-code {
-    background: var(--bg-2) !important;
+    background: var(--bg-2);
 }
 
 .astro-code span {
@@ -606,6 +523,12 @@
     opacity: 1;
 }
 
+@media (hover: none) {
+    .lab-copy {
+        opacity: 1;
+    }
+}
+
 .lab-copy.done {
     border-color: var(--ok);
     color: var(--ok);
@@ -638,4 +561,3 @@
         color: var(--accent);
     }
 }
-

@@ -29,7 +29,7 @@ if (!lab) throw new Error(`missing lab entry for ${extra.id}`);
     crumbs={[
         { href: "/labs/", label: "labs" },
         { href: `/labs/${lab.data.vendor}/`, label: lab.data.vendor },
-        { href: `/labs/${lab.id}/`, label: lab.data.slug },
+        { href: `/labs/${lab.id}/`, label: lab.data.slug, trunc: true },
         { label: "extra" },
     ]}
 >

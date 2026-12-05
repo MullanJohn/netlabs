@@ -1,0 +1,65 @@
+---
+import type {
+    SelectorCategory,
+    TrackSelector,
+} from "../../data/track-selectors";
+import { loadCatalogQuizzes } from "../../build/db";
+import Breadcrumb from "../shell/Breadcrumb.astro";
+
+interface Props {
+    track: TrackSelector;
+    category: SelectorCategory;
+}
+
+const { track, category } = Astro.props;
+
+const quizzes = await loadCatalogQuizzes(track.slug, category.slug);
+---
+
+<Breadcrumb
+    crumbs={[
+        { href: "/quizzes/", label: "quizzes" },
+        { href: `/${track.slug}/`, label: track.statusLabel },
+        { label: category.slug },
+    ]}
+/>
+
+<div class="editor-body inner-page page-col">
+    <section class="inner-hero">
+        <h1>
+            {category.name}
+            <span>{category.path}</span>
+        </h1>
+        <p>{category.description}</p>
+    </section>
+
+    <div class="list-toolbar">
+        <h2>quizzes in this category</h2>
+        <span class="count"><b>{quizzes.length}</b> {quizzes.length === 1 ? "quiz" : "quizzes"}</span>
+    </div>
+
+    <div class="row-list">
+        {
+            quizzes.map((quiz) => (
+                <a
+                    class="list-row"
+                    href={`/quiz/?quiz=${encodeURIComponent(quiz.slug)}`}
+                >
+                    <span class="row-body">
+                        <span class="name">{quiz.name}</span>
+                        <span class="desc">{quiz.description}</span>
+                    </span>
+                    <span class="meta">
+                        <span class="stat">
+                            <b>{quiz.item_count}</b>
+                            <span>items</span>
+                        </span>
+                    </span>
+                    <span class="cta">
+                        <span class="start">start quiz →</span>
+                    </span>
+                </a>
+            ))
+        }
+    </div>
+</div>

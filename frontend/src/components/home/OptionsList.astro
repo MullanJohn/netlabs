@@ -4,7 +4,7 @@ const options = [
         key: "--track",
         flag: "<exam>",
         description:
-            "Choose CCNA 200-301, CCNP ENCOR 350-401, or the hands-on lab catalog.",
+            "Choose CCNA 200-301 or the hands-on lab catalog.",
         note: "Start broad, then narrow by topic or domain.",
     },
     {
@@ -29,7 +29,7 @@ const options = [
             <>
                 <dt>
                     {option.key}
-                    {option.flag ? <span>{option.flag}</span> : null}
+                    {"flag" in option ? <span>{option.flag}</span> : null}
                 </dt>
                 <dd>
                     {option.description}

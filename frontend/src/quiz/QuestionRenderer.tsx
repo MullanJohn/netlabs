@@ -22,10 +22,13 @@ const QuestionRenderer = ({
 
             return (
                 <DragOrderField
+                    key={question.id}
                     mode="attempt"
                     question={question}
                     pairs={pairs}
-                    onSelect={(pairs) => onAnswer({ type: "drag-order", pairs })}
+                    onSelect={(pairs) =>
+                        onAnswer({ type: "drag-order", pairs })
+                    }
                 />
             );
         }

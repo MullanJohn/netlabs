@@ -1,6 +1,7 @@
 import DragOrderField from "./fields/DragOrderField";
 import MatchingField from "./fields/MatchingField";
 import { BasicResultView } from "./BasicFormats";
+import { typeMismatch } from "./answer";
 
 import type {
     QuizAnswer,
@@ -21,11 +22,16 @@ const AnswerResultRenderer = ({
 }: AnswerResultRendererProps) => {
     switch (question.question_type) {
         case "drag-order": {
-            if (submittedAnswer.type !== "drag-order") return null;
-            if (result.type !== "drag-order") return null;
+            if (
+                submittedAnswer.type !== "drag-order" ||
+                result.type !== "drag-order"
+            ) {
+                throw typeMismatch(question);
+            }
 
             return (
                 <DragOrderField
+                    key={question.id}
                     mode="graded"
                     question={question}
                     pairs={submittedAnswer.pairs}
@@ -35,8 +41,12 @@ const AnswerResultRenderer = ({
         }
 
         case "matching": {
-            if (submittedAnswer.type !== "matching") return null;
-            if (result.type !== "matching") return null;
+            if (
+                submittedAnswer.type !== "matching" ||
+                result.type !== "matching"
+            ) {
+                throw typeMismatch(question);
+            }
 
             return (
                 <MatchingField

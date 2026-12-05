@@ -1,0 +1,26 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+import HtmlShell from "../layouts/HtmlShell.astro";
+import TopNav from "../components/nav/TopNav.astro";
+import StatusBar from "../components/shell/StatusBar.astro";
+import SectionLandingContent from "../components/quizzes/SectionLandingContent.astro";
+---
+
+<HtmlShell
+    title="questions"
+    description="Browsable question bank for CCNA 200-301."
+>
+    <AppShell>
+        <TopNav slot="nav" />
+
+        <SectionLandingContent
+            crumb="questions"
+            title="Questions"
+            suffix="/bank"
+            intro="The raw question banks behind the quizzes, browsable per track."
+            section="questions"
+        />
+
+        <StatusBar slot="status" branch="questions" />
+    </AppShell>
+</HtmlShell>

@@ -1,0 +1,28 @@
+---
+interface Props {
+    facet: string;
+    allLabel: string;
+    chips: { value: string; label: string; count: number; title?: string }[];
+}
+
+const { facet, allLabel, chips } = Astro.props;
+---
+
+<div class="chip-row" data-browse-chips={facet}>
+    <button class="chip-f on" data-value="all" aria-pressed="true">
+        {allLabel}
+    </button>
+    {
+        chips.map((chip) => (
+            <button
+                class="chip-f"
+                data-value={chip.value}
+                title={chip.title}
+                aria-pressed="false"
+            >
+                {chip.label}
+                <span class="c">{chip.count}</span>
+            </button>
+        ))
+    }
+</div>

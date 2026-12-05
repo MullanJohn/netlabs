@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useStopwatch(): number {
-    const startRef = useRef<number | null>(null);
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
     useEffect(() => {
-        startRef.current ??= performance.now();
-        const start = startRef.current;
+        const start = performance.now();
         let id: number;
         const tick = () => {
             const elapsed = performance.now() - start;

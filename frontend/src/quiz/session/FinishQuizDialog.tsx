@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { QuizQuestion, SubmissionResult } from "../types/quiz-types";
-import { buildDrillSummary } from "./drill-summary";
-import type { DrillSummary } from "./drill-summary";
+import { buildQuizSummary } from "./quiz-summary";
+import type { QuizSummary } from "./quiz-summary";
 import SummaryPhase from "./SummaryPhase";
 import ConfirmPhase from "./ConfirmPhase";
 
@@ -14,7 +14,7 @@ type Props = {
     onClose: () => void;
 };
 
-const FinishDrillDialog = ({
+const FinishQuizDialog = ({
     questions,
     results,
     goTo,
@@ -28,22 +28,16 @@ const FinishDrillDialog = ({
     const [acknowledged, setAcknowledged] = useState(false);
 
     useEffect(() => {
-        const dialog = ref.current;
-        if (!dialog) return;
-        if (open) {
-            if (!dialog.open) dialog.showModal();
-        } else {
-            dialog.close();
-        }
+        if (open) ref.current!.showModal();
     }, [open]);
 
     useLayoutEffect(() => {
         if (open) setAcknowledged(false);
     }, [open]);
 
-    const frozen = useRef<DrillSummary | null>(null);
+    const frozen = useRef<QuizSummary | null>(null);
     if (open || frozen.current === null) {
-        frozen.current = buildDrillSummary(questions, results);
+        frozen.current = buildQuizSummary(questions, results);
     }
     const summary = frozen.current;
     const showSummary = summary.allChecked || acknowledged;
@@ -61,6 +55,14 @@ const FinishDrillDialog = ({
         ref.current?.close();
     }
 
+    function review() {
+        const incorrect = summary.items.find(
+            (item) => item.status === "incorrect",
+        );
+        if (incorrect) jumpTo(incorrect.index);
+        else dismiss();
+    }
+
     function restart() {
         resetQuiz();
         ref.current?.close();
@@ -76,14 +78,14 @@ const FinishDrillDialog = ({
                 if (event.target === ref.current) dismiss();
             }}
         >
-            <div className={showSummary ? "modal complete" : "modal"}>
+            <div className="modal">
                 {showSummary ? (
                     <SummaryPhase
                         summary={summary}
                         titleId={titleId}
                         headingRef={headingRef}
                         onRestart={restart}
-                        onDismiss={dismiss}
+                        onReview={review}
                     />
                 ) : (
                     <ConfirmPhase
@@ -100,4 +102,4 @@ const FinishDrillDialog = ({
     );
 };
 
-export default FinishDrillDialog;
+export default FinishQuizDialog;

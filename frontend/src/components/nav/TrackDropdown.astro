@@ -4,17 +4,17 @@ import { tracksByVendor } from "../../data/track-selectors";
 interface Props {
     label: string;
     idPrefix: string;
-    section?: string;
+    section: string;
     currentSlug?: string;
-    isActive?: boolean;
+    isActive: boolean;
 }
 
 const {
     label,
     idPrefix,
-    section = "",
+    section,
     currentSlug,
-    isActive = false,
+    isActive,
 } = Astro.props;
 const groups = tracksByVendor();
 const menuId = `${idPrefix}-menu`;
@@ -34,7 +34,7 @@ const menuId = `${idPrefix}-menu`;
     </button>
     <div class="track-menu" id={menuId} hidden>
         {
-            groups.map(({ vendor, tracks }) => (
+            groups.map(({ vendor, tracks, upcoming }) => (
                 <Fragment>
                     <div
                         class="track-menu-h"
@@ -42,30 +42,31 @@ const menuId = `${idPrefix}-menu`;
                     >
                         {vendor.label}
                     </div>
-                    {tracks.length > 0 ? (
-                        <ul aria-labelledby={`${idPrefix}-group-${vendor.slug}`}>
-                            {tracks.map((track) => (
-                                <li>
-                                    <a
-                                        href={`/${track.slug}${section}`}
-                                        aria-current={
-                                            isActive &&
-                                            track.slug === currentSlug
-                                                ? "page"
-                                                : undefined
-                                        }
-                                    >
-                                        <span>{track.switchName}</span>
-                                        <span class="meta">
-                                            {track.switchMeta}
-                                        </span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p class="track-menu-soon">soon</p>
-                    )}
+                    <ul aria-labelledby={`${idPrefix}-group-${vendor.slug}`}>
+                        {tracks.map((track) => (
+                            <li>
+                                <a
+                                    href={`/${track.slug}${section}/`}
+                                    aria-current={
+                                        isActive && track.slug === currentSlug
+                                            ? "page"
+                                            : undefined
+                                    }
+                                >
+                                    <span>{track.switchName}</span>
+                                    <span class="meta">{track.switchMeta}</span>
+                                </a>
+                            </li>
+                        ))}
+                        {upcoming.map((track) => (
+                            <li>
+                                <span class="track-menu-soon">
+                                    <span>{track.switchName}</span>
+                                    <span class="meta">soon</span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
                 </Fragment>
             ))
         }

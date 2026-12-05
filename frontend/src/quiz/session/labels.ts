@@ -2,7 +2,7 @@ import type { QuizQuestion } from "../types/quiz-types";
 
 type QuestionType = QuizQuestion["question_type"];
 
-export function drillLabel(slug: string): string {
+export function slugLabel(slug: string): string {
     return slug.replace(/-/g, " ");
 }
 

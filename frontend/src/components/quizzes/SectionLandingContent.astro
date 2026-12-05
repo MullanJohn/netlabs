@@ -1,0 +1,103 @@
+---
+import { loadTrackCounts } from "../../build/db";
+import { tracksByVendor } from "../../data/track-selectors";
+import Breadcrumb from "../shell/Breadcrumb.astro";
+
+interface LandingRow {
+    href: string;
+    name: string;
+    description: string;
+    count: number;
+    meta: string;
+}
+
+interface LandingGroup {
+    label: string;
+    rows: LandingRow[];
+    upcoming?: string[];
+}
+
+const trackSections = {
+    quizzes: {
+        path: "",
+        description: "quizzesDescription",
+    },
+    questions: {
+        path: "bank/",
+        description: "questionsDescription",
+    },
+} as const;
+
+type Props = {
+    crumb: string;
+    title: string;
+    suffix: string;
+    intro: string;
+} & ({ section: keyof typeof trackSections } | { groups: LandingGroup[] });
+
+const { crumb, title, suffix, intro } = Astro.props;
+
+let groups: LandingGroup[];
+if ("groups" in Astro.props) {
+    groups = Astro.props.groups;
+} else {
+    const { section } = Astro.props;
+    const { path, description } = trackSections[section];
+    const counts = await loadTrackCounts();
+    groups = tracksByVendor().map(({ vendor, tracks, upcoming }) => ({
+        label: vendor.label,
+        rows: tracks.map((track) => ({
+            href: `/${track.slug}/${path}`,
+            name: track.name,
+            description: track[description],
+            count: counts[track.slug][section],
+            meta: `${track.switchName} ${track.switchMeta}`,
+        })),
+        upcoming: upcoming.map((track) => track.name),
+    }));
+}
+---
+
+<Breadcrumb crumbs={[{ label: crumb }]} />
+
+<div class="editor-body inner-page page-col">
+    <section class="inner-hero">
+        <h1>{title}<span>{suffix}</span></h1>
+        <p>{intro}</p>
+    </section>
+
+    <div class="landing-groups">
+        {
+            groups.map((group) => (
+                <section class="landing-group">
+                    <div class="list-toolbar">
+                        <h2>{group.label}</h2>
+                    </div>
+                    <div class="row-list">
+                        {group.rows.map((row) => (
+                            <a class="list-row" href={row.href}>
+                                <span class="row-body">
+                                    <span class="name">{row.name}</span>
+                                    <span class="desc">{row.description}</span>
+                                </span>
+                                <span class="meta">
+                                    <span class="stat">
+                                        <b>{row.count}</b>
+                                        <span>{crumb}</span>
+                                    </span>
+                                    <span>{row.meta}</span>
+                                </span>
+                                <span class="cta">
+                                    <span class="start">browse →</span>
+                                </span>
+                            </a>
+                        ))}
+                        {group.upcoming?.map((name) => (
+                            <span class="list-state">{name} · soon</span>
+                        ))}
+                    </div>
+                </section>
+            ))
+        }
+    </div>
+</div>

@@ -1,0 +1,70 @@
+---
+import ShortcutHelp from "../shell/ShortcutHelp.astro";
+
+interface Props {
+    total: number;
+    noun: string;
+    placeholder: string;
+}
+
+const { total, noun, placeholder } = Astro.props;
+---
+
+<div class="bank-toolbar">
+    <span class="count" aria-hidden="true">
+        showing <b data-browse-shown>{total}</b> of <b>{total}</b> {noun}
+    </span>
+    <span class="visually-hidden" role="status" data-browse-status></span>
+    <span class="bank-spacer"></span>
+    <slot />
+    <span class="bank-search">
+        <input
+            type="search"
+            data-browse-search
+            placeholder={placeholder}
+            aria-label={`Search ${noun}`}
+            autocomplete="off"
+            spellcheck="false"
+        />
+        <span class="kbd" data-browse-slash>/</span>
+        <button
+            class="bank-clear"
+            type="button"
+            aria-label="Clear search"
+            data-browse-clear
+            hidden
+        >
+            <span aria-hidden="true">✕</span>
+        </button>
+    </span>
+    <button
+        class="bank-random"
+        type="button"
+        aria-label="Pick one"
+        data-browse-random
+    >
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22" />
+            <path d="m18 2 4 4-4 4" />
+            <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+            <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+            <path d="m18 14 4 4-4 4" />
+        </svg>
+    </button>
+    <button
+        class="bank-help"
+        type="button"
+        aria-label="Keyboard shortcuts"
+        data-kbd-open>?</button
+    >
+</div>
+
+<ShortcutHelp />

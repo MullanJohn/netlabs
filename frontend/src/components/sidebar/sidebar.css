@@ -36,6 +36,11 @@
     white-space: nowrap;
 }
 
+.sb-h .more b {
+    color: var(--fg);
+    font-weight: 600;
+}
+
 .track-switch {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

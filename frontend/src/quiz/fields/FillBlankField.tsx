@@ -2,7 +2,7 @@ import type { FillBlankQuestion, SubmissionResult } from "../types/quiz-types";
 import QuestionPrompt, { stemDomId, subDomId } from "../questions/QuestionPrompt";
 import Verdict from "../results/Verdict";
 
-export const FILL_HINT = "Type your answer.";
+const FILL_HINT = "Type your answer.";
 
 type GradedResult = Extract<SubmissionResult, { type: "fill-blank" }>;
 

@@ -2,12 +2,15 @@ from contextlib import asynccontextmanager
 import json
 import logging
 import os
+import re
 import sys
 from typing import Any, assert_never
 
 import asyncpg
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from models import (
@@ -39,6 +42,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is required")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -67,18 +72,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.exception_handler(RequestValidationError)
+async def invalid_payload(request: Request, exc: RequestValidationError):
+    return JSONResponse(
+        status_code=400,
+        content={"detail": "Invalid answer payload"},
+    )
+
 async def get_conn(request: Request):
     async with request.app.state.pool.acquire() as conn:
         yield conn
-
-def decode_json(value: Any) -> Any:
-    if isinstance(value, str):
-        try:
-            return json.loads(value)
-        except json.JSONDecodeError:
-            logger.warning("Failed to decode JSON value")
-            return value
-    return value
 
 def grade_submission(
     submission: AnswerRequest,
@@ -121,10 +124,9 @@ def grade_submission(
             )
         case MatchingAnswer():
             key = MatchingKey.model_validate(key_json)
-            correct_pairs = string_map(key.correct)
             return MatchingResult(
-                isCorrect=string_map(submission.answer) == correct_pairs,
-                correctPairs=correct_pairs,
+                isCorrect=submission.answer == key.correct,
+                correctPairs=key.correct,
                 explanation=explanation,
             )
         case FillBlankAnswer():
@@ -138,67 +140,52 @@ def grade_submission(
         case _:
             assert_never(submission)
 
-def grade_answer_row(
-    submission: AnswerRequest,
-    row: asyncpg.Record,
-    context: str,
-) -> SubmissionResult:
-    if submission.type != row["question_type"]:
-        logger.warning(
-            "Answer type mismatch: %s expected=%s received=%s",
-            context,
-            row["question_type"],
-            submission.type,
-        )
-        raise HTTPException(
-            status_code=400,
-            detail="Answer type does not match question type",
-        )
-    try:
-        return grade_submission(
-            submission,
-            decode_json(row["answer"]),
-            row["rationale"],
-        )
-    except ValidationError as e:
-        logger.error("Malformed answer key: %s error=%s", context, e)
-        raise HTTPException(
-            status_code=500,
-            detail="Malformed question data",
-        ) from e
-
-def string_map(mapping: dict[Any, Any]) -> dict[str, str]:
-    return {str(key): str(value) for key, value in mapping.items()}
+WHITESPACE = re.compile(
+    "[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+"
+)
 
 def normalize_text_answer(value: str) -> str:
-    return " ".join(value.split()).lower()
+    return " ".join(part for part in WHITESPACE.split(value) if part).lower()
 
-@app.post("/questions/{question_id}/answer", response_model=SubmissionResult)
-async def submit_standalone_answer(
-    question_id: str,
+async def grade_question(
     submission: AnswerRequest,
-    conn: asyncpg.Connection = Depends(get_conn),
-):
+    conn: asyncpg.Connection,
+    query: str,
+    args: tuple[str, ...],
+    not_found: str,
+    context: str,
+) -> SubmissionResult:
     try:
-        row = await conn.fetchrow(
-            """
-            SELECT q.question_type, q.answer, q.rationale
-            FROM questions q
-            WHERE q.id = $1
-            """,
-            question_id,
-        )
+        row = await conn.fetchrow(query, *args)
         if row is None:
-            logger.warning("Question not found: question_id=%s", question_id)
-            raise HTTPException(status_code=404, detail="Question not found")
-        result = grade_answer_row(
-            submission,
-            row,
-            f"question_id={question_id}",
-        )
+            logger.warning("%s: %s", not_found, context)
+            raise HTTPException(status_code=404, detail=not_found)
+        if submission.type != row["question_type"]:
+            logger.warning(
+                "Answer type mismatch: %s expected=%s received=%s",
+                context,
+                row["question_type"],
+                submission.type,
+            )
+            raise HTTPException(
+                status_code=400,
+                detail="Answer type does not match question type",
+            )
+        try:
+            result = grade_submission(
+                submission,
+                json.loads(row["answer"]),
+                row["rationale"],
+            )
+        except ValidationError as e:
+            logger.error("Malformed answer key: %s error=%s", context, e)
+            raise HTTPException(
+                status_code=500,
+                detail="Malformed question data",
+            ) from e
         logger.info(
-            "Submitted standalone answer: question_id=%s type=%s is_correct=%s",
-            question_id,
+            "Submitted answer: %s type=%s is_correct=%s",
+            context,
             submission.type,
             result.isCorrect,
         )
@@ -206,11 +193,27 @@ async def submit_standalone_answer(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception(
-            "Failed to submit standalone answer: question_id=%s",
-            question_id,
-        )
+        logger.exception("Failed to submit answer: %s", context)
         raise HTTPException(status_code=500, detail="Internal server error") from e
+
+@app.post("/questions/{question_id}/answer", response_model=SubmissionResult)
+async def submit_standalone_answer(
+    question_id: str,
+    submission: AnswerRequest,
+    conn: asyncpg.Connection = Depends(get_conn),
+):
+    return await grade_question(
+        submission,
+        conn,
+        """
+        SELECT q.question_type, q.answer, q.rationale
+        FROM questions q
+        WHERE q.id = $1
+        """,
+        (question_id,),
+        "Question not found",
+        f"question_id={question_id}",
+    )
 
 @app.post(
     "/quizzes/{quiz_slug}/questions/{question_id}/answer",
@@ -222,44 +225,17 @@ async def submit_answer(
     submission: AnswerRequest,
     conn: asyncpg.Connection = Depends(get_conn),
 ):
-    try:
-        row = await conn.fetchrow(
-            """
-            SELECT q.question_type, q.answer, q.rationale
-            FROM questions q
-            JOIN quiz_template_items qti ON qti.question_id = q.id
-            WHERE q.id = $1
-              AND qti.template_slug = $2
-            """,
-            question_id,
-            quiz_slug,
-        )
-        if row is None:
-            logger.warning(
-                "Question not found in quiz: quiz_slug=%s question_id=%s",
-                quiz_slug,
-                question_id,
-            )
-            raise HTTPException(status_code=404, detail="Question not found in quiz")
-        result = grade_answer_row(
-            submission,
-            row,
-            f"quiz_slug={quiz_slug} question_id={question_id}",
-        )
-        logger.info(
-            "Submitted answer: quiz_slug=%s question_id=%s type=%s is_correct=%s",
-            quiz_slug,
-            question_id,
-            submission.type,
-            result.isCorrect,
-        )
-        return result
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.exception(
-            "Failed to submit answer: quiz_slug=%s question_id=%s",
-            quiz_slug,
-            question_id,
-        )
-        raise HTTPException(status_code=500, detail="Internal server error") from e
+    return await grade_question(
+        submission,
+        conn,
+        """
+        SELECT q.question_type, q.answer, q.rationale
+        FROM questions q
+        JOIN quiz_template_items qti ON qti.question_id = q.id
+        WHERE q.id = $1
+          AND qti.template_slug = $2
+        """,
+        (question_id, quiz_slug),
+        "Question not found in quiz",
+        f"quiz_slug={quiz_slug} question_id={question_id}",
+    )

@@ -5,17 +5,15 @@ import MultipleSelectQuestionView from "./questions/MultipleSelectQuestionView";
 import MultiSelectResultView from "./results/MultiSelectResultView";
 import MultiTfResultView from "./results/MultiTfResultView";
 import MultipleChoiceResultView from "./results/MultipleChoiceResultView";
+import { typeMismatch } from "./answer";
 import type {
+    BasicQuestion,
     QuizAnswer,
-    QuizQuestion,
     SubmissionResult,
 } from "./types/quiz-types";
 
-// Dependency-light formats only: shared by the full quiz surfaces and the
-// homepage sample island, which must never pull DragOrderField's @dnd-kit.
-
 type QuestionProps = {
-    question: QuizQuestion;
+    question: BasicQuestion;
     answer: QuizAnswer | undefined;
     onAnswer: (answer: QuizAnswer) => void;
     onCheck: () => void;
@@ -106,10 +104,6 @@ export const BasicQuestionView = ({
             );
         }
 
-        case "drag-order":
-        case "matching":
-            return null;
-
         default: {
             const _exhaustive: never = question;
             return _exhaustive;
@@ -118,7 +112,7 @@ export const BasicQuestionView = ({
 };
 
 type ResultProps = {
-    question: QuizQuestion;
+    question: BasicQuestion;
     answer: QuizAnswer;
     result: SubmissionResult;
 };
@@ -126,8 +120,9 @@ type ResultProps = {
 export const BasicResultView = ({ question, answer, result }: ResultProps) => {
     switch (question.question_type) {
         case "mcq-single": {
-            if (answer.type !== "mcq-single") return null;
-            if (result.type !== "mcq-single") return null;
+            if (answer.type !== "mcq-single" || result.type !== "mcq-single") {
+                throw typeMismatch(question);
+            }
 
             return (
                 <MultipleChoiceResultView
@@ -139,8 +134,9 @@ export const BasicResultView = ({ question, answer, result }: ResultProps) => {
         }
 
         case "mcq-multi": {
-            if (answer.type !== "mcq-multi") return null;
-            if (result.type !== "mcq-multi") return null;
+            if (answer.type !== "mcq-multi" || result.type !== "mcq-multi") {
+                throw typeMismatch(question);
+            }
 
             return (
                 <MultiSelectResultView
@@ -152,8 +148,9 @@ export const BasicResultView = ({ question, answer, result }: ResultProps) => {
         }
 
         case "multi-tf": {
-            if (answer.type !== "multi-tf") return null;
-            if (result.type !== "multi-tf") return null;
+            if (answer.type !== "multi-tf" || result.type !== "multi-tf") {
+                throw typeMismatch(question);
+            }
 
             return (
                 <MultiTfResultView
@@ -165,8 +162,9 @@ export const BasicResultView = ({ question, answer, result }: ResultProps) => {
         }
 
         case "fill-blank": {
-            if (answer.type !== "fill-blank") return null;
-            if (result.type !== "fill-blank") return null;
+            if (answer.type !== "fill-blank" || result.type !== "fill-blank") {
+                throw typeMismatch(question);
+            }
 
             return (
                 <FillBlankField
@@ -177,10 +175,6 @@ export const BasicResultView = ({ question, answer, result }: ResultProps) => {
                 />
             );
         }
-
-        case "drag-order":
-        case "matching":
-            return null;
 
         default: {
             const _exhaustive: never = question;

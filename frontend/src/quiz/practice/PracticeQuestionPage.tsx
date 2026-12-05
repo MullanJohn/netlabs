@@ -1,62 +1,68 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    type MouseEvent,
+} from "react";
 import QuestionRenderer from "../QuestionRenderer";
 import AnswerResultRenderer from "../AnswerResultRenderer";
 import QuizStatus from "../QuizStatus";
 import QuestionInfo from "../QuestionInfo";
 import CheckButton from "../CheckButton";
+import Breadcrumb from "../Breadcrumb";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
 import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
-import { canCheckAnswer } from "../answer";
-import { fetchQuestion } from "../../data/quiz-client";
+import { slugLabel } from "../session/labels";
+import { fetchQuestion, loadedQuestion } from "../../data/quiz-client";
 import { fetchBankQuestions } from "../../data/bank-client";
-import { loadErrorMessage } from "../../data/api-client";
+import { loadError, type LoadError } from "../../data/api-client";
 import { blueprintTopics } from "../../data/blueprint-topics";
 import {
-    BANK_SORTS,
+    BANK_SORT_KEYS,
     boostIdMatches,
     buildSearchIndex,
     computeBankView,
     sortQuestions,
     type BankSort,
 } from "../../components/bank/bank-list";
+import { sortValues } from "../../components/browse/browse-list";
 import type { BankQuestion } from "../../data/bank-types";
 import type { QuizQuestion } from "../types/quiz-types";
-
-const VALID_TYPES = new Set([
-    "mcq-single",
-    "mcq-multi",
-    "multi-tf",
-    "matching",
-    "drag-order",
-    "fill-blank",
-]);
 
 type PracticeContext = {
     track: string;
     domain: string;
-    type: string;
     query: string;
     sort: BankSort;
 };
 
-const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
+const PracticeQuestionPage = () => {
     const context = useMemo(readContext, []);
+    const questionId = useSyncExternalStore(subscribeToUrl, readQuestionParam);
     const [question, setQuestion] = useState<QuizQuestion | null>(null);
     const [bank, setBank] = useState<BankQuestion[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<LoadError | null>(null);
+    const [attempt, setAttempt] = useState(0);
 
-    useEffect(() => {
-        const controller = new AbortController();
+    useLayoutEffect(() => {
+        const cached = loadedQuestion(questionId);
         setError(null);
-        setQuestion(null);
+        setQuestion(cached ?? null);
+        if (cached) return;
 
-        fetchQuestion(questionId, controller.signal)
-            .then(setQuestion)
+        let stale = false;
+        fetchQuestion(questionId)
+            .then((data) => {
+                if (!stale) setQuestion(data);
+            })
             .catch((err: unknown) => {
-                if (controller.signal.aborted) return; // unmounted
+                if (stale) return;
                 setError(
-                    loadErrorMessage(
+                    loadError(
                         err,
                         "Question not found.",
                         "Something went wrong loading this question.",
@@ -64,15 +70,17 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                 );
             });
 
-        return () => controller.abort();
-    }, [questionId]);
+        return () => {
+            stale = true;
+        };
+    }, [questionId, attempt]);
 
     useEffect(() => {
         const controller = new AbortController();
 
         fetchBankQuestions(context.track, controller.signal)
             .then((data) => setBank(data.questions))
-            .catch(() => {}); // navigation is optional; the question still works
+            .catch(() => {});
 
         return () => controller.abort();
     }, [context.track]);
@@ -88,24 +96,27 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         [context.track],
     );
 
-    const navigation = useMemo(() => {
+    const sequences = useMemo(() => {
         if (!bank) return null;
         const searchIndex = buildSearchIndex(bank, topicTitles);
         const sorted = sortQuestions(bank, context.sort);
         const view = computeBankView(
             sorted,
-            {
-                domain: context.domain,
-                type: context.type,
-                query: context.query,
-            },
+            { domain: context.domain, query: context.query },
             searchIndex,
         );
-        const filtered = boostIdMatches(view.visible, context.query);
-        return filtered.some((entry) => entry.id === questionId)
-            ? { sequence: filtered, degraded: false }
-            : { sequence: sorted, degraded: true };
-    }, [bank, context, questionId, topicTitles]);
+        return {
+            filtered: boostIdMatches(view.visible, context.query),
+            sorted,
+        };
+    }, [bank, context, topicTitles]);
+
+    const navigation = useMemo(() => {
+        if (!sequences) return null;
+        return sequences.filtered.some((entry) => entry.id === questionId)
+            ? { sequence: sequences.filtered, degraded: false }
+            : { sequence: sequences.sorted, degraded: true };
+    }, [sequences, questionId]);
     const sequence = navigation?.sequence ?? null;
 
     const index = useMemo(
@@ -122,28 +133,22 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
             : undefined;
 
     const quiz = useQuizState(null);
-
-    const answer = question ? quiz.answers[question.id] : undefined;
-    const result = question ? quiz.results[question.id] : undefined;
-    const checkError = question ? quiz.errors[question.id] : undefined;
-    const checking = question !== null && quiz.checkingId === question.id;
-    const canCheck = question
-        ? canCheckAnswer(question, answer, result, quiz.checkingId !== null)
-        : false;
-    const feedback = useCheckFeedback(question?.id, result, checkError);
-
-    function check() {
-        if (!question || !canCheck) return;
-        feedback.armCheck(question.id);
-        quiz.checkAnswer(question);
-    }
+    const feedback = useCheckFeedback(quiz, question ?? undefined);
+    const {
+        answer,
+        result,
+        error: checkError,
+        checking,
+        canCheck,
+        check,
+    } = feedback;
 
     function fullBankHref(id: string): string {
         const params = new URLSearchParams();
         params.set("question", id);
         params.set("track", context.track);
         if (context.sort !== "id") params.set("sort", context.sort);
-        return `/quiz?${params.toString()}`;
+        return `/quiz/?${params.toString()}`;
     }
 
     function navHref(id: string): string {
@@ -151,8 +156,30 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         return contextHref(id);
     }
 
-    function goTo(target: BankQuestion | undefined) {
-        if (target) window.location.href = navHref(target.id);
+    function navigate(target: BankQuestion | undefined) {
+        if (!target) return;
+        if (navigation?.degraded) {
+            window.location.href = navHref(target.id);
+            return;
+        }
+        history.pushState(null, "", contextHref(target.id));
+        window.dispatchEvent(new Event(NAVIGATE_EVENT));
+    }
+
+    function navClick(target: BankQuestion) {
+        return (event: MouseEvent<HTMLAnchorElement>) => {
+            if (
+                navigation?.degraded ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+            event.preventDefault();
+            navigate(target);
+        };
     }
 
     function shuffle() {
@@ -161,16 +188,42 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
         do {
             pick = sequence[Math.floor(Math.random() * sequence.length)];
         } while (pick.id === questionId);
-        window.location.href = navHref(pick.id);
+        navigate(pick);
     }
 
+    useEffect(() => {
+        if (previous) fetchQuestion(previous.id).catch(() => {});
+        if (next) fetchQuestion(next.id).catch(() => {});
+    }, [previous, next]);
+
+    const lastQuestionId = useRef(questionId);
+    useEffect(() => {
+        if (lastQuestionId.current === questionId) return;
+        lastQuestionId.current = questionId;
+        feedback.armNavigate();
+    }, [questionId]);
+
+    useEffect(() => {
+        document.title = `netlabs · ${questionId}`;
+    }, [questionId]);
+
+    useEffect(() => {
+        history.scrollRestoration = "manual";
+    }, []);
+
     useKeyboardShortcuts({
-        ArrowLeft: () => goTo(previous),
-        ArrowRight: () => goTo(next),
+        ArrowLeft: () => navigate(previous),
+        ArrowRight: () => navigate(next),
         Enter: check,
     });
 
-    if (error) return <QuizStatus message={error} />;
+    if (error)
+        return (
+            <QuizStatus
+                error={error}
+                onRetry={() => setAttempt((count) => count + 1)}
+            />
+        );
     if (!question) return <QuizStatus message="Loading question…" />;
 
     return (
@@ -180,8 +233,8 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                     <div className="sb-h">
                         <span>Question</span>
                     </div>
-                    <div className="drill-name">{question.id}</div>
-                    <div className="drill-meta">
+                    <div className="quiz-name">{question.id}</div>
+                    <div className="quiz-meta">
                         {topicTitles.get(question.sub_topic_id) ??
                             question.sub_topic_id}
                     </div>
@@ -194,7 +247,7 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                         </div>
                     )}
                     {isNarrowed(context) && !navigation?.degraded && (
-                        <div className="drill-meta">
+                        <div className="quiz-meta">
                             <a
                                 className="scope-link"
                                 href={fullBankHref(questionId)}
@@ -224,30 +277,27 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                     {feedback.liveMessage}
                 </p>
                 <div className="top-bar">
-                    <div className="breadcrumb">
-                        <a href={bankHref(context)}>bank</a>{" "}
-                        <span className="chev" aria-hidden="true">
-                            ›
-                        </span>{" "}
-                        <b>{question.id}</b>{" "}
-                        <span className="chev" aria-hidden="true">
-                            ›
-                        </span>{" "}
-                        {question.sub_topic_id}
-                    </div>
-                    <div className="right">
-                        <button
-                            className="bank-random"
-                            type="button"
-                            aria-label="Pick one"
-                            onClick={shuffle}
-                            disabled={
-                                !sequence || sequence.length < 2 || index === -1
-                            }
-                        >
-                            <ShuffleIcon />
-                        </button>
-                    </div>
+                    <Breadcrumb
+                        crumbs={[
+                            {
+                                href: bankHref(context),
+                                label: slugLabel(context.track),
+                            },
+                            { label: question.sub_topic_id, trunc: true },
+                            { label: question.id },
+                        ]}
+                    />
+                    <button
+                        className="bank-random"
+                        type="button"
+                        aria-label="Pick one"
+                        onClick={shuffle}
+                        disabled={
+                            !sequence || sequence.length < 2 || index === -1
+                        }
+                    >
+                        <ShuffleIcon />
+                    </button>
                 </div>
 
                 <div className="editor-body">
@@ -284,12 +334,19 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                                 href={navHref(previous.id)}
                                 rel="prev"
                                 aria-keyshortcuts="ArrowLeft"
+                                onClick={navClick(previous)}
                             >
-                                ← Prev
+                                <span className="kbd" aria-hidden="true">
+                                    ←
+                                </span>
+                                Prev
                             </a>
                         ) : (
                             <span className="btn" aria-disabled="true">
-                                ← Prev
+                                <span className="kbd" aria-hidden="true">
+                                    ←
+                                </span>
+                                Prev
                             </span>
                         )}
                         <CheckButton
@@ -304,12 +361,19 @@ const PracticeQuestionPage = ({ questionId }: { questionId: string }) => {
                                 href={navHref(next.id)}
                                 rel="next"
                                 aria-keyshortcuts="ArrowRight"
+                                onClick={navClick(next)}
                             >
-                                Next →
+                                Next
+                                <span className="kbd" aria-hidden="true">
+                                    →
+                                </span>
                             </a>
                         ) : (
                             <span className="btn" aria-disabled="true">
-                                Next →
+                                Next
+                                <span className="kbd" aria-hidden="true">
+                                    →
+                                </span>
                             </span>
                         )}
                     </nav>
@@ -337,12 +401,23 @@ const ShuffleIcon = () => (
     </svg>
 );
 
+const NAVIGATE_EVENT = "practice:navigate";
+
+function subscribeToUrl(callback: () => void) {
+    window.addEventListener("popstate", callback);
+    window.addEventListener(NAVIGATE_EVENT, callback);
+    return () => {
+        window.removeEventListener("popstate", callback);
+        window.removeEventListener(NAVIGATE_EVENT, callback);
+    };
+}
+
+function readQuestionParam(): string {
+    return new URLSearchParams(window.location.search).get("question")!;
+}
+
 function isNarrowed(context: PracticeContext): boolean {
-    return (
-        context.domain !== "all" ||
-        context.type !== "all" ||
-        context.query !== ""
-    );
+    return context.domain !== "all" || context.query !== "";
 }
 
 function readContext(): PracticeContext {
@@ -352,21 +427,19 @@ function readContext(): PracticeContext {
         (blueprintTopics[track] ?? []).map((topic) => topic.domain),
     );
     const domain = params.get("domain") || "all";
-    const type = params.get("type") || "all";
     const sort = params.get("sort") ?? "id";
     return {
         track,
         domain: domains.has(domain) ? domain : "all",
-        type: VALID_TYPES.has(type) ? type : "all",
         query: params.get("q") || "",
-        sort: (BANK_SORTS.has(sort) ? sort : "id") as BankSort,
+        sort: (sortValues(BANK_SORT_KEYS).has(sort) ? sort : "id") as BankSort,
     };
 }
 
 function contextHref(questionId: string): string {
     const params = new URLSearchParams(window.location.search);
     params.set("question", questionId);
-    return `/quiz?${params.toString()}`;
+    return `/quiz/?${params.toString()}`;
 }
 
 function bankHref(context: PracticeContext): string {
@@ -374,7 +447,7 @@ function bankHref(context: PracticeContext): string {
     params.delete("question");
     params.delete("track");
     const encoded = params.toString();
-    return `/${context.track}/bank${encoded ? `?${encoded}` : ""}`;
+    return `/${context.track}/bank/${encoded ? `?${encoded}` : ""}`;
 }
 
 export default PracticeQuestionPage;

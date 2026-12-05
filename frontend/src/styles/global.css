@@ -5,9 +5,9 @@
 @import "../components/nav/nav.css";
 @import "../components/sidebar/sidebar.css";
 @import "../components/home/home.css";
-@import "../components/tracks/tracks.css";
-@import "../components/drills/drills.css";
+@import "../components/quizzes/lists.css";
 @import "../components/bank/bank.css";
 @import "../components/labs/labs.css";
+@import "../components/notfound/notfound.css";
 @import "../components/quiz/quiz.css";
 @import "../components/quiz/modal.css";

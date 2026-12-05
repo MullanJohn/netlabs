@@ -1,27 +1,14 @@
+import { sortParts, tokenize } from "../browse/browse-list";
 import type { BankQuestion } from "../../data/bank-types";
 
-export type BankFilters = {
+type BankFilters = {
     domain: string;
-    type: string;
     query: string;
 };
 
-export type BankSortKey = "id" | "type" | "stem";
+export const BANK_SORT_KEYS = ["id", "type", "stem"] as const;
+export type BankSortKey = (typeof BANK_SORT_KEYS)[number];
 export type BankSort = BankSortKey | `${BankSortKey}-desc`;
-
-export const BANK_SORTS: ReadonlySet<string> = new Set([
-    "id",
-    "id-desc",
-    "type",
-    "type-desc",
-    "stem",
-    "stem-desc",
-]);
-
-export function sortParts(sort: BankSort): { key: BankSortKey; desc: boolean } {
-    const desc = sort.endsWith("-desc");
-    return { key: (desc ? sort.slice(0, -5) : sort) as BankSortKey, desc };
-}
 
 export function buildSearchIndex(
     questions: readonly BankQuestion[],
@@ -38,14 +25,9 @@ export function buildSearchIndex(
     return index;
 }
 
-export function tokenize(query: string): string[] {
-    return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-}
-
 type BankView = {
     visible: BankQuestion[];
     domainCounts: Map<string, number>;
-    typeCounts: Map<string, number>;
 };
 
 export function computeBankView(
@@ -56,33 +38,23 @@ export function computeBankView(
     const tokens = tokenize(filters.query);
     const visible: BankQuestion[] = [];
     const domainCounts = new Map<string, number>();
-    const typeCounts = new Map<string, number>();
     for (const question of questions) {
         if (tokens.length > 0) {
-            const haystack = searchIndex.get(question.id) ?? "";
+            const haystack = searchIndex.get(question.id)!;
             if (!tokens.every((token) => haystack.includes(token))) continue;
         }
-        const inDomain =
-            filters.domain === "all" || question.topic_id === filters.domain;
-        const inType =
-            filters.type === "all" ||
-            question.question_type === filters.type;
-        if (inType) {
-            domainCounts.set(
-                question.topic_id,
-                (domainCounts.get(question.topic_id) ?? 0) + 1,
-            );
+        domainCounts.set(
+            question.topic_id,
+            (domainCounts.get(question.topic_id) ?? 0) + 1,
+        );
+        if (filters.domain === "all" || question.topic_id === filters.domain) {
+            visible.push(question);
         }
-        if (inDomain) {
-            typeCounts.set(
-                question.question_type,
-                (typeCounts.get(question.question_type) ?? 0) + 1,
-            );
-        }
-        if (inDomain && inType) visible.push(question);
     }
-    return { visible, domainCounts, typeCounts };
+    return { visible, domainCounts };
 }
+
+const idCollator = new Intl.Collator("en", { numeric: true });
 
 export function sortQuestions(
     questions: readonly BankQuestion[],
@@ -90,7 +62,7 @@ export function sortQuestions(
 ): BankQuestion[] {
     const { key, desc } = sortParts(sort);
     const byId = (a: BankQuestion, b: BankQuestion) =>
-        a.id.localeCompare(b.id, undefined, { numeric: true });
+        idCollator.compare(a.id, b.id);
     const primary =
         key === "type"
             ? (a: BankQuestion, b: BankQuestion) =>
@@ -110,9 +82,9 @@ export function sortQuestions(
 export function boostIdMatches(
     questions: readonly BankQuestion[],
     query: string,
-): BankQuestion[] {
+): readonly BankQuestion[] {
     const token = query.trim().toLowerCase();
-    if (token.length < 2 || /\s/.test(token)) return [...questions];
+    if (token.length < 2 || /\s/.test(token)) return questions;
     const hits: BankQuestion[] = [];
     const rest: BankQuestion[] = [];
     for (const question of questions) {
@@ -125,51 +97,5 @@ export function boostIdMatches(
             rest.push(question);
         }
     }
-    return hits.length > 0 ? [...hits, ...rest] : rest;
-}
-
-type MatchRange = { start: number; end: number };
-
-export function matchRanges(
-    text: string,
-    tokens: readonly string[],
-): MatchRange[] {
-    const lower = text.toLowerCase();
-    if (lower.length !== text.length) return [];
-    const found: MatchRange[] = [];
-    for (const token of tokens) {
-        if (!token) continue;
-        let from = 0;
-        while (true) {
-            const at = lower.indexOf(token, from);
-            if (at === -1) break;
-            found.push({ start: at, end: at + token.length });
-            from = at + 1;
-        }
-    }
-    found.sort((a, b) => a.start - b.start || a.end - b.end);
-    const merged: MatchRange[] = [];
-    for (const range of found) {
-        const last = merged[merged.length - 1];
-        if (last && range.start <= last.end) {
-            last.end = Math.max(last.end, range.end);
-        } else {
-            merged.push({ ...range });
-        }
-    }
-    return merged;
-}
-
-export function snippetStart(
-    text: string,
-    firstMatch: number,
-    lead = 24,
-    threshold = 40,
-): number {
-    if (firstMatch <= threshold) return 0;
-    let start = firstMatch - lead;
-    while (start < firstMatch && !/\s/.test(text[start - 1] ?? " ")) {
-        start++;
-    }
-    return start;
+    return [...hits, ...rest];
 }

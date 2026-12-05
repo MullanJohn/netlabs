@@ -1,8 +1,13 @@
+---
+import BrandMark from "../nav/BrandMark.astro";
+---
+
 <footer class="landing-footer">
     <div class="f-grid">
         <div class="f-brand">
-            <a href="/" class="footer-logo" aria-label="netlabs home">
-                <span class="brand-box">netlabs</span>
+            <a href="/" class="logo footer-logo" aria-label="netlabs home">
+                <BrandMark />
+                <span class="brand-word">netlabs<span class="brand-cursor"></span></span>
             </a>
 
             <p>
@@ -13,16 +18,9 @@
         <nav class="f-links" aria-label="Product">
             <h4>Core</h4>
             <ul>
-                <li><a href="/ccna">CCNA</a></li>
-                <li><a href="/ccnp-encor">CCNP</a></li>
-                <li><a href="/labs">Labs</a></li>
-            </ul>
-        </nav>
-
-        <nav class="f-links" aria-label="Open">
-            <h4>Open</h4>
-            <ul>
-                <li><a href="/roadmap">Roadmap</a></li>
+                <li><a href="/quizzes/">Quizzes</a></li>
+                <li><a href="/questions/">Questions</a></li>
+                <li><a href="/labs/">Labs</a></li>
             </ul>
         </nav>
     </div>

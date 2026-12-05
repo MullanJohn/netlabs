@@ -4,21 +4,37 @@ import type {
     AnswerRequest,
     QuizAnswer,
     QuizQuestion,
+    QuizSet,
     SubmissionResult,
 } from "../quiz/types/quiz-types";
 
-export function fetchQuizQuestions(quizSlug: string, signal?: AbortSignal) {
-    return staticFetch<QuizQuestion[]>(
+export function fetchQuizSet(quizSlug: string, signal?: AbortSignal) {
+    return staticFetch<QuizSet>(
         `/api/quizzes/${encodeURIComponent(quizSlug)}/questions.json`,
         signal,
     );
 }
 
-export function fetchQuestion(questionId: string, signal?: AbortSignal) {
-    return staticFetch<QuizQuestion>(
-        `/api/questions/${encodeURIComponent(questionId)}.json`,
-        signal,
-    );
+const questionRequests = new Map<string, Promise<QuizQuestion>>();
+const loadedQuestions = new Map<string, QuizQuestion>();
+
+export function fetchQuestion(questionId: string): Promise<QuizQuestion> {
+    let pending = questionRequests.get(questionId);
+    if (!pending) {
+        pending = staticFetch<QuizQuestion>(
+            `/api/questions/${encodeURIComponent(questionId)}.json`,
+        );
+        pending.then(
+            (data) => loadedQuestions.set(questionId, data),
+            () => questionRequests.delete(questionId),
+        );
+        questionRequests.set(questionId, pending);
+    }
+    return pending;
+}
+
+export function loadedQuestion(questionId: string): QuizQuestion | undefined {
+    return loadedQuestions.get(questionId);
 }
 
 export function submitAnswer(
@@ -37,30 +53,30 @@ export function submitAnswer(
     });
 }
 
-export function toAnswerRequest(answer: QuizAnswer): AnswerRequest | null {
+function incomplete(answer: QuizAnswer): Error {
+    return new Error(`Incomplete ${answer.type} answer`);
+}
+
+export function toAnswerRequest(answer: QuizAnswer): AnswerRequest {
     switch (answer.type) {
         case "mcq-single":
-            return answer.optionId === null
-                ? null
-                : { type: "mcq-single", answer: answer.optionId };
+            return { type: "mcq-single", answer: answer.optionId };
         case "mcq-multi":
             return { type: "mcq-multi", answer: answer.optionIds };
         case "drag-order": {
             const order: string[] = [];
             for (let i = 0; i < Object.keys(answer.pairs).length; i++) {
                 const optionId = answer.pairs[slotId(i)];
-                if (optionId === undefined) return null;
+                if (optionId === undefined) throw incomplete(answer);
                 order.push(optionId);
             }
             return { type: "drag-order", answer: order };
         }
-        case "matching": {
-            const answerMap: Record<string, string> = {};
-            for (const [premiseId, optionId] of Object.entries(answer.pairs)) {
-                if (optionId !== undefined) answerMap[premiseId] = optionId;
-            }
-            return { type: "matching", answer: answerMap };
-        }
+        case "matching":
+            return {
+                type: "matching",
+                answer: answer.pairs as Record<string, string>,
+            };
         case "multi-tf":
             return {
                 type: "multi-tf",
@@ -70,7 +86,8 @@ export function toAnswerRequest(answer: QuizAnswer): AnswerRequest | null {
             };
         case "fill-blank": {
             const text = answer.text.trim();
-            return text === "" ? null : { type: "fill-blank", answer: text };
+            if (text === "") throw incomplete(answer);
+            return { type: "fill-blank", answer: text };
         }
         default: {
             const _exhaustive: never = answer;

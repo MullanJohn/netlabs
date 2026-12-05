@@ -12,11 +12,11 @@ export type QuizSessionApi = {
     questions: QuizQuestion[];
     total: number;
     currentIndex: number;
-    currentQuestion: QuizQuestion | undefined;
+    currentQuestion: QuizQuestion;
     answers: QuizAnswers;
     results: Record<string, SubmissionResult>;
     errors: Record<string, string | undefined>;
-    checkingId: string | null;
+    checking: Partial<Record<string, true>>;
     selectedCount: number;
     answeredKey: string;
     resetKey: number;
@@ -30,12 +30,21 @@ export function useQuizSession(
     quizId: string,
     questions: QuizQuestion[],
 ): QuizSessionApi {
-    const { answers, results, checkingId, errors, setAnswer, checkAnswer, reset } =
-        useQuizState(quizId);
-    const [currentIndex, setCurrentIndex] = useState(0);
+    const {
+        answers,
+        results,
+        checking,
+        errors,
+        currentIndex: storedIndex,
+        setAnswer,
+        goTo,
+        checkAnswer,
+        reset,
+    } = useQuizState(quizId);
     const [resetKey, setResetKey] = useState(0);
 
     const total = questions.length;
+    const currentIndex = Math.min(storedIndex, total - 1);
     const currentQuestion = questions[currentIndex];
 
     const { selectedCount, answeredKey } = useMemo(() => {
@@ -48,17 +57,8 @@ export function useQuizSession(
         };
     }, [questions, answers]);
 
-    const goTo = useCallback(
-        (index: number) => {
-            if (index < 0 || index >= total) return;
-            setCurrentIndex(index);
-        },
-        [total],
-    );
-
     const resetQuiz = useCallback(() => {
         reset();
-        setCurrentIndex(0);
         setResetKey((key) => key + 1);
     }, [reset]);
 
@@ -70,7 +70,7 @@ export function useQuizSession(
         answers,
         results,
         errors,
-        checkingId,
+        checking,
         selectedCount,
         answeredKey,
         resetKey,

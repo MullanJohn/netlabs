@@ -1,0 +1,42 @@
+---
+export interface Crumb {
+    href?: string;
+    label: string;
+    trunc?: boolean;
+}
+
+interface Props {
+    crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+---
+
+<div class="top-bar">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="/">netlabs</a></li>
+            {
+                crumbs.map((crumb) => (
+                    <li>
+                        {crumb.href ? (
+                            <a
+                                href={crumb.href}
+                                class={crumb.trunc ? "crumb-trunc" : undefined}
+                            >
+                                {crumb.label}
+                            </a>
+                        ) : (
+                            <b
+                                class={crumb.trunc ? "crumb-trunc" : undefined}
+                                aria-current="page"
+                            >
+                                {crumb.label}
+                            </b>
+                        )}
+                    </li>
+                ))
+            }
+        </ol>
+    </nav>
+</div>

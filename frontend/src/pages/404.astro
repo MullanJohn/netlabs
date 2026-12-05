@@ -1,0 +1,18 @@
+---
+import AppShell from "../layouts/AppShell.astro";
+import HtmlShell from "../layouts/HtmlShell.astro";
+import TopNav from "../components/nav/TopNav.astro";
+import StatusBar from "../components/shell/StatusBar.astro";
+import NotFoundContent from "../components/notfound/NotFoundContent.astro";
+---
+
+<HtmlShell title="404" description="Page not found.">
+    <meta name="robots" content="noindex" slot="head" />
+    <AppShell>
+        <TopNav slot="nav" />
+
+        <NotFoundContent />
+
+        <StatusBar slot="status" error="E404: not found" />
+    </AppShell>
+</HtmlShell>

@@ -1,55 +1,67 @@
+export const selectorGroups = [
+    { slug: "session", heading: "start a session" },
+    { slug: "target", heading: "target a weak spot" },
+] as const;
+
 export const selectorCategories = [
     {
-        slug: "domain-drills",
-        label: "01",
-        name: "Domain drills",
-        path: "/by-domain",
-        description: "One full domain per drill.",
-        meta: "domain view",
-    },
-    {
-        slug: "section-drills",
-        label: "02",
-        name: "Section drills",
-        path: "/by-section",
-        description: "One blueprint section per drill.",
-        meta: "section view",
-    },
-    {
-        slug: "topic-drills",
-        label: "03",
-        name: "Topic drills",
-        path: "/by-topic",
-        description: "Focused topics that cut across sections.",
-        meta: "topic view",
-    },
-    {
-        slug: "skill-sets",
-        label: "04",
-        name: "Skill sets",
-        path: "/skill",
-        description: "Repeatable exam moves, drilled for speed.",
-        meta: "skill view",
-    },
-    {
         slug: "mixed-reviews",
-        label: "05",
+        label: "01",
+        group: "session",
         name: "Mixed reviews",
         path: "/review",
         description: "Blueprint-weighted mixes from all six domains.",
-        meta: "review view",
+        meta: "review",
     },
     {
         slug: "exams",
-        label: "06",
+        label: "02",
+        group: "session",
         name: "Practice exams",
         path: "/exam",
-        description: "Timed forms for pacing and readiness.",
-        meta: "exam view",
+        description:
+            "Mock exams and a diagnostic, scored against an 80% target.",
+        meta: "exam",
+    },
+    {
+        slug: "skill-sets",
+        label: "03",
+        group: "target",
+        name: "Skill sets",
+        path: "/skill",
+        description: "Repeatable exam moves, drilled for speed.",
+        meta: "skill",
+    },
+    {
+        slug: "domain-quizzes",
+        label: "04",
+        group: "target",
+        name: "Domain quizzes",
+        path: "/by-domain",
+        description: "One full domain per quiz.",
+        meta: "domain",
+    },
+    {
+        slug: "section-quizzes",
+        label: "05",
+        group: "target",
+        name: "Section quizzes",
+        path: "/by-section",
+        description: "One blueprint section per quiz.",
+        meta: "section",
+    },
+    {
+        slug: "topic-quizzes",
+        label: "06",
+        group: "target",
+        name: "Topic quizzes",
+        path: "/by-topic",
+        description: "Focused topics that cut across sections.",
+        meta: "topic",
     },
 ] as const;
 
-export const vendors = {
+const vendors = {
     cisco: { slug: "cisco", label: "cisco" },
     arista: { slug: "arista", label: "arista" },
 } as const;
@@ -62,10 +74,13 @@ export const trackSelectors = {
         switchName: "CCNA",
         switchMeta: "200-301",
         title: "ccna",
-        description:
-            "Each category slices the same question bank differently.",
+        quizzesDescription:
+            "Quizzes across all six 200-301 domains, from network fundamentals through automation.",
+        questionsDescription:
+            "Every question in the 200-301 bank in one sortable list.",
         branch: "ccna/select",
         statusLabel: "ccna",
+        startQuiz: "ccna-review-all-domains",
         domains: [
             { number: "1.0", name: "Network fundamentals", short: "fundamentals", share: "20%", width: 80 },
             { number: "2.0", name: "Network access", short: "access", share: "20%", width: 80 },
@@ -75,36 +90,29 @@ export const trackSelectors = {
             { number: "6.0", name: "Automation and programmability", short: "automation", share: "10%", width: 40 },
         ],
     },
-    "ccnp-encor": {
-        slug: "ccnp-encor",
-        vendor: "cisco",
-        name: "CCNP ENCOR",
-        switchName: "CCNP",
-        switchMeta: "ENCOR 350-401",
-        title: "ccnp",
-        description:
-            "Each category slices the same question bank differently.",
-        branch: "ccnp/select",
-        statusLabel: "ccnp encor",
-        domains: [
-            { number: "1.0", name: "Architecture", short: "architecture", share: "15%", width: 50 },
-            { number: "2.0", name: "Virtualization", short: "virtualization", share: "10%", width: 33 },
-            { number: "3.0", name: "Infrastructure", short: "infrastructure", share: "30%", width: 100 },
-            { number: "4.0", name: "Network assurance", short: "assurance", share: "10%", width: 33 },
-            { number: "5.0", name: "Security", short: "security", share: "20%", width: 67 },
-            { number: "6.0", name: "Automation", short: "automation", share: "15%", width: 50 },
-        ],
-    },
 } as const;
 
-export type TrackSelector = (typeof trackSelectors)[keyof typeof trackSelectors];
-export type SelectorCategory = (typeof selectorCategories)[number];
-export type Vendor = (typeof vendors)[keyof typeof vendors];
+const upcomingTracks = [
+    { vendor: "cisco", name: "CCNP ENCOR", switchName: "CCNP" },
+    { vendor: "arista", name: "ACE", switchName: "ACE" },
+] as const;
 
-export function tracksByVendor(): { vendor: Vendor; tracks: TrackSelector[] }[] {
+export type TrackSelector = (typeof trackSelectors)[keyof typeof trackSelectors];
+type UpcomingTrack = (typeof upcomingTracks)[number];
+export type SelectorCategory = (typeof selectorCategories)[number];
+type Vendor = (typeof vendors)[keyof typeof vendors];
+
+export function tracksByVendor(): {
+    vendor: Vendor;
+    tracks: TrackSelector[];
+    upcoming: UpcomingTrack[];
+}[] {
     const tracks = Object.values(trackSelectors);
     return Object.values(vendors).map((vendor) => ({
         vendor,
         tracks: tracks.filter((track) => track.vendor === vendor.slug),
+        upcoming: upcomingTracks.filter(
+            (track) => track.vendor === vendor.slug,
+        ),
     }));
 }

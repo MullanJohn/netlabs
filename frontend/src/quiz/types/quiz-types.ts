@@ -6,19 +6,21 @@ export type QuizQuestion =
     | MultiTfQuestion
     | FillBlankQuestion;
 
+export type BasicQuestion = Exclude<
+    QuizQuestion,
+    DragOrderQuestion | MatchingQuestion
+>;
+
+export type QuizSet = {
+    name: string;
+    track: string;
+    category: string;
+    questions: QuizQuestion[];
+};
+
 export type BaseQuestion = {
     id: string;
-
-    /**
-     * Broad exam topic, e.g.:
-     * "4.0" = IP Services
-     */
     topic_id: string;
-
-    /**
-     * Specific source section, e.g.:
-     * "4.6" = DHCP client and relay
-     */
     sub_topic_id: string;
 
     question_type:
@@ -59,29 +61,23 @@ export type FillBlankQuestion = BaseQuestion & {
     question_type: "fill-blank";
 };
 
-export type QuestionOption = {
+type QuestionOption = {
     id: string;
     text: string;
 };
 
-export type Premise = {
+type Premise = {
     id: string;
     text: string;
 };
 
 export type Exhibit = {
-    type:
-        | "show-output"
-        | "config-snippet"
-        | "topology-table"
-        | "code-snippet"
-        | "diagram-mermaid"
-        | "diagram-png";
+    type: "show-output" | "config-snippet" | "topology-table" | "code-snippet";
     content: string;
 };
 
 export type QuizAnswer =
-    | { type: "mcq-single"; optionId: string | null }
+    | { type: "mcq-single"; optionId: string }
     | { type: "mcq-multi"; optionIds: string[] }
     | { type: "drag-order"; pairs: Partial<Record<string, string>> }
     | { type: "matching"; pairs: Partial<Record<string, string>> }
@@ -118,17 +114,17 @@ export type MultiTfResult = SubmissionResultBase & {
     correctOptionIds: string[];
 };
 
-export type DragOrderResult = SubmissionResultBase & {
+type DragOrderResult = SubmissionResultBase & {
     type: "drag-order";
     correctOrder: string[];
 };
 
-export type MatchingResult = SubmissionResultBase & {
+type MatchingResult = SubmissionResultBase & {
     type: "matching";
     correctPairs: Record<string, string>;
 };
 
-export type FillBlankResult = SubmissionResultBase & {
+type FillBlankResult = SubmissionResultBase & {
     type: "fill-blank";
     acceptedAnswers: string[];
 };

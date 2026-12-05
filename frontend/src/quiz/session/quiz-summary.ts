@@ -1,34 +1,34 @@
 import type { QuizQuestion, SubmissionResult } from "../types/quiz-types";
 
-export type DrillItemStatus = "correct" | "incorrect" | "unchecked";
+export type QuizItemStatus = "correct" | "incorrect" | "unchecked";
 
-export type DrillItem = {
+type QuizItem = {
     question: QuizQuestion;
     index: number;
-    status: DrillItemStatus;
+    status: QuizItemStatus;
 };
 
-export type DrillSummary = {
+export type QuizSummary = {
     total: number;
     correct: number;
     incorrect: number;
     allChecked: boolean;
-    items: DrillItem[];
-    unchecked: DrillItem[];
+    items: QuizItem[];
+    unchecked: QuizItem[];
 };
 
 export function resultStatus(
     result: SubmissionResult | undefined,
-): DrillItemStatus {
+): QuizItemStatus {
     if (!result) return "unchecked";
     return result.isCorrect ? "correct" : "incorrect";
 }
 
-export function buildDrillSummary(
+export function buildQuizSummary(
     questions: QuizQuestion[],
     results: Record<string, SubmissionResult>,
-): DrillSummary {
-    const items: DrillItem[] = questions.map((question, index) => ({
+): QuizSummary {
+    const items: QuizItem[] = questions.map((question, index) => ({
         question,
         index,
         status: resultStatus(results[question.id]),
@@ -45,7 +45,7 @@ export function buildDrillSummary(
         total,
         correct,
         incorrect,
-        allChecked: total > 0 && unchecked.length === 0,
+        allChecked: unchecked.length === 0,
         items,
         unchecked,
     };

@@ -1,4 +1,4 @@
-export interface ReadmeMeta {
+interface ReadmeMeta {
     title: string;
     labCode: string;
     difficulty: string;
@@ -9,68 +9,71 @@ export interface ReadmeMeta {
     references: string;
 }
 
-export interface ParsedReadme {
+interface ParsedReadme {
     meta: ReadmeMeta;
     body: string;
 }
 
-const FIELD_KEYS: Record<string, Exclude<keyof ReadmeMeta, "estMinutes">> = {
-    "lab id": "labCode",
-    difficulty: "difficulty",
-    "est. time": "estTime",
-    topology: "topologySummary",
-    "exam mapping": "examMapping",
-    references: "references",
-};
-
 const TABLE_ROW = /^\|([^|]+)\|(.*)\|\s*$/;
 
-function normalizeKey(cell: string): string {
-    return cell.replaceAll("*", "").trim().toLowerCase();
-}
-
-function parseEstMinutes(estTime: string): number {
-    const match = estTime.match(/(\d+)/);
-    return match ? Number(match[1]) : 0;
-}
-
-export function parseReadme(markdown: string, fallbackTitle: string): ParsedReadme {
-    const lines = markdown.split("\n");
-    const meta: ReadmeMeta = {
-        title: fallbackTitle,
-        labCode: "",
-        difficulty: "",
-        estTime: "",
-        estMinutes: 0,
-        topologySummary: "",
-        examMapping: "",
-        references: "",
-    };
-
-    let index = 0;
-    for (; index < lines.length; index += 1) {
-        const heading = lines[index].match(/^#\s+(.+?)\s*$/);
-        if (heading) {
-            meta.title = heading[1];
-            index += 1;
-            break;
-        }
-    }
-
-    while (index < lines.length && !TABLE_ROW.test(lines[index])) index += 1;
-    for (; index < lines.length; index += 1) {
-        const row = lines[index].match(TABLE_ROW);
-        if (!row) break;
-        const key = FIELD_KEYS[normalizeKey(row[1])];
-        if (key) meta[key] = row[2].trim();
-    }
-    meta.estMinutes = parseEstMinutes(meta.estTime);
-
+export function skipRule(lines: string[], index: number): number {
     while (index < lines.length && lines[index].trim() === "") index += 1;
     if (index < lines.length && lines[index].trim() === "---") {
         index += 1;
         while (index < lines.length && lines[index].trim() === "") index += 1;
     }
+    return index;
+}
 
-    return { meta, body: lines.slice(index).join("\n") };
+export function parseReadme(markdown: string, labId: string): ParsedReadme {
+    const lines = markdown.split("\n");
+    let title = "";
+
+    let index = 0;
+    for (; index < lines.length; index += 1) {
+        const heading = lines[index].match(/^#\s+(.+?)\s*$/);
+        if (heading) {
+            title = heading[1];
+            index += 1;
+            break;
+        }
+    }
+    if (!title) throw new Error(`labs: ${labId} README has no title heading`);
+
+    const fields: Record<string, string> = {};
+    while (index < lines.length && !TABLE_ROW.test(lines[index])) index += 1;
+    for (; index < lines.length; index += 1) {
+        const row = lines[index].match(TABLE_ROW);
+        if (!row) break;
+        fields[row[1].replaceAll("*", "").trim().toLowerCase()] = row[2].trim();
+    }
+    const field = (label: string): string => {
+        const value = fields[label];
+        if (!value) {
+            throw new Error(
+                `labs: ${labId} README is missing the ${label} row`,
+            );
+        }
+        return value;
+    };
+
+    const estTime = field("est. time");
+    const minutes = estTime.match(/(\d+)/);
+    if (!minutes) {
+        throw new Error(`labs: ${labId} Est. time has no number: ${estTime}`);
+    }
+
+    return {
+        meta: {
+            title,
+            labCode: field("lab id"),
+            difficulty: field("difficulty"),
+            estTime,
+            estMinutes: Number(minutes[1]),
+            topologySummary: field("topology"),
+            examMapping: field("exam mapping"),
+            references: field("references"),
+        },
+        body: lines.slice(skipRule(lines, index)).join("\n"),
+    };
 }

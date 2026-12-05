@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { parseClab } from "./parse-clab";
-import { parseReadme } from "./parse-readme";
+import { parseReadme, skipRule } from "./parse-readme";
 import { examsFor, topicFor, LAB_VENDORS, type LabVendor } from "./taxonomy";
 
 const CONTENT_ROOT = fileURLToPath(
@@ -37,17 +37,33 @@ function scanLabSources(): LabSource[] {
     return sources.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function rewriteLabLinks(body: string, labId: string): string {
-    const labVendor = labId.split("/")[0];
+function rewriteLabLinks(body: string, source: LabSource): string {
+    const labId = source.id;
     return body
         .replace(/\((?:\.\/)?EXTRA\.md\)/g, `(/labs/${labId}/extra/)`)
-        .replace(/\((?:\.\/)?ANSWER\.md\)/g, `(/labs/${labId}/solutions/)`)
         .replace(
             /\[[^\]]*labs\/(cisco|arista)\/README\.md[^\]]*\]\((?:\/data\/labs\/(?:cisco|arista)|\.\.)\/README\.md\)/g,
             (_match, vendor) => `[the ${vendor} labs setup guide](/labs/${vendor}/setup/)`,
         )
-        .replace(/\(\/data\/labs\/(cisco|arista)\/README\.md\)/g, "(/labs/$1/setup/)")
-        .replace(/\(\.\.\/README\.md\)/g, `(/labs/${labVendor}/setup/)`);
+        .replace(
+            /\[[^\]]*\]\(\.\.\/\.\.\/README\.md\)/g,
+            "[the host image bundle](/labs/host-images.zip)",
+        )
+        .replace(
+            /\]\((?!https?:|\/|#|mailto:)([^)]+)\)/g,
+            (match: string, target: string) => {
+                const file = target.replace(/^\.\//, "");
+                if (file.startsWith("../")) {
+                    throw new Error(
+                        `labs: ${labId} links outside the lab directory: ${match}`,
+                    );
+                }
+                const zip = file.startsWith("configs-answer/")
+                    ? `${source.slug}-solutions.zip`
+                    : `${source.slug}.zip`;
+                return `](/labs/${labId}/${zip})`;
+            },
+        );
 }
 
 function transformLabBody(
@@ -60,16 +76,14 @@ function transformLabBody(
         /\n## Deploy and Cleanup\r?\n[\s\S]*?(?=\n## |$)/,
         "\n",
     );
-    if (diagramUrl) {
-        output = output.replace(
-            /```mermaid\r?\n[\s\S]*?```/,
-            `![Topology diagram for ${title}](${diagramUrl})`,
-        );
-    }
+    output = output.replace(
+        /```mermaid\r?\n[\s\S]*?```/g,
+        diagramUrl ? `![Topology diagram for ${title}](${diagramUrl})` : "",
+    );
     output = output.replace(
         /(^|\n)\*\*Hint:\*\*\s*([\s\S]*?)(?=\n\s*\n|$)/g,
         (_match, lead, hint) =>
-            `${lead}<details class="lab-hint">\n<summary>hint</summary>\n\n${hint}\n\n</details>`,
+            `${lead}<details>\n<summary>hint</summary>\n\n${hint}\n\n</details>`,
     );
     output = output.replace(
         /```\r?\n(===[^\n]*===\r?\n[\s\S]*?)```/g,
@@ -90,7 +104,7 @@ function transformLabBody(
             return `${heading}<div class="lab-check">\n${trimmed}\n</div>\n${hadRule ? "\n---\n" : ""}`;
         },
     );
-    return rewriteLabLinks(output, source.id);
+    return rewriteLabLinks(output, source);
 }
 
 function foldSolutionSections(body: string): string {
@@ -104,25 +118,36 @@ function foldSolutionSections(body: string): string {
     );
 }
 
-function stripTitle(markdown: string): { title: string; body: string } {
+function stripTitle(
+    markdown: string,
+    path: string,
+): { title: string; body: string } {
     const lines = markdown.split("\n");
-    let index = 0;
-    let title = "";
-    for (; index < lines.length; index += 1) {
-        const heading = lines[index].match(/^#\s+(.+?)\s*$/);
-        if (heading) {
-            title = heading[1];
-            index += 1;
-            break;
-        }
-        if (lines[index].trim() !== "") break;
-    }
-    while (index < lines.length && lines[index].trim() === "") index += 1;
-    if (index < lines.length && lines[index].trim() === "---") {
-        index += 1;
-        while (index < lines.length && lines[index].trim() === "") index += 1;
-    }
-    return { title, body: lines.slice(index).join("\n") };
+    const heading = lines[0].match(/^#\s+(.+?)\s*$/);
+    if (!heading) throw new Error(`labs: ${path} has no title heading`);
+    return {
+        title: heading[1],
+        body: lines.slice(skipRule(lines, 1)).join("\n"),
+    };
+}
+
+async function upsert(
+    { store, generateDigest, renderMarkdown }: LoaderContext,
+    seen: Set<string>,
+    id: string,
+    data: Record<string, unknown>,
+    body: string,
+): Promise<void> {
+    const digest = generateDigest({ data, body });
+    seen.add(id);
+    if (store.get(id)?.digest === digest) return;
+    store.set({
+        id,
+        data,
+        body,
+        digest,
+        rendered: await renderMarkdown(body),
+    });
 }
 
 function evictUnseen(store: LoaderContext["store"], seen: Set<string>): void {
@@ -134,22 +159,33 @@ function evictUnseen(store: LoaderContext["store"], seen: Set<string>): void {
 export function labsLoader(): Loader {
     return {
         name: "labs",
-        load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
+        load: async (context) => {
+            const { store, parseData } = context;
             const seen = new Set<string>();
             for (const source of scanLabSources()) {
                 const readmePath = join(source.dir, "README.md");
-                if (!existsSync(readmePath)) continue;
+                if (!existsSync(readmePath)) {
+                    throw new Error(`labs: ${source.id} has no README.md`);
+                }
                 const raw = readFileSync(readmePath, "utf8");
-                const { meta, body } = parseReadme(raw, source.slug);
+                const { meta, body } = parseReadme(raw, source.id);
 
                 const clabFilename = readdirSync(source.dir).find((name) =>
                     name.endsWith(".clab.yml"),
                 );
-                const clab = clabFilename
-                    ? parseClab(readFileSync(join(source.dir, clabFilename), "utf8"))
-                    : { deviceCount: 0 };
+                if (!clabFilename) {
+                    throw new Error(`labs: ${source.id} has no .clab.yml`);
+                }
+                const clab = parseClab(
+                    readFileSync(join(source.dir, clabFilename), "utf8"),
+                );
 
                 const hasDiagram = existsSync(join(source.dir, "topology.png"));
+                if (hasDiagram && !body.includes("```mermaid")) {
+                    throw new Error(
+                        `labs: ${source.id} has topology.png but no mermaid topology`,
+                    );
+                }
                 const diagramUrl = hasDiagram
                     ? `/labs/${source.id}/topology.png`
                     : null;
@@ -175,9 +211,6 @@ export function labsLoader(): Loader {
                         hasAnswer,
                         hasExtra: existsSync(join(source.dir, "EXTRA.md")),
                         zipUrl: `/labs/${source.id}/${source.slug}.zip`,
-                        solutionsZipUrl: hasAnswer
-                            ? `/labs/${source.id}/${source.slug}-solutions.zip`
-                            : null,
                     },
                 });
 
@@ -187,16 +220,7 @@ export function labsLoader(): Loader {
                     meta.title,
                     diagramUrl,
                 );
-                const digest = generateDigest({ data, body: transformed });
-                seen.add(source.id);
-                if (store.get(source.id)?.digest === digest) continue;
-                store.set({
-                    id: source.id,
-                    data,
-                    body: transformed,
-                    digest,
-                    rendered: await renderMarkdown(transformed),
-                });
+                await upsert(context, seen, source.id, data, transformed);
             }
             evictUnseen(store, seen);
         },
@@ -206,14 +230,15 @@ export function labsLoader(): Loader {
 export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
     return {
         name: `lab-docs-${filename}`,
-        load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
+        load: async (context) => {
+            const { store, parseData } = context;
             const seen = new Set<string>();
             for (const source of scanLabSources()) {
                 const docPath = join(source.dir, filename);
                 if (!existsSync(docPath)) continue;
                 const raw = readFileSync(docPath, "utf8");
-                const { title, body: rawBody } = stripTitle(raw);
-                const rewritten = rewriteLabLinks(rawBody, source.id);
+                const { body: rawBody } = stripTitle(raw, docPath);
+                const rewritten = rewriteLabLinks(rawBody, source);
                 const body =
                     filename === "ANSWER.md"
                         ? foldSolutionSections(rewritten)
@@ -224,19 +249,9 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                     data: {
                         vendor: source.vendor,
                         slug: source.slug,
-                        title: title || source.slug,
                     },
                 });
-                const digest = generateDigest({ data, body });
-                seen.add(source.id);
-                if (store.get(source.id)?.digest === digest) continue;
-                store.set({
-                    id: source.id,
-                    data,
-                    body,
-                    digest,
-                    rendered: await renderMarkdown(body),
-                });
+                await upsert(context, seen, source.id, data, body);
             }
             evictUnseen(store, seen);
         },
@@ -246,37 +261,24 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
 export function labGuidesLoader(): Loader {
     return {
         name: "lab-guides",
-        load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
+        load: async (context) => {
+            const { store, parseData } = context;
             const seen = new Set<string>();
             for (const vendor of Object.keys(LAB_VENDORS) as LabVendor[]) {
-                const guidePath = join(CONTENT_ROOT, vendor, "README.md");
-                if (!existsSync(guidePath)) continue;
+                const vendorDir = join(CONTENT_ROOT, vendor);
+                if (!existsSync(vendorDir)) continue;
+                const guidePath = join(vendorDir, "README.md");
                 const raw = readFileSync(guidePath, "utf8");
-                const { title, body } = stripTitle(raw);
-                const transformed = body
-                    .replace(
-                        /\((?:\.\.\/)?(cisco|arista)\/README\.md\)/g,
-                        "(/labs/$1/setup/)",
-                    )
-                    .replace(
-                        /\(\/data\/labs\/(cisco|arista)\/README\.md\)/g,
-                        "(/labs/$1/setup/)",
-                    );
-
+                const { title, body: source } = stripTitle(raw, guidePath);
+                const body = source.replace(
+                    /^.*\]\(\.\.\/README\.md\).*\n+/m,
+                    "",
+                );
                 const data = await parseData({
                     id: vendor,
-                    data: { title: title || vendor },
+                    data: { title },
                 });
-                const digest = generateDigest({ data, body: transformed });
-                seen.add(vendor);
-                if (store.get(vendor)?.digest === digest) continue;
-                store.set({
-                    id: vendor,
-                    data,
-                    body: transformed,
-                    digest,
-                    rendered: await renderMarkdown(transformed),
-                });
+                await upsert(context, seen, vendor, data, body);
             }
             evictUnseen(store, seen);
         },

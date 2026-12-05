@@ -1,17 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
-import { fetchQuizQuestions } from "../../data/quiz-client";
-import { canCheckAnswer } from "../answer";
+import { useEffect, useState } from "react";
 import { useQuizState } from "../useQuizState";
 import { useCheckFeedback } from "../useCheckFeedback";
+import { useKeyboardShortcuts } from "../session/useKeyboardShortcuts";
 import { BasicQuestionView, BasicResultView } from "../BasicFormats";
-import type { QuizQuestion } from "../types/quiz-types";
+import CheckButton from "../CheckButton";
+import type { BasicQuestion } from "../types/quiz-types";
 
-const SAMPLE_TYPES = ["mcq-single", "mcq-multi", "multi-tf", "fill-blank"];
+const SAMPLE_COUNT = 3;
 
 function sampleQuestions(
-    pool: readonly QuizQuestion[],
+    pool: readonly BasicQuestion[],
     count: number,
-): QuizQuestion[] {
+): BasicQuestion[] {
     const picked = [...pool];
     for (let i = picked.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -21,76 +21,35 @@ function sampleQuestions(
 }
 
 type Props = {
-    quizSlug?: string;
-    count?: number;
+    pool: BasicQuestion[];
 };
 
-const SampleQuiz = ({
-    quizSlug = "ccna-review-all-domains",
-    count = 3,
-}: Props) => {
-    const [pool, setPool] = useState<QuizQuestion[] | null>(null);
-    const [failed, setFailed] = useState(false);
+const SampleQuiz = ({ pool }: Props) => {
     const [index, setIndex] = useState(0);
-    const [round, setRound] = useState(0);
-    const quiz = useQuizState(quizSlug);
+    const [questions, setQuestions] = useState(() =>
+        pool.slice(0, SAMPLE_COUNT),
+    );
+    const quiz = useQuizState(null);
 
     useEffect(() => {
-        const controller = new AbortController();
-        setPool(null);
-        setFailed(false);
-        setIndex(0);
+        setQuestions((current) => [
+            current[0],
+            ...sampleQuestions(
+                pool.filter((entry) => entry.id !== current[0].id),
+                SAMPLE_COUNT - 1,
+            ),
+        ]);
+    }, [pool]);
 
-        fetchQuizQuestions(quizSlug, controller.signal)
-            .then((questions) =>
-                setPool(
-                    questions.filter((question) =>
-                        SAMPLE_TYPES.includes(question.question_type),
-                    ),
-                ),
-            )
-            .catch(() => {
-                if (!controller.signal.aborted) setFailed(true);
-            });
+    const question = index < questions.length ? questions[index] : undefined;
+    const feedback = useCheckFeedback(quiz, question);
+    const { answer, result, error, checking, canCheck, check } = feedback;
 
-        return () => controller.abort();
-    }, [quizSlug]);
-
-    const questions = useMemo(
-        () => (pool === null ? null : sampleQuestions(pool, count)),
-        [pool, count, round],
-    );
-
-    const question =
-        questions && index < questions.length ? questions[index] : undefined;
-    const answer = question ? quiz.answers[question.id] : undefined;
-    const result = question ? quiz.results[question.id] : undefined;
-    const error = question ? quiz.errors[question.id] : undefined;
-    const feedback = useCheckFeedback(question?.id, result, error);
-
-    if (failed || questions?.length === 0) {
-        return (
-            <div className="sample-quiz">
-                <p className="sample-status" role="status">
-                    The sample is unavailable right now — the question bank
-                    lives at <a href="/ccna">/ccna</a>.
-                </p>
-            </div>
-        );
-    }
-    if (!questions) {
-        return (
-            <div className="sample-quiz pending">
-                <p className="sample-status" role="status">
-                    Loading sample questions…
-                </p>
-            </div>
-        );
-    }
+    useKeyboardShortcuts({ Enter: check });
 
     if (!question) {
         const score = questions.filter(
-            (entry) => quiz.results[entry.id]?.isCorrect,
+            (entry) => quiz.results[entry.id].isCorrect,
         ).length;
 
         return (
@@ -106,12 +65,12 @@ const SampleQuiz = ({
                         onClick={() => {
                             quiz.reset();
                             setIndex(0);
-                            setRound((value) => value + 1);
+                            setQuestions(sampleQuestions(pool, SAMPLE_COUNT));
                         }}
                     >
                         Try another {questions.length}
                     </button>
-                    <a className="btn primary" href="/ccna">
+                    <a className="btn primary" href="/ccna/">
                         Browse the full bank →
                     </a>
                 </div>
@@ -119,20 +78,7 @@ const SampleQuiz = ({
         );
     }
 
-    const checking = quiz.checkingId === question.id;
-    const canCheck = canCheckAnswer(
-        question,
-        answer,
-        result,
-        quiz.checkingId !== null,
-    );
     const isLast = index === questions.length - 1;
-
-    function check() {
-        if (!question || !canCheck) return;
-        feedback.armCheck(question.id);
-        quiz.checkAnswer(question);
-    }
 
     return (
         <div className="sample-quiz">
@@ -174,14 +120,12 @@ const SampleQuiz = ({
                         {isLast ? "Show score →" : "Next →"}
                     </button>
                 ) : (
-                    <button
-                        className="btn primary"
-                        type="button"
-                        onClick={check}
+                    <CheckButton
+                        hasResult={false}
+                        checking={checking}
                         disabled={!canCheck}
-                    >
-                        {checking ? "Checking…" : "Check answer"}
-                    </button>
+                        onClick={check}
+                    />
                 )}
             </div>
         </div>

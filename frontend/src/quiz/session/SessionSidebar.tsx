@@ -3,14 +3,13 @@ import type { QuizQuestion, SubmissionResult } from "../types/quiz-types";
 import { useStopwatch, formatElapsed } from "./useStopwatch";
 import QuestionInfo from "../QuestionInfo";
 import QuestionNavigator from "./QuestionNavigator";
-import FinishDrillDialog from "./FinishDrillDialog";
+import FinishQuizDialog from "./FinishQuizDialog";
 
 type Props = {
-    drillName: string;
+    quizName: string;
     questions: QuizQuestion[];
-    total: number;
     currentIndex: number;
-    currentQuestion: QuizQuestion | undefined;
+    currentQuestion: QuizQuestion;
     selectedCount: number;
     answeredKey: string;
     resetKey: number;
@@ -20,9 +19,8 @@ type Props = {
 };
 
 const SessionSidebar = ({
-    drillName,
+    quizName,
     questions,
-    total,
     currentIndex,
     currentQuestion,
     selectedCount,
@@ -33,20 +31,22 @@ const SessionSidebar = ({
     resetQuiz,
 }: Props) => {
     const [finishOpen, setFinishOpen] = useState(false);
+    const total = questions.length;
 
     return (
         <aside className="pane sidebar">
             <div className="sb-block">
                 <div className="sb-h">
-                    <span>Drill</span>
+                    <span>Quiz</span>
                 </div>
-                <div className="drill-name">{drillName}</div>
-                <div className="drill-meta">
+                <div className="quiz-name">{quizName}</div>
+                <div className="quiz-meta">
                     <b>{total}</b> {total === 1 ? "item" : "items"}
                 </div>
                 <div className="timer-row">
                     <span className="pos">
-                        item <b>{currentIndex + 1}</b> / <b>{total}</b>
+                        {currentQuestion.id} <b>{currentIndex + 1}</b> /{" "}
+                        <b>{total}</b>
                     </span>
                     <ElapsedTimer key={resetKey} />
                 </div>
@@ -69,25 +69,22 @@ const SessionSidebar = ({
                 />
             </div>
 
-            {currentQuestion && (
-                <div className="sb-block">
-                    <div className="sb-h">
-                        <span>This question</span>
-                    </div>
-                    <QuestionInfo question={currentQuestion} />
+            <div className="sb-block">
+                <div className="sb-h">
+                    <span>This question</span>
                 </div>
-            )}
+                <QuestionInfo question={currentQuestion} />
+            </div>
 
             <div className="sb-bottom">
                 <button
                     className="btn primary"
                     type="button"
                     onClick={() => setFinishOpen(true)}
-                    disabled={total === 0}
                 >
-                    Finish drill
+                    Finish quiz
                 </button>
-                <FinishDrillDialog
+                <FinishQuizDialog
                     questions={questions}
                     results={results}
                     goTo={goTo}

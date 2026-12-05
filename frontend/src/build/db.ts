@@ -1,10 +1,16 @@
 import { Pool } from "pg";
 import type { BankQuestionListResponse } from "../data/bank-types";
-import type { CatalogDrill } from "../data/catalog-types";
-import { trackSelectors } from "../data/track-selectors";
-import type { QuizQuestion } from "../quiz/types/quiz-types";
+import { selectorCategories, trackSelectors } from "../data/track-selectors";
+import { parseExhibit } from "../quiz/exhibit/parse";
+import type {
+    BasicQuestion,
+    Exhibit,
+    QuizQuestion,
+    QuizSet,
+} from "../quiz/types/quiz-types";
 
 const PUBLISHED_TRACKS = Object.keys(trackSelectors);
+const ROUTED_CATEGORIES = selectorCategories.map((category) => category.slug);
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -26,25 +32,16 @@ const QUESTION_FIELDS = `
         ELSE jsonb_build_object('type', q.exhibit_type, 'content', q.exhibit_content)
     END AS exhibit,
     COALESCE(
-        jsonb_agg(
-            jsonb_build_object('id', qo.option_id, 'text', qo.text)
-            ORDER BY qo.position
-        ) FILTER (WHERE qo.option_id IS NOT NULL),
+        (
+            SELECT jsonb_agg(
+                jsonb_build_object('id', qo.option_id, 'text', qo.text)
+                ORDER BY qo.position
+            )
+            FROM question_options qo
+            WHERE qo.question_id = q.id
+        ),
         '[]'::jsonb
     ) AS options
-`;
-
-const QUESTION_GROUP_BY = `
-GROUP BY
-    q.id,
-    q.topic_id,
-    q.sub_topic_id,
-    q.question_type,
-    q.select_count,
-    q.premises,
-    q.stem,
-    q.exhibit_type,
-    q.exhibit_content
 `;
 
 function questionFromRow(row: Record<string, unknown>): QuizQuestion {
@@ -52,42 +49,64 @@ function questionFromRow(row: Record<string, unknown>): QuizQuestion {
     if (question.select_count === null) delete question.select_count;
     if (question.premises === null) delete question.premises;
     if (question.exhibit === null) delete question.exhibit;
+    else parseExhibit(question.exhibit as Exhibit);
     return question as QuizQuestion;
 }
 
-export async function loadQuizQuestionSets(): Promise<
-    Map<string, QuizQuestion[]>
-> {
-    const { rows } = await pool.query(
-        `SELECT qti.template_slug, ${QUESTION_FIELDS}
+type QuestionSetRow = {
+    template_slug: string;
+    name: string;
+    track_slug: string;
+    kind: string;
+    [column: string]: unknown;
+};
+
+export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
+    const { rows } = await pool.query<QuestionSetRow>(
+        `SELECT qti.template_slug, qt.name, qt.track_slug, qt.kind, ${QUESTION_FIELDS}
         FROM questions q
-        LEFT JOIN question_options qo ON qo.question_id = q.id
         JOIN quiz_template_items qti ON qti.question_id = q.id
         JOIN quiz_templates qt ON qt.slug = qti.template_slug
         WHERE qt.track_slug = ANY($1)
-        ${QUESTION_GROUP_BY},
-            qti.template_slug,
-            qti.position
+          AND qt.kind = ANY($2)
         ORDER BY qti.template_slug, qti.position`,
-        [PUBLISHED_TRACKS],
+        [PUBLISHED_TRACKS, ROUTED_CATEGORIES],
     );
-    const sets = new Map<string, QuizQuestion[]>();
-    for (const { template_slug, ...row } of rows) {
-        const slug = String(template_slug);
-        const questions = sets.get(slug) ?? [];
-        questions.push(questionFromRow(row));
-        sets.set(slug, questions);
+    const sets = new Map<string, QuizSet>();
+    for (const { template_slug, name, track_slug, kind, ...row } of rows) {
+        const set = sets.get(template_slug) ?? {
+            name,
+            track: track_slug,
+            category: kind,
+            questions: [],
+        };
+        set.questions.push(questionFromRow(row));
+        sets.set(template_slug, set);
     }
     return sets;
+}
+
+const SAMPLE_TYPES = ["mcq-single", "mcq-multi", "multi-tf", "fill-blank"];
+
+export async function loadSampleQuestions(n: number): Promise<BasicQuestion[]> {
+    const { rows } = await pool.query(
+        `SELECT ${QUESTION_FIELDS}
+        FROM questions q
+        WHERE q.track_slug = 'ccna'
+          AND q.id LIKE 'R%'
+          AND q.question_type = ANY($2)
+        ORDER BY random()
+        LIMIT $1`,
+        [n, SAMPLE_TYPES],
+    );
+    return rows.map(questionFromRow) as BasicQuestion[];
 }
 
 export async function loadAllQuestions(): Promise<QuizQuestion[]> {
     const { rows } = await pool.query(
         `SELECT ${QUESTION_FIELDS}
         FROM questions q
-        LEFT JOIN question_options qo ON qo.question_id = q.id
         WHERE q.track_slug = ANY($1)
-        ${QUESTION_GROUP_BY}
         ORDER BY q.id`,
         [PUBLISHED_TRACKS],
     );
@@ -108,37 +127,57 @@ export async function loadBankQuestions(
         ORDER BY q.id`,
         [trackSlug],
     );
-    return { total: rows.length, questions: rows };
+    return { questions: rows };
 }
 
-export async function loadCatalogDrills(
+type CatalogQuiz = {
+    slug: string;
+    name: string;
+    description: string;
+    item_count: number;
+    time_limit_minutes: number | null;
+};
+
+export async function loadCatalogQuizzes(
     trackSlug: string,
     categorySlug: string,
-    limit: number | null,
-): Promise<CatalogDrill[]> {
-    const { rows } = await pool.query(
+): Promise<CatalogQuiz[]> {
+    const { rows } = await pool.query<CatalogQuiz>(
         `SELECT qt.slug,
                 qt.name,
                 qt.description,
+                qt.time_limit_minutes,
                 COUNT(qti.question_id)::int AS item_count
         FROM quiz_templates qt
         LEFT JOIN quiz_template_items qti ON qti.template_slug = qt.slug
         WHERE qt.track_slug = $1
           AND qt.kind = $2
-        GROUP BY qt.slug, qt.name, qt.description
-        ORDER BY qt.slug`,
+        GROUP BY qt.slug, qt.name, qt.description, qt.time_limit_minutes`,
         [trackSlug, categorySlug],
     );
-    rows.sort((a, b) =>
-        String(a.slug).localeCompare(String(b.slug), undefined, {
-            numeric: true,
-        }),
+    if (rows.length === 0) {
+        throw new Error(`No quizzes seeded for ${trackSlug}/${categorySlug}`);
+    }
+    return rows.sort((a, b) =>
+        a.slug.localeCompare(b.slug, undefined, { numeric: true }),
     );
-    const limited = limit === null ? rows : rows.slice(0, limit);
-    return limited.map((row) => ({
-        name: row.name,
-        description: row.description,
-        href: `/quiz?quiz=${encodeURIComponent(String(row.slug))}`,
-        item_count: row.item_count,
-    }));
+}
+
+type TrackCounts = { questions: number; quizzes: number };
+
+export async function loadTrackCounts(): Promise<Record<string, TrackCounts>> {
+    const { rows } = await pool.query<TrackCounts & { track_slug: string }>(
+        `SELECT qt.track_slug,
+                (SELECT COUNT(*) FROM questions q
+                 WHERE q.track_slug = qt.track_slug)::int AS questions,
+                COUNT(*)::int AS quizzes
+        FROM quiz_templates qt
+        WHERE qt.track_slug = ANY($1)
+          AND qt.kind = ANY($2)
+        GROUP BY qt.track_slug`,
+        [PUBLISHED_TRACKS, ROUTED_CATEGORIES],
+    );
+    return Object.fromEntries(
+        rows.map(({ track_slug, ...counts }) => [track_slug, counts]),
+    );
 }

@@ -1,3 +1,8 @@
+import type {
+    AnswerRequest,
+    SubmissionResult,
+} from "../src/quiz/types/quiz-types";
+
 export class HttpError extends Error {
     constructor(
         readonly status: number,
@@ -6,25 +11,6 @@ export class HttpError extends Error {
         super(detail);
     }
 }
-
-export type AnswerRequest =
-    | { type: "mcq-single"; answer: string }
-    | { type: "mcq-multi"; answer: string[] }
-    | { type: "drag-order"; answer: string[] }
-    | { type: "matching"; answer: Record<string, string> }
-    | { type: "multi-tf"; answer: string[] }
-    | { type: "fill-blank"; answer: string };
-
-export type SubmissionResult = {
-    type: AnswerRequest["type"];
-    isCorrect: boolean;
-    explanation: string;
-} & (
-    | { correctOptionIds: string[] }
-    | { correctOrder: string[] }
-    | { correctPairs: Record<string, string> }
-    | { acceptedAnswers: string[] }
-);
 
 const isStringArray = (value: unknown): value is string[] =>
     Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -70,9 +56,7 @@ function correctMap(key: unknown): Record<string, string> {
     if (typeof key !== "object" || key === null) throw malformedKey();
     const correct = (key as { correct?: unknown }).correct;
     if (!isStringRecord(correct)) throw malformedKey();
-    return Object.fromEntries(
-        Object.entries(correct).map(([k, v]) => [String(k), String(v)]),
-    );
+    return correct;
 }
 
 function acceptedList(key: unknown): string[] {
@@ -135,12 +119,7 @@ export function gradeSubmission(
         }
         case "matching": {
             const correct = correctMap(keyJson);
-            const submitted = Object.fromEntries(
-                Object.entries(submission.answer).map(([k, v]) => [
-                    String(k),
-                    String(v),
-                ]),
-            );
+            const submitted = submission.answer;
             const correctKeys = Object.keys(correct);
             const isCorrect =
                 Object.keys(submitted).length === correctKeys.length &&

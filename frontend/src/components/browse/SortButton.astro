@@ -1,0 +1,25 @@
+---
+interface Props {
+    sort: string;
+    label: string;
+    prefix?: string;
+    active?: boolean;
+}
+
+const { sort, label, prefix = "sort by ", active = false } = Astro.props;
+---
+
+<button
+    type="button"
+    class="qsort"
+    data-browse-sort={sort}
+    data-dir={active ? "asc" : undefined}
+>
+    <span data-browse-label
+        ><span class="visually-hidden">{prefix}</span>{label}</span
+    ><span
+        class="qsort-arrow"
+        aria-hidden="true"
+        data-browse-arrow>{active ? "▲" : "↕"}</span
+    ><span class="visually-hidden" data-browse-note>{active ? ", sorted ascending" : ""}</span>
+</button>

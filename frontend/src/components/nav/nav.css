@@ -15,26 +15,33 @@
     padding: 0 28px;
 }
 
-.logo {
+.top .logo {
     min-width: 142px;
+}
+
+.logo {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--accent);
+    color: var(--fg);
 }
 
-.brand-box {
-    height: 26px;
+.brand-mark {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.brand-foot {
+    fill: var(--accent);
+}
+
+.brand-word {
     display: inline-flex;
     align-items: center;
-    padding: 0 9px;
-    border: 1.5px solid var(--accent);
-    border-radius: 5px;
-    color: var(--accent);
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0.01em;
     white-space: nowrap;
 }
 
@@ -45,13 +52,11 @@
     background: var(--accent);
 }
 
-.fade-pre,
 .fade-mid,
 .fade-end {
     display: inline-block;
     max-width: 200px;
     overflow: hidden;
-    opacity: 1;
     vertical-align: middle;
     transition:
         max-width 260ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -64,30 +69,19 @@
     font-weight: 500;
 }
 
-.fade-end small {
-    font: inherit;
-}
-
-.nav-collapsed .fade-pre,
-.nav-collapsed .fade-mid,
-.nav-collapsed .fade-end {
-    max-width: 0;
-    opacity: 0;
+@media (min-width: 981px) {
+    .nav-collapsed .fade-mid,
+    .nav-collapsed .fade-end {
+        max-width: 0;
+        opacity: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fade-pre,
     .fade-mid,
     .fade-end {
         transition: none;
     }
-}
-
-.nav-collapsed .fade-pre,
-.nav-collapsed .fade-mid,
-.nav-collapsed .fade-end {
-    max-width: 0;
-    opacity: 0;
 }
 
 .track-nav {
@@ -103,12 +97,8 @@
     align-items: center;
     gap: 6px;
     padding: 8px 0;
-    border: 0;
-    background: none;
     color: var(--fg-3);
-    font-family: inherit;
     font-size: 13px;
-    cursor: pointer;
     transition: color 100ms;
 }
 
@@ -173,10 +163,6 @@
     box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 }
 
-.track-menu[hidden] {
-    display: none;
-}
-
 .track-menu-h {
     padding: 6px 8px 3px;
     color: var(--fg-4);
@@ -192,16 +178,20 @@
     list-style: none;
 }
 
-.track-menu a {
+.track-menu a,
+.track-menu-soon {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
     padding: 6px 8px;
-    border-radius: 3px;
-    color: var(--fg-2);
     font-family: var(--font-code);
     font-size: 12px;
+}
+
+.track-menu a {
+    border-radius: 3px;
+    color: var(--fg-2);
     transition:
         background 100ms,
         color 100ms;
@@ -219,9 +209,12 @@
     color: var(--accent);
 }
 
+.track-menu .meta {
+    font-size: 10px;
+}
+
 .track-menu a .meta {
     color: var(--fg-4);
-    font-size: 10px;
 }
 
 .track-menu a[aria-current="page"] .meta {
@@ -229,11 +222,7 @@
 }
 
 .track-menu-soon {
-    margin: 0;
-    padding: 2px 8px 6px;
-    color: var(--fg-5);
-    font-family: var(--font-code);
-    font-size: 11px;
+    color: var(--fg-4);
 }
 
 .nav-menus {
@@ -292,8 +281,8 @@
 
 @media (hover: hover) {
     .btn.primary:hover {
-        border-color: color-mix(in srgb, var(--accent) 80%, white);
-        background: color-mix(in srgb, var(--accent) 80%, white);
+        border-color: var(--accent-2);
+        background: var(--accent-2);
         color: var(--on-accent);
     }
 }
@@ -328,6 +317,23 @@
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
+    transition: opacity 200ms ease;
+}
+
+.gh-btn .count[hidden] {
+    display: none;
+}
+
+@starting-style {
+    .gh-btn .count {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gh-btn .count {
+        transition: none;
+    }
 }
 
 .theme-switch {
@@ -377,7 +383,7 @@
         padding: 12px var(--page-pad) 0;
     }
 
-    .logo {
+    .top .logo {
         min-width: 0;
     }
 
@@ -387,11 +393,6 @@
         margin: 2px calc(-1 * var(--page-pad)) 0;
         padding: 10px var(--page-pad);
         border-top: 1px solid var(--line);
-        gap: 22px;
-    }
-
-    .nav-cta {
-        margin-left: auto;
     }
 }
 
@@ -410,8 +411,8 @@
         display: none;
     }
 
-    .logo {
-        gap: 0;
+    .top .logo {
+        gap: 6px;
     }
 
     .track-btn {

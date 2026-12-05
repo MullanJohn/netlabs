@@ -1,30 +1,12 @@
-import type {
-    QuizAnswer,
-    QuizQuestion,
-    SubmissionResult,
-} from "./types/quiz-types";
+import type { QuizAnswer, QuizQuestion } from "./types/quiz-types";
 
 export const slotId = (index: number) => `answer-${index}`;
-
-export function canCheckAnswer(
-    question: QuizQuestion,
-    answer: QuizAnswer | undefined,
-    result: SubmissionResult | undefined,
-    checking: boolean,
-): boolean {
-    return (
-        !result &&
-        !checking &&
-        answer !== undefined &&
-        isAnswerComplete(question, answer)
-    );
-}
 
 export function hasSelection(answer: QuizAnswer | undefined): boolean {
     if (!answer) return false;
     switch (answer.type) {
         case "mcq-single":
-            return answer.optionId !== null;
+            return true;
         case "mcq-multi":
             return answer.optionIds.length > 0;
         case "drag-order":
@@ -35,11 +17,6 @@ export function hasSelection(answer: QuizAnswer | undefined): boolean {
             return Object.keys(answer.verdicts).length > 0;
         case "fill-blank":
             return answer.text.trim().length > 0;
-        default: {
-            const _exhaustive: never = answer;
-            void _exhaustive;
-            return false;
-        }
     }
 }
 
@@ -49,7 +26,7 @@ export function isAnswerComplete(
 ): boolean {
     switch (question.question_type) {
         case "mcq-single":
-            return answer.type === "mcq-single" && answer.optionId !== null;
+            return answer.type === "mcq-single";
 
         case "mcq-multi":
             return (
@@ -81,11 +58,11 @@ export function isAnswerComplete(
 
         case "fill-blank":
             return answer.type === "fill-blank" && answer.text.trim().length > 0;
-
-        default: {
-            const _exhaustive: never = question;
-            void _exhaustive;
-            return false;
-        }
     }
+}
+
+export function typeMismatch(question: QuizQuestion): Error {
+    return new Error(
+        `${question.id}: answer or result is not ${question.question_type}`,
+    );
 }

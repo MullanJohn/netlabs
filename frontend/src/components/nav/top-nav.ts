@@ -1,0 +1,68 @@
+const nav = document.querySelector("nav.top")!;
+const pane = document.querySelector(".editor-body");
+
+if (pane) {
+    const update = () =>
+        nav.classList.toggle("nav-collapsed", pane.scrollTop > 24);
+    pane.addEventListener("scroll", update, { passive: true });
+    update();
+}
+
+const dropdowns = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-track-nav]"),
+    (root) => ({
+        root,
+        trigger: root.querySelector<HTMLButtonElement>(".track-btn")!,
+        menu: root.querySelector<HTMLElement>(".track-menu")!,
+    }),
+);
+type Dropdown = (typeof dropdowns)[number];
+
+const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+let hoverTimer = 0;
+
+function reflect(d: Dropdown, open: boolean) {
+    d.trigger.setAttribute("aria-expanded", String(open));
+    d.menu.hidden = !open;
+}
+
+function onOutsidePress(event: PointerEvent) {
+    const target = event.target as Node;
+    if (!dropdowns.some((d) => d.root.contains(target))) closeAll();
+}
+
+function openOnly(d: Dropdown) {
+    for (const x of dropdowns) reflect(x, x === d);
+    document.addEventListener("pointerdown", onOutsidePress);
+}
+
+function closeAll() {
+    for (const d of dropdowns) reflect(d, false);
+    document.removeEventListener("pointerdown", onOutsidePress);
+}
+
+for (const d of dropdowns) {
+    d.trigger.addEventListener("click", () => {
+        if (d.menu.hidden) openOnly(d);
+        else closeAll();
+    });
+    if (canHover) {
+        d.root.addEventListener("mouseenter", () => {
+            window.clearTimeout(hoverTimer);
+            openOnly(d);
+        });
+        d.root.addEventListener("mouseleave", () => {
+            hoverTimer = window.setTimeout(closeAll, 120);
+        });
+    }
+    d.root.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !d.menu.hidden) {
+            event.preventDefault();
+            closeAll();
+            d.trigger.focus();
+        }
+    });
+    d.root.addEventListener("focusout", (event) => {
+        if (!d.root.contains(event.relatedTarget as Node | null)) closeAll();
+    });
+}

@@ -1,3 +1,7 @@
+.bank-page {
+    --page-col: 1100px;
+}
+
 .bank-controls {
     display: flex;
     flex-direction: column;
@@ -27,15 +31,12 @@
 
 .chip-f {
     padding: 4px 8px;
-    border: 0;
     border-radius: 4px;
-    background: none;
     color: var(--fg-3);
     font-family: var(--font-code);
     font-size: 11px;
     letter-spacing: 0.02em;
     white-space: nowrap;
-    cursor: pointer;
     transition:
         background 100ms,
         color 100ms;
@@ -95,38 +96,6 @@
     flex: 1;
 }
 
-.selecta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--fg-4);
-    font-size: 11px;
-}
-
-.selecta select {
-    appearance: none;
-    -webkit-appearance: none;
-    max-width: 220px;
-    padding: 4px 22px 4px 8px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--bg-2);
-    background-image: var(--select-chevron);
-    background-position: right 8px center;
-    background-repeat: no-repeat;
-    background-size: 10px 6px;
-    color: var(--fg-2);
-    font-family: var(--font-code);
-    font-size: 11.5px;
-    text-overflow: ellipsis;
-    cursor: pointer;
-}
-
-.selecta select:focus {
-    border-color: var(--accent);
-    outline: none;
-}
-
 .bank-search {
     position: relative;
 }
@@ -160,13 +129,9 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    padding: 0;
-    border: 0;
     border-radius: 3px;
-    background: none;
     color: var(--fg-4);
     font-size: 11px;
-    cursor: pointer;
     transform: translateY(-50%);
     transition: color 100ms;
 }
@@ -194,12 +159,8 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    padding: 0;
-    border: 0;
     border-radius: 4px;
-    background: none;
     color: var(--fg-3);
-    cursor: pointer;
     transition:
         background 100ms,
         color 100ms;
@@ -269,7 +230,6 @@
     font-family: var(--font-code);
     font-size: 11px;
     letter-spacing: 0.02em;
-    cursor: pointer;
     transition:
         border-color 100ms,
         color 100ms;
@@ -288,58 +248,6 @@
     flex-wrap: wrap;
     gap: 10px;
     padding: 4px 0;
-}
-
-.bank-applied {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.bank-applied[hidden] {
-    display: none;
-}
-
-.bank-applied li {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 2px 2px 2px 9px;
-    border: 1px solid var(--accent-ln);
-    border-radius: 3px;
-    background: var(--accent-bg);
-    color: var(--accent);
-    font-family: var(--font-code);
-    font-size: 11px;
-}
-
-.bank-applied li.bank-applied-clear {
-    padding: 0;
-    border: 0;
-    background: none;
-}
-
-.bank-applied-x {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 0;
-    border-radius: 2px;
-    background: none;
-    color: var(--accent);
-    font-size: 10px;
-    cursor: pointer;
-}
-
-.bank-applied-x:hover,
-.bank-applied-x:focus-visible {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .bank-search .kbd {
@@ -378,14 +286,8 @@
     align-items: center;
     gap: 4px;
     max-width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
     letter-spacing: inherit;
     text-transform: inherit;
-    cursor: pointer;
     transition: color 100ms;
 }
 
@@ -420,12 +322,8 @@
 
 .qrow {
     border-bottom: 1px solid var(--line);
-    color: inherit;
     font-size: 12.5px;
-    text-decoration: none;
-    transition:
-        background 120ms,
-        border-color 120ms;
+    transition: background 120ms;
 }
 
 @media (hover: hover) {
@@ -479,7 +377,6 @@
 .bank-sentinel {
     height: 1px;
 }
-
 
 @media (max-width: 640px) {
     .chip-row {

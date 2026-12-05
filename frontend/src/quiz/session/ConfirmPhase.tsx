@@ -1,9 +1,9 @@
 import type { Ref } from "react";
-import type { DrillSummary } from "./drill-summary";
+import type { QuizSummary } from "./quiz-summary";
 import { questionTypeLabel } from "./labels";
 
 type Props = {
-    summary: DrillSummary;
+    summary: QuizSummary;
     titleId: string;
     headingRef: Ref<HTMLHeadingElement>;
     onSeeResults: () => void;
@@ -21,7 +21,7 @@ const ConfirmPhase = ({
 }: Props) => (
     <>
         <div className="modal-head">
-            <div className="label">drill incomplete</div>
+            <div className="label warn">quiz incomplete</div>
             <h2 id={titleId} ref={headingRef} tabIndex={-1}>
                 {summary.unchecked.length} of {summary.total}{" "}
                 {summary.unchecked.length === 1 ? "item is" : "items are"}{" "}
@@ -39,11 +39,11 @@ const ConfirmPhase = ({
                         <button
                             type="button"
                             onClick={() => onJump(index)}
-                            aria-label={`Go to item ${index + 1}, ${questionTypeLabel(
+                            aria-label={`Go to ${question.id}, ${questionTypeLabel(
                                 question.question_type,
                             )}`}
                         >
-                            <span className="n">item {index + 1}</span>
+                            <span className="n">{question.id}</span>
                             <span className="qt">
                                 {questionTypeLabel(question.question_type)}
                             </span>

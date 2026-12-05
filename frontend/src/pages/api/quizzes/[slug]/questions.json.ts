@@ -1,16 +1,15 @@
 import type { APIRoute } from "astro";
 import { loadQuizQuestionSets } from "../../../../build/db";
-import type { QuizQuestion } from "../../../../quiz/types/quiz-types";
+import type { QuizSet } from "../../../../quiz/types/quiz-types";
 
-type Props = { questions: QuizQuestion[] };
+type Props = { set: QuizSet };
 
 export async function getStaticPaths() {
     const sets = await loadQuizQuestionSets();
-    return [...sets].map(([slug, questions]) => ({
+    return [...sets].map(([slug, set]) => ({
         params: { slug },
-        props: { questions } satisfies Props,
+        props: { set } satisfies Props,
     }));
 }
 
-export const GET: APIRoute<Props> = ({ props }) =>
-    Response.json(props.questions);
+export const GET: APIRoute<Props> = ({ props }) => Response.json(props.set);

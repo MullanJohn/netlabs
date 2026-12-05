@@ -2,64 +2,39 @@ import type { QuizSessionApi } from "./useQuizSession";
 import QuestionRenderer from "../QuestionRenderer";
 import AnswerResultRenderer from "../AnswerResultRenderer";
 import CheckButton from "../CheckButton";
-import { canCheckAnswer } from "../answer";
+import Breadcrumb from "../Breadcrumb";
+import type { useCheckFeedback } from "../useCheckFeedback";
+import { slugLabel } from "./labels";
+import type { QuizSet } from "../types/quiz-types";
 
 type Props = {
     session: QuizSessionApi;
-    drillName: string;
-    liveMessage: string;
+    set: QuizSet;
+    feedback: ReturnType<typeof useCheckFeedback>;
     onNavigate: (index: number) => void;
-    onCheck: () => void;
 };
 
-const EditorPane = ({
-    session,
-    drillName,
-    liveMessage,
-    onNavigate,
-    onCheck,
-}: Props) => {
-    const {
-        currentQuestion,
-        currentIndex,
-        total,
-        answers,
-        results,
-        checkingId,
-        errors,
-        setAnswer,
-    } = session;
-
-    if (!currentQuestion) return null;
-
-    const answer = answers[currentQuestion.id];
-    const result = results[currentQuestion.id];
-    const checking = checkingId === currentQuestion.id;
-    const error = errors[currentQuestion.id];
-    const canCheck = canCheckAnswer(
-        currentQuestion,
-        answer,
-        result,
-        checkingId !== null,
-    );
+const EditorPane = ({ session, set, feedback, onNavigate }: Props) => {
+    const { currentQuestion, currentIndex, total, setAnswer } = session;
+    const { answer, result, error, checking, canCheck, check } = feedback;
 
     return (
         <section className="pane editor">
             <p className="visually-hidden" role="status">
-                {liveMessage}
+                {feedback.liveMessage}
             </p>
             <div className="top-bar">
-                <div className="breadcrumb">
-                    drill{" "}
-                    <span className="chev" aria-hidden="true">
-                        ›
-                    </span>{" "}
-                    {drillName}{" "}
-                    <span className="chev" aria-hidden="true">
-                        ›
-                    </span>{" "}
-                    <b>item {currentIndex + 1}</b>
-                </div>
+                <Breadcrumb
+                    crumbs={[
+                        { href: `/${set.track}/`, label: slugLabel(set.track) },
+                        {
+                            href: `/${set.track}/${set.category}/`,
+                            label: slugLabel(set.category),
+                        },
+                        { label: set.name, trunc: true },
+                        { label: currentQuestion.id },
+                    ]}
+                />
             </div>
 
             <div className="editor-body">
@@ -74,7 +49,7 @@ const EditorPane = ({
                         question={currentQuestion}
                         answer={answer}
                         onAnswer={(next) => setAnswer(currentQuestion.id, next)}
-                        onCheck={onCheck}
+                        onCheck={check}
                     />
                 )}
 
@@ -95,13 +70,16 @@ const EditorPane = ({
                         disabled={currentIndex === 0}
                         aria-keyshortcuts="ArrowLeft"
                     >
-                        ← Prev
+                        <span className="kbd" aria-hidden="true">
+                            ←
+                        </span>
+                        Prev
                     </button>
                     <CheckButton
                         hasResult={result !== undefined}
                         checking={checking}
                         disabled={!canCheck}
-                        onClick={onCheck}
+                        onClick={check}
                     />
                     <button
                         className="btn"
@@ -110,7 +88,10 @@ const EditorPane = ({
                         disabled={currentIndex === total - 1}
                         aria-keyshortcuts="ArrowRight"
                     >
-                        Next →
+                        Next
+                        <span className="kbd" aria-hidden="true">
+                            →
+                        </span>
                     </button>
                 </nav>
             </div>

@@ -1,12 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-export type ShortcutMap = Record<string, (event: KeyboardEvent) => void>;
+type ShortcutMap = Record<string, (event: KeyboardEvent) => void>;
 
-const TEXT_ENTRY =
-    'textarea, select, input:not([type="radio"]):not([type="checkbox"]), [contenteditable]:not([contenteditable="false"])';
-const ARROW_OWNERS =
-    'input, select, [data-arrow-owner], [role="toolbar"], [role="radiogroup"], [role="listbox"], [role="menu"], [role="grid"], [role="tree"]';
-const ENTER_OWNERS = 'button, a[href], [role="button"]';
+const TEXT_ENTRY = 'select, input:not([type="radio"]):not([type="checkbox"])';
+const ARROW_OWNERS = 'input, [data-arrow-owner], [role="radiogroup"]';
+const ENTER_OWNERS = "button, a[href]";
 
 function isArrowKey(key: string): boolean {
     return (
@@ -26,7 +24,6 @@ export function useKeyboardShortcuts(map: ShortcutMap): void {
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
             if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.isComposing) return;
 
             const handler = mapRef.current[event.key];
             if (!handler) return;

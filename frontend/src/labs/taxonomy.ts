@@ -1,9 +1,11 @@
 export const LAB_VENDORS = {
-    cisco: { slug: "cisco", label: "cisco", name: "Cisco", platform: "IOS" },
-    arista: { slug: "arista", label: "arista", name: "Arista", platform: "EOS" },
+    cisco: { slug: "cisco", name: "Cisco", platform: "IOS" },
+    arista: { slug: "arista", name: "Arista", platform: "EOS" },
 } as const;
 
 export type LabVendor = keyof typeof LAB_VENDORS;
+
+export const LAB_DIFFICULTIES = ["Foundation", "Advanced", "Expert"] as const;
 
 export const LAB_EXAMS = [
     { id: "ccna", label: "CCNA", pattern: /\bccna\b|200-301/i },
@@ -13,7 +15,7 @@ export const LAB_EXAMS = [
     { id: "ace", label: "ACE", pattern: /\bace\b/i },
 ] as const;
 
-export type LabExamId = (typeof LAB_EXAMS)[number]["id"];
+type LabExamId = (typeof LAB_EXAMS)[number]["id"];
 
 export function examsFor(examMapping: string): LabExamId[] {
     return LAB_EXAMS.filter((exam) => exam.pattern.test(examMapping)).map(
