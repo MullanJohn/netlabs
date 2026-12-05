@@ -131,6 +131,25 @@ function stripTitle(
     };
 }
 
+async function upsert(
+    { store, generateDigest, renderMarkdown }: LoaderContext,
+    seen: Set<string>,
+    id: string,
+    data: Record<string, unknown>,
+    body: string,
+): Promise<void> {
+    const digest = generateDigest({ data, body });
+    seen.add(id);
+    if (store.get(id)?.digest === digest) return;
+    store.set({
+        id,
+        data,
+        body,
+        digest,
+        rendered: await renderMarkdown(body),
+    });
+}
+
 function evictUnseen(store: LoaderContext["store"], seen: Set<string>): void {
     for (const id of store.keys()) {
         if (!seen.has(id)) store.delete(id);
@@ -140,7 +159,8 @@ function evictUnseen(store: LoaderContext["store"], seen: Set<string>): void {
 export function labsLoader(): Loader {
     return {
         name: "labs",
-        load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
+        load: async (context) => {
+            const { store, parseData } = context;
             const seen = new Set<string>();
             for (const source of scanLabSources()) {
                 const readmePath = join(source.dir, "README.md");
@@ -200,16 +220,7 @@ export function labsLoader(): Loader {
                     meta.title,
                     diagramUrl,
                 );
-                const digest = generateDigest({ data, body: transformed });
-                seen.add(source.id);
-                if (store.get(source.id)?.digest === digest) continue;
-                store.set({
-                    id: source.id,
-                    data,
-                    body: transformed,
-                    digest,
-                    rendered: await renderMarkdown(transformed),
-                });
+                await upsert(context, seen, source.id, data, transformed);
             }
             evictUnseen(store, seen);
         },
@@ -219,7 +230,8 @@ export function labsLoader(): Loader {
 export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
     return {
         name: `lab-docs-${filename}`,
-        load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
+        load: async (context) => {
+            const { store, parseData } = context;
             const seen = new Set<string>();
             for (const source of scanLabSources()) {
                 const docPath = join(source.dir, filename);
@@ -239,16 +251,7 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
                         slug: source.slug,
                     },
                 });
-                const digest = generateDigest({ data, body });
-                seen.add(source.id);
-                if (store.get(source.id)?.digest === digest) continue;
-                store.set({
-                    id: source.id,
-                    data,
-                    body,
-                    digest,
-                    rendered: await renderMarkdown(body),
-                });
+                await upsert(context, seen, source.id, data, body);
             }
             evictUnseen(store, seen);
         },
@@ -258,7 +261,8 @@ export function labDocsLoader(filename: "ANSWER.md" | "EXTRA.md"): Loader {
 export function labGuidesLoader(): Loader {
     return {
         name: "lab-guides",
-        load: async ({ store, parseData, renderMarkdown, generateDigest }) => {
+        load: async (context) => {
+            const { store, parseData } = context;
             const seen = new Set<string>();
             for (const vendor of Object.keys(LAB_VENDORS) as LabVendor[]) {
                 const vendorDir = join(CONTENT_ROOT, vendor);
@@ -274,16 +278,7 @@ export function labGuidesLoader(): Loader {
                     id: vendor,
                     data: { title },
                 });
-                const digest = generateDigest({ data, body });
-                seen.add(vendor);
-                if (store.get(vendor)?.digest === digest) continue;
-                store.set({
-                    id: vendor,
-                    data,
-                    body,
-                    digest,
-                    rendered: await renderMarkdown(body),
-                });
+                await upsert(context, seen, vendor, data, body);
             }
             evictUnseen(store, seen);
         },
