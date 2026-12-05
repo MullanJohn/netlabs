@@ -32,25 +32,16 @@ const QUESTION_FIELDS = `
         ELSE jsonb_build_object('type', q.exhibit_type, 'content', q.exhibit_content)
     END AS exhibit,
     COALESCE(
-        jsonb_agg(
-            jsonb_build_object('id', qo.option_id, 'text', qo.text)
-            ORDER BY qo.position
-        ) FILTER (WHERE qo.option_id IS NOT NULL),
+        (
+            SELECT jsonb_agg(
+                jsonb_build_object('id', qo.option_id, 'text', qo.text)
+                ORDER BY qo.position
+            )
+            FROM question_options qo
+            WHERE qo.question_id = q.id
+        ),
         '[]'::jsonb
     ) AS options
-`;
-
-const QUESTION_GROUP_BY = `
-GROUP BY
-    q.id,
-    q.topic_id,
-    q.sub_topic_id,
-    q.question_type,
-    q.select_count,
-    q.premises,
-    q.stem,
-    q.exhibit_type,
-    q.exhibit_content
 `;
 
 function questionFromRow(row: Record<string, unknown>): QuizQuestion {
@@ -74,17 +65,10 @@ export async function loadQuizQuestionSets(): Promise<Map<string, QuizSet>> {
     const { rows } = await pool.query<QuestionSetRow>(
         `SELECT qti.template_slug, qt.name, qt.track_slug, qt.kind, ${QUESTION_FIELDS}
         FROM questions q
-        LEFT JOIN question_options qo ON qo.question_id = q.id
         JOIN quiz_template_items qti ON qti.question_id = q.id
         JOIN quiz_templates qt ON qt.slug = qti.template_slug
         WHERE qt.track_slug = ANY($1)
           AND qt.kind = ANY($2)
-        ${QUESTION_GROUP_BY},
-            qti.template_slug,
-            qt.name,
-            qt.track_slug,
-            qt.kind,
-            qti.position
         ORDER BY qti.template_slug, qti.position`,
         [PUBLISHED_TRACKS, ROUTED_CATEGORIES],
     );
@@ -108,11 +92,9 @@ export async function loadSampleQuestions(n: number): Promise<BasicQuestion[]> {
     const { rows } = await pool.query(
         `SELECT ${QUESTION_FIELDS}
         FROM questions q
-        LEFT JOIN question_options qo ON qo.question_id = q.id
         WHERE q.track_slug = 'ccna'
           AND q.id LIKE 'R%'
           AND q.question_type = ANY($2)
-        ${QUESTION_GROUP_BY}
         ORDER BY random()
         LIMIT $1`,
         [n, SAMPLE_TYPES],
@@ -124,9 +106,7 @@ export async function loadAllQuestions(): Promise<QuizQuestion[]> {
     const { rows } = await pool.query(
         `SELECT ${QUESTION_FIELDS}
         FROM questions q
-        LEFT JOIN question_options qo ON qo.question_id = q.id
         WHERE q.track_slug = ANY($1)
-        ${QUESTION_GROUP_BY}
         ORDER BY q.id`,
         [PUBLISHED_TRACKS],
     );
